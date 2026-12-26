@@ -8,6 +8,7 @@ import 'lockfile.dart';
 class KitRules {
   KitRules._({
     required this.dir,
+    required this.policyDir,
     required this.platformVersion,
     required this.flutter,
     required this.dartSdk,
@@ -23,17 +24,29 @@ class KitRules {
   });
 
   /// Reads the rules from the kit checkout at [dir].
-  factory KitRules.load(String dir) {
-    final platformPath = join(dir, 'platform.yaml');
+  ///
+  /// With [versionsDir] (the dual-SHA base run), the version set comes from
+  /// that kit instead: `platform.yaml`, `pubspec.lock`, `policy.yaml`
+  /// `workflows_sha` and the sync templates. Those legitimately move in a kit
+  /// bump, while every rule about what may ship stays [dir]'s.
+  factory KitRules.load(String dir, {String? versionsDir}) {
+    final versions = versionsDir ?? dir;
+    final platformPath = join(versions, 'platform.yaml');
     final policyPath = join(dir, 'policy.yaml');
+    final versionsPolicyPath = join(versions, 'policy.yaml');
     final platform = readYamlMap(platformPath);
     final policy = readYamlMap(policyPath);
     return KitRules._(
-      dir: dir,
+      dir: versions,
+      policyDir: dir,
       platformVersion: stringAt(platform, 'platform', platformPath),
       flutter: stringAt(platform, 'flutter', platformPath),
       dartSdk: stringAt(platform, 'dart_sdk', platformPath),
-      workflowsSha: stringAt(policy, 'workflows_sha', policyPath),
+      workflowsSha: stringAt(
+        versions == dir ? policy : readYamlMap(versionsPolicyPath),
+        'workflows_sha',
+        versionsPolicyPath,
+      ),
       networkApps: _entries(policy, 'network_apps', policyPath),
       appDirectDependencies: mapAt(
         policy,
@@ -66,11 +79,15 @@ class KitRules {
         for (final v in listAt(policy, 'foundation_allowlist', policyPath))
           v.toString(),
       },
-      lock: readLock(join(dir, 'pubspec.lock')),
+      lock: readLock(join(versions, 'pubspec.lock')),
     );
   }
 
+  /// Kit checkout of the version set (platform, lock, templates).
   final String dir;
+
+  /// Kit checkout whose `policy.yaml` rules apply.
+  final String policyDir;
   final String platformVersion;
   final String flutter;
   final String dartSdk;

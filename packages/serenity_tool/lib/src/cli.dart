@@ -7,6 +7,7 @@ import 'files.dart';
 import 'finding.dart';
 import 'kit.dart';
 import 'policy/policy.dart';
+import 'sync/sync_command.dart';
 
 const usage = '''
 Usage: serenity_tool <command> [options]
@@ -19,12 +20,17 @@ Commands:
                             itself when --project is the kit)
           --base-kit <dir>  also judge by this kit's rules (dual-SHA: the base
                             branch's kit); both runs must pass
+          --versions-from <dir>  take the version set (platform.yaml,
+                            pubspec.lock, workflows_sha, sync templates) from
+                            this kit and only the policy.yaml rules from --kit;
+                            the --base-kit run always does this with the head
           --app <id>        app id in policy.yaml (default: pubspec name with
                             "_" as "-")
   policy  Source rules (ENGINEERING §13.4, PLATFORM §1, §2, §2.3) over lib/ of
           the app, or of every kit member at the kit root: layers, name
           clashes, network APIs and banned entry points, time sources, pref
-          keys, native ports. Takes --project, --kit and --base-kit as above.
+          keys, native ports. Takes --project, --kit, --base-kit and
+          --versions-from as above.
   each    Runs a command in every kit workspace member, in workspace order;
           exits 1 if any run fails. SERENITY_MEMBER and SERENITY_MEMBER_DIR
           name the member.
@@ -36,6 +42,23 @@ Commands:
                         platform.yaml changes select every member
           --list        print the selected members' paths instead of running
           --project     kit root (default: current directory)
+  sync    Writes the app's managed files from the kit (PLATFORM §3.3, §6):
+          templates/app files, the build.gradle.kts SDK block, the manifest
+          permission and component blocks (derived permissions, exported
+          components), the MainActivity base class, the Info.plist block,
+          PrivacyInfo.xcprivacy, the Podfile, background_entrypoints.dart;
+          environment from platform.yaml; seeds pubspec.lock from the kit
+          lock (then run `flutter pub get`). Idempotent.
+          --kit <sha>       move to this kit commit: it must be on kit main
+                            and not older than the app's ref (needs network)
+          --kit-dir <dir>   use this kit checkout (default: found through
+                            .dart_tool/package_config.json); refs unchanged
+          --kit-repo <url>  kit repo to clone (default: the public kit)
+          --project, --app  as for check
+  kit-ancestry
+          The local twin of the CI kit ancestry step: the app's one kit SHA
+          (pubspec refs and lock resolved-refs) must be on kit main.
+          Takes --project and --kit-repo.
 ''';
 
 /// Runs the tool; returns the process exit code (0 ok, 1 problems found,
@@ -60,6 +83,10 @@ Future<int> runTool(
         return _run('policy', rest, out, cwd, now);
       case 'each':
         return await _each(rest, out, err, cwd);
+      case 'sync':
+        return await runSync(rest, out, cwd);
+      case 'kit-ancestry':
+        return await runKitAncestry(rest, out, cwd);
       default:
         throw UsageException('unknown command "${args.first}"');
     }
@@ -83,20 +110,30 @@ int _run(
 ) {
   final a = Args.parse(
     raw,
-    options: {'project', 'kit', 'base-kit', if (command == 'check') 'app'},
+    options: {
+      'project',
+      'kit',
+      'base-kit',
+      'versions-from',
+      if (command == 'check') 'app',
+    },
   );
   if (a.rest.isNotEmpty) throw UsageException('unexpected "${a.rest.first}"');
   final project = Project(_abs(a.options['project'] ?? cwd, cwd));
   final head =
       a.options['kit'] ??
       (project.isKit ? project.dir : locateKit(project.dir));
+  final headDir = _abs(head, cwd);
+  final versionsOption = a.options['versions-from'];
+  final versions = versionsOption == null ? null : _abs(versionsOption, cwd);
   final runs = [
-    ('head kit', _abs(head, cwd)),
-    if (a.options['base-kit'] case final base?) ('base kit', _abs(base, cwd)),
+    (versions == null ? 'head kit' : 'kit', headDir, versions),
+    if (a.options['base-kit'] case final base?)
+      ('base kit', _abs(base, cwd), versions ?? headDir),
   ];
   var problems = 0;
-  for (final (label, dir) in runs) {
-    final rules = KitRules.load(dir);
+  for (final (label, dir, versionsDir) in runs) {
+    final rules = KitRules.load(dir, versionsDir: versionsDir);
     final findings = command == 'check'
         ? checkPlatform(project, rules, app: a.options['app'], today: now)
         : checkPolicy(project, rules);
