@@ -13,6 +13,20 @@ One changelog for every kit package; all packages share one version.
 ### serenity_tool
 - New pure-Dart dev CLI package (PLT-4a).
 - `check`: platform part of PLATFORM §3.2. Flutter/SDK match, one kit SHA for every `serenity_*` dependency, app lock against the kit lock, direct and dev dependency allowlists, workflow SHAs, `dependency_overrides` against `override_exceptions`, `network: true` against `network_apps`, `network_dependency_exceptions`, forbidden packages and offline licence scan over the whole lock; kit mode at the kit root; `--base-kit` for the dual-SHA rule.
+### serenity_core
+- `KeyValueStore` reshaped (PLT-9a): raw `get` plus setters that return `Future<Result<void>>`; the typed getters are gone. `KeyValueStoreOpener` opens the three stores (`backedUp`, `deviceLocal`, `session`) on `SharedPreferencesWithCache` (shared_preferences 2.5.6). Until PLT-20, `deviceLocal` and `session` share the backed-up file under their own key prefixes; session state is cleared at cold start when its last write is over an hour old.
+- `PrefKey<T>`, `PrefStore`, `Prefs` (`read` falls back and logs on missing or corrupt values, `write`, `remove`) and codecs `PrefCodec.boolean`/`integer`/`float64`/`string`, `EnumByNameCodec`, `JsonPrefCodec`. Keys are `<appKey>.v<N>.<name>` with a lowerCamelCase name.
+- `PickedFile` (path, name, mime, length).
+- `SupportPromptController` takes `Prefs`; its keys are now `<app>.v1.supportUsageMs`, `supportPromptShown` and `supportPromptChoice`, and its writes return `Result`.
+- New test library `package:serenity_core/testing.dart`: `MemoryKeyValueStore` (moved here), `MemoryKeyValueBackend`, `memoryKeyValueStores()`, `memoryPrefs()`.
+### serenity_text
+- `LocaleNumberParser`: forgiving, locale-aware number entry (grouping and decimal per locale, spaces, apostrophes,
+  Unicode minus, fractions "3/4", "1 1/2", "½", exponents) returning `NumberOk(value, readAs, ignoredSuffix)` or
+  `NumberInvalid(reason)`; "1,000" in en now reads 1000 (units read it as 1), "5 km" reads 5 with suffix "km".
+- `SignificantFormatter` + `DigitPrecision` (auto: up to 10 significant digits, scientific below 1e-6 and from 1e15;
+  fixed: n decimals), `foldForSearch`, `stableHash` (FNV-1a 64), `RegionDefaults` (first weekday, measurement,
+  paper, distance, volume; CLDR 48).
+
 ### serenity_time
 - `Clock` (`now`, `stopwatch`, `timer`, `periodic`) and `SystemClock`, the only place that calls `DateTime.now()`, `Stopwatch()`, `Timer()` and `Timer.periodic()`.
 - `package:serenity_time/testing.dart`: `FakeClock`; `elapse(Duration)` moves wall time, its stopwatches and its pending timers together. Pure Dart, no `fake_async` (foundation packages may only depend on `intl`, `timezone`, `meta`).

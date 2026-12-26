@@ -1,4 +1,6 @@
-import 'key_value_store.dart';
+import 'architecture/result.dart';
+import 'storage/pref_codec.dart';
+import 'storage/prefs.dart';
 
 /// What the user picked on the one-time support notice.
 enum SupportChoice { support, rate, decline }
@@ -9,34 +11,47 @@ enum SupportChoice { support, rate, decline }
 /// across sessions. Any answer, or dismissing it, retires it for good.
 class SupportPromptController {
   SupportPromptController(
-    this._store, {
+    this._prefs, {
     this.threshold = const Duration(minutes: 10),
   });
 
-  static const _usageKey = 'serenity.usage_ms';
-  static const _shownKey = 'serenity.support_prompt_shown';
-  static const _choiceKey = 'serenity.support_prompt_choice';
+  /// Foreground use so far, in milliseconds.
+  static const usageKey = PrefKey<int>(
+    'supportUsageMs',
+    version: 1,
+    fallback: 0,
+    codec: PrefCodec.integer,
+  );
 
-  final KeyValueStore _store;
+  static const shownKey = PrefKey<bool>(
+    'supportPromptShown',
+    version: 1,
+    fallback: false,
+    codec: PrefCodec.boolean,
+  );
+
+  static const choiceKey = PrefKey<SupportChoice?>(
+    'supportPromptChoice',
+    version: 1,
+    fallback: null,
+    codec: EnumByNameCodec<SupportChoice?>(SupportChoice.values),
+  );
+
+  final Prefs _prefs;
   final Duration threshold;
 
-  Duration get usage => Duration(milliseconds: _store.getInt(_usageKey) ?? 0);
+  Duration get usage => Duration(milliseconds: _prefs.read(usageKey));
 
-  bool get alreadyShown => _store.getBool(_shownKey) ?? false;
+  bool get alreadyShown => _prefs.read(shownKey);
 
-  SupportChoice? get choice {
-    final name = _store.getString(_choiceKey);
-    if (name == null) return null;
-    for (final c in SupportChoice.values) {
-      if (c.name == name) return c;
-    }
-    return null;
-  }
+  SupportChoice? get choice => _prefs.read(choiceKey);
 
   /// Adds foreground time. Call with the length of each foreground stretch.
-  Future<void> addUsage(Duration elapsed) async {
-    if (elapsed.isNegative || elapsed == Duration.zero) return;
-    await _store.setInt(_usageKey, (usage + elapsed).inMilliseconds);
+  Future<Result<void>> addUsage(Duration elapsed) async {
+    if (elapsed.isNegative || elapsed == Duration.zero) {
+      return const Result.ok(null);
+    }
+    return _prefs.write(usageKey, (usage + elapsed).inMilliseconds);
   }
 
   /// True when the notice should appear now.
@@ -44,10 +59,13 @@ class SupportPromptController {
 
   /// Marks the notice as shown. Call before displaying it, so a crash or
   /// force-quit can never make it appear twice.
-  Future<void> markShown() => _store.setBool(_shownKey, true);
+  Future<Result<void>> markShown() => _prefs.write(shownKey, true);
 
-  Future<void> recordChoice(SupportChoice choice) async {
-    await markShown();
-    await _store.setString(_choiceKey, choice.name);
+  /// Marks the notice as shown and stores [choice]. Stops at the first
+  /// failed write and returns it.
+  Future<Result<void>> recordChoice(SupportChoice choice) async {
+    final shown = await markShown();
+    if (shown is Error<void>) return shown;
+    return _prefs.write(choiceKey, choice);
   }
 }
