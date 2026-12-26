@@ -1,13 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:serenity_core/serenity_core.dart';
+import 'package:serenity_core/testing.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('counts only resumed time', () async {
     var now = DateTime(2026);
-    final controller = SupportPromptController(MemoryKeyValueStore());
+    final controller = SupportPromptController(memoryPrefs());
     final tracker = UsageTracker(controller, clock: () => now)..start();
 
     now = now.add(const Duration(minutes: 3));
@@ -26,7 +27,7 @@ void main() {
 
   test('checkpoint records time without stopping', () async {
     var now = DateTime(2026);
-    final controller = SupportPromptController(MemoryKeyValueStore());
+    final controller = SupportPromptController(memoryPrefs());
     final tracker = UsageTracker(controller, clock: () => now)..start();
 
     now = now.add(const Duration(minutes: 5));
@@ -40,7 +41,15 @@ void main() {
 
   test('quick pause and resume loses no time (G4)', () async {
     var now = DateTime(2026);
-    final controller = SupportPromptController(_SlowStore());
+    final controller = SupportPromptController(
+      memoryPrefs(
+        stores: KeyValueStores(
+          backedUp: _SlowStore(),
+          deviceLocal: MemoryKeyValueStore(),
+          session: MemoryKeyValueStore(),
+        ),
+      ),
+    );
     final tracker = UsageTracker(controller, clock: () => now)..start();
 
     // Two flushes start before the first write has landed.
@@ -55,24 +64,11 @@ void main() {
   });
 }
 
-/// A store whose writes land only after a delay, like a disk-backed one.
-class _SlowStore implements KeyValueStore {
-  final MemoryKeyValueStore _inner = MemoryKeyValueStore();
-
+/// A store whose int writes land only after a delay, like a disk-backed one.
+class _SlowStore extends MemoryKeyValueStore {
   @override
-  int? getInt(String key) => _inner.getInt(key);
-  @override
-  bool? getBool(String key) => _inner.getBool(key);
-  @override
-  String? getString(String key) => _inner.getString(key);
-  @override
-  Future<void> setInt(String key, int value) => Future<void>.delayed(
+  Future<Result<void>> setInt(String key, int value) => Future.delayed(
     const Duration(milliseconds: 5),
-    () => _inner.setInt(key, value),
+    () => super.setInt(key, value),
   );
-  @override
-  Future<void> setBool(String key, bool value) => _inner.setBool(key, value);
-  @override
-  Future<void> setString(String key, String value) =>
-      _inner.setString(key, value);
 }

@@ -1,0 +1,5 @@
+{
+  "_comment": "PrefKey name policy (PLATFORM §2.3): a const lowerCamelCase identifier. Shared with serenity_tool policy (PLT-4b).",
+  "valid": ["precision", "lastWorkoutId", "a", "v2Layout", "showUnitsInUSCustomary"],
+  "invalid": ["", "Precision", "last_workout_id", "last-workout", "last.workout", "2fast", "lastWorkout$id", "café", " precision", "precision "]
+}

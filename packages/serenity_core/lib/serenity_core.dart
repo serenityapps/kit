@@ -1,6 +1,7 @@
 /// Shared app plumbing for serenityapps: the one-time support notice,
-/// foreground usage tracking, store links, and the architecture basics
-/// (Result, commands, view model host, app scope, logging).
+/// foreground usage tracking, store links, typed preferences, and the
+/// architecture basics (Result, commands, view model host, app scope,
+/// logging). Fakes for tests are in `package:serenity_core/testing.dart`.
 library;
 
 export 'src/architecture/app_scope.dart';
@@ -9,7 +10,12 @@ export 'src/architecture/error_handlers.dart';
 export 'src/architecture/log.dart';
 export 'src/architecture/result.dart';
 export 'src/architecture/view_model_host.dart';
-export 'src/key_value_store.dart';
+export 'src/picked_file.dart';
+export 'src/storage/key_value_backend.dart';
+export 'src/storage/key_value_store.dart';
+export 'src/storage/key_value_store_opener.dart';
+export 'src/storage/pref_codec.dart';
+export 'src/storage/prefs.dart';
 export 'src/store_links.dart';
 export 'src/support_notice.dart';
 export 'src/support_prompt.dart';
