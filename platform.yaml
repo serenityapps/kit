@@ -1,0 +1,6 @@
+# Versions only. One kit commit = one platform release. See roadmap/specs/PLATFORM.md §3.1.
+platform: 0.3.0                 # = version of every kit package
+flutter: 3.50.4
+dart_sdk: ^3.14.0
+android: {compile_sdk: 36, target_sdk: 36, min_sdk: 24, ndk: 28.2.13676358, agp: 9.3.1, kotlin: 2.4.20, gradle: 9.5.0}
+ios: {deployment_target: "15.0"}

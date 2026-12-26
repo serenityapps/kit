@@ -1,0 +1,4 @@
+# App repos in the weekly kit-bump sweep. Membership and state only; each app's kit SHA is the
+# `ref` of its serenity_* dependencies (roadmap/specs/PLATFORM.md §3.3, ARC-72).
+apps:
+  - {repo: units, state: building}

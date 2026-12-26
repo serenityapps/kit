@@ -1,0 +1,24 @@
+# What may ship. Code-owned by the maintainer once store setup starts (roadmap/specs/PLATFORM.md §3.1, §7.11).
+workflows_sha: 6f95f236c95e532e6ae2ccb6fffca79116c0fd87   # serenityapps/workflows main
+network_apps: []                # {app, feature, adr}; empty: ANTI-FEATURES 19
+app_direct_dependencies:        # third-party packages an app may list itself; version still from kit/pubspec.lock
+  intl: all
+  flutter_foreground_task: [voice-recorder]
+  local_auth: [meds]
+  pdfrx_engine: [pdf-tools]
+  pdfium_flutter: [pdf-tools]
+  pdfium_dart: [pdf-tools]
+app_direct_dev_dependencies: {very_good_analysis: all, integration_test: all}
+foundation_allowlist: [intl, timezone, meta]
+override_exceptions: []         # {app, package, reason, issue, expires}
+network_dependency_exceptions: []
+banned_entry_points:
+  pdfrx_engine: [openUri, PdfDocument.openUri, pdfDocumentFromUri, Pdfrx.createHttpClient]
+  flutter_zxing: [readBarcodeImageUrl]
+  flutter_soloud: [loadUrl]
+forbidden_native:
+  android: [com.google.android.gms, com.google.firebase, com.google.mlkit, com.google.android.datatransport,
+            "com.google.android.play:core", com.crashlytics, com.appsflyer, com.adjust, com.amplitude, com.mixpanel,
+            io.sentry, com.facebook]
+  ios: [Firebase, GoogleMLKit, MLKit, GoogleUtilities, GoogleAppMeasurement, GoogleDataTransport, FBSDK, AppsFlyer,
+        Adjust, Amplitude, Mixpanel, Sentry]
