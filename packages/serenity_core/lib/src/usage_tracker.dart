@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:serenity_time/serenity_time.dart';
 
 import 'support_prompt.dart';
 
@@ -8,11 +9,11 @@ import 'support_prompt.dart';
 ///
 /// Only time with the app resumed counts; background time never does.
 class UsageTracker with WidgetsBindingObserver {
-  UsageTracker(this._controller, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  UsageTracker(this._controller, {Clock clock = const SystemClock()})
+    : _clock = clock;
 
   final SupportPromptController _controller;
-  final DateTime Function() _clock;
+  final Clock _clock;
   DateTime? _resumedAt;
 
   /// Writes run one after another, so a quick pause and resume can't lose time.
@@ -20,7 +21,7 @@ class UsageTracker with WidgetsBindingObserver {
 
   void start() {
     WidgetsBinding.instance.addObserver(this);
-    _resumedAt = _clock();
+    _resumedAt = _clock.now();
   }
 
   Future<void> stop() async {
@@ -32,13 +33,13 @@ class UsageTracker with WidgetsBindingObserver {
   /// [SupportPromptController.shouldShow].
   Future<void> checkpoint() async {
     await _flush();
-    _resumedAt = _clock();
+    _resumedAt = _clock.now();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _resumedAt ??= _clock();
+      _resumedAt ??= _clock.now();
     } else {
       unawaited(_flush());
     }
@@ -48,7 +49,7 @@ class UsageTracker with WidgetsBindingObserver {
     final since = _resumedAt;
     _resumedAt = null;
     if (since != null) {
-      final elapsed = _clock().difference(since);
+      final elapsed = _clock.now().difference(since);
       // A failed earlier write must not block later ones; its own caller sees the error.
       _pending = _pending
           .catchError((Object _) {})
