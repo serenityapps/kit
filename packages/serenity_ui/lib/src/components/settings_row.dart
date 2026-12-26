@@ -127,6 +127,20 @@ class SettingsRow extends StatelessWidget {
     final ink = state.enabled || _kind == _Kind.value
         ? c.onSurface
         : c.onSurfaceMuted;
+    final chevron =
+        _kind == _Kind.choice ||
+        _kind == _Kind.link ||
+        (_kind == _Kind.value && onTap != null);
+    final valueStyle = theme.typography.body.copyWith(color: c.onSurfaceMuted);
+    final stacked =
+        value != null &&
+        !_titleFitsBeside(
+          context,
+          title: title,
+          value: value,
+          maxWidth: maxWidth,
+          trailing: chevron ? SerenitySpacing.s + SerenityIconSize.s : 0,
+        );
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: SerenitySpacing.m,
@@ -147,29 +161,24 @@ class SettingsRow extends StatelessWidget {
                       color: c.onSurfaceMuted,
                     ),
                   ),
+                if (stacked) Text(value, style: valueStyle),
               ],
             ),
           ),
-          if (value != null) ...[
+          if (value != null && !stacked) ...[
             const SizedBox(width: SerenitySpacing.m),
             ConstrainedBox(
               // The value never takes more than half the row from the
               // title; long values wrap.
               constraints: BoxConstraints(maxWidth: maxWidth / 2),
-              child: Text(
-                value,
-                textAlign: TextAlign.end,
-                style: theme.typography.body.copyWith(color: c.onSurfaceMuted),
-              ),
+              child: Text(value, textAlign: TextAlign.end, style: valueStyle),
             ),
           ],
           if (toggle) ...[
             const SizedBox(width: SerenitySpacing.m),
             _Switch(on: on!, enabled: state.enabled),
           ],
-          if (_kind == _Kind.choice ||
-              (_kind == _Kind.link) ||
-              (_kind == _Kind.value && onTap != null)) ...[
+          if (chevron) ...[
             const SizedBox(width: SerenitySpacing.s),
             Icon(
               external
@@ -182,6 +191,44 @@ class SettingsRow extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// Whether [title] can sit beside [value] in a row [maxWidth] wide (with
+  /// [trailing] dp of icon after the value) without a word of the title
+  /// breaking: the value takes its one-line width, at most half the row. When
+  /// not (long words, large text), the row shows the value under the title.
+  static bool _titleFitsBeside(
+    BuildContext context, {
+    required String title,
+    required String value,
+    required double maxWidth,
+    double trailing = 0,
+  }) {
+    final style = SerenityTheme.of(context).typography.body;
+    final direction = Directionality.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    double width(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final w = painter.width;
+      painter.dispose();
+      return w;
+    }
+
+    final valueWidth = width(value).clamp(0, maxWidth / 2);
+    final titleWidth =
+        maxWidth -
+        2 * SerenitySpacing.m -
+        SerenitySpacing.m -
+        valueWidth -
+        trailing;
+    return title
+        .split(RegExp(r'\s+'))
+        .every((word) => width(word) <= titleWidth);
   }
 }
 
