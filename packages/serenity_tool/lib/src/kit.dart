@@ -17,6 +17,8 @@ class KitRules {
     required this.appDirectDevDependencies,
     required this.overrideExceptions,
     required this.networkDependencyExceptions,
+    required this.bannedEntryPoints,
+    required this.foundationAllowlist,
     required this.lock,
   });
 
@@ -49,6 +51,21 @@ class KitRules {
         'network_dependency_exceptions',
         policyPath,
       ),
+      bannedEntryPoints: {
+        for (final e in mapAt(
+          policy,
+          'banned_entry_points',
+          policyPath,
+        ).entries)
+          e.key: [
+            for (final v in e.value is List ? e.value! as List : const [])
+              v.toString(),
+          ],
+      },
+      foundationAllowlist: {
+        for (final v in listAt(policy, 'foundation_allowlist', policyPath))
+          v.toString(),
+      },
       lock: readLock(join(dir, 'pubspec.lock')),
     );
   }
@@ -63,6 +80,12 @@ class KitRules {
   final Map<String, Object?> appDirectDevDependencies;
   final List<Map<String, Object?>> overrideExceptions;
   final List<Map<String, Object?>> networkDependencyExceptions;
+
+  /// Package → names never called anywhere (`name` or `Type.member`).
+  final Map<String, List<String>> bannedEntryPoints;
+
+  /// The only packages `serenity_time`/`serenity_text` may depend on.
+  final Set<String> foundationAllowlist;
   final Map<String, LockedPackage> lock;
 
   /// Whether [allowlist] (`all` or a list of app ids per package) lets [app]

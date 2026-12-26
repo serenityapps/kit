@@ -5,6 +5,7 @@ import 'check/check.dart';
 import 'files.dart';
 import 'finding.dart';
 import 'kit.dart';
+import 'policy/policy.dart';
 
 const usage = '''
 Usage: serenity_tool <command> [options]
@@ -19,6 +20,10 @@ Commands:
                             branch's kit); both runs must pass
           --app <id>        app id in policy.yaml (default: pubspec name with
                             "_" as "-")
+  policy  Source rules (ENGINEERING §13.4, PLATFORM §1, §2, §2.3) over lib/ of
+          the app, or of every kit member at the kit root: layers, name
+          clashes, network APIs and banned entry points, time sources, pref
+          keys, native ports. Takes --project, --kit and --base-kit as above.
 ''';
 
 /// Runs the tool; returns the process exit code (0 ok, 1 problems found,
@@ -38,7 +43,9 @@ Future<int> runTool(
     final rest = args.sublist(1);
     switch (args.first) {
       case 'check':
-        return _check(rest, out, cwd, now);
+        return _run('check', rest, out, cwd, now);
+      case 'policy':
+        return _run('policy', rest, out, cwd, now);
       default:
         throw UsageException('unknown command "${args.first}"');
     }
@@ -53,8 +60,17 @@ Future<int> runTool(
   }
 }
 
-int _check(List<String> raw, StringSink out, String cwd, DateTime now) {
-  final a = Args.parse(raw, options: {'project', 'kit', 'base-kit', 'app'});
+int _run(
+  String command,
+  List<String> raw,
+  StringSink out,
+  String cwd,
+  DateTime now,
+) {
+  final a = Args.parse(
+    raw,
+    options: {'project', 'kit', 'base-kit', if (command == 'check') 'app'},
+  );
   if (a.rest.isNotEmpty) throw UsageException('unexpected "${a.rest.first}"');
   final project = Project(_abs(a.options['project'] ?? cwd, cwd));
   final head =
@@ -66,18 +82,16 @@ int _check(List<String> raw, StringSink out, String cwd, DateTime now) {
   ];
   var problems = 0;
   for (final (label, dir) in runs) {
-    final findings = checkPlatform(
-      project,
-      KitRules.load(dir),
-      app: a.options['app'],
-      today: now,
-    );
-    problems += _report('check', label, dir, findings, out);
+    final rules = KitRules.load(dir);
+    final findings = command == 'check'
+        ? checkPlatform(project, rules, app: a.options['app'], today: now)
+        : checkPolicy(project, rules);
+    problems += _report(command, label, dir, findings, out);
   }
   out.writeln(
     problems == 0
-        ? 'serenity_tool check: passed'
-        : 'serenity_tool check: $problems problem(s)',
+        ? 'serenity_tool $command: passed'
+        : 'serenity_tool $command: $problems problem(s)',
   );
   return problems == 0 ? 0 : 1;
 }

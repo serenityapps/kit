@@ -1,0 +1,11 @@
+name: serenity_camera
+version: 0.3.0
+environment:
+  sdk: ^3.14.0
+resolution: workspace
+dependencies:
+  flutter:
+    sdk: flutter
+  serenity_core:
+    path: ../serenity_core
+  camera: ^0.11.2

@@ -1,0 +1,8 @@
+workflows_sha: af0374e68feabf7c48fbf9619d3a9b5783dfa9d8
+network_apps: []
+app_direct_dependencies: {intl: all}
+app_direct_dev_dependencies: {very_good_analysis: all}
+foundation_allowlist: [intl, timezone, meta]
+banned_entry_points:
+  pdfrx_engine: [openUri, PdfDocument.openUri, Pdfrx.createHttpClient]
+  flutter_soloud: [loadUrl]
