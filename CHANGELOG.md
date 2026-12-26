@@ -32,6 +32,7 @@ One changelog for every kit package; all packages share one version.
 - Screen goldens capture the whole app, overlays included (PLT-12b).
 - Component goldens scroll, so a component taller than the screen at 2× text is captured whole (PLT-12h).
 - Re-exports the core and time fakes; depends on the SDK's `integration_test` (adds `flutter_driver`, `webdriver`, `sync_http` and friends to the kit lock as dev-only transitives, ARC-04).
+- `relaunch()` (fix): the old launch now goes inactive → hidden → paused → detached and the new one detached → resumed, so `AppLifecycleListener` no longer asserts on paused → resumed; the unmount and the new launch's first build run in forced frames (frames are off while paused/detached), so a relaunch builds fresh `State` objects instead of reusing the old launch's after resume.
 
 ### serenity_ui
 - `SerenityTypography.withFontFamily`; `debugSerenityFontFamily` test hook read by `SerenityThemeData.resolve` (PLT-11).

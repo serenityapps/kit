@@ -60,6 +60,35 @@ void main() {
     expect(find.text('launch 3 draft '), findsOneWidget);
   });
 
+  testWidgets('every launch sees only lifecycle transitions '
+      'AppLifecycleListener accepts', (tester) async {
+    final log = <String>[];
+    Widget app(TestLaunch launch) => _Lifecycle(launch.number, log);
+    await launchApp(tester, app);
+    await relaunch(tester);
+    await relaunch(tester);
+    expect(tester.takeException(), isNull);
+    // Each launch is a new State, unmounted before the next one is built.
+    expect(log, [
+      '1 init',
+      '1 inactive',
+      '1 hide',
+      '1 pause',
+      '1 detach',
+      '1 dispose',
+      '2 init',
+      '2 resume',
+      '2 inactive',
+      '2 hide',
+      '2 pause',
+      '2 detach',
+      '2 dispose',
+      '3 init',
+      '3 resume',
+    ]);
+    expect(tester.binding.lifecycleState, AppLifecycleState.resumed);
+  });
+
   testWidgets('relaunch needs launchApp', (tester) async {
     await expectLater(relaunch(tester), throwsStateError);
   });
@@ -134,4 +163,47 @@ void main() {
       expect(p, isA<SharedPreferencesAsyncPlatform>());
     });
   });
+}
+
+/// Logs what an [AppLifecycleListener] made at launch [number] hears; its
+/// asserts fail the test on a transition it doesn't accept.
+class _Lifecycle extends StatefulWidget {
+  const _Lifecycle(this.number, this.log);
+
+  final int number;
+  final List<String> log;
+
+  @override
+  State<_Lifecycle> createState() => _LifecycleState();
+}
+
+class _LifecycleState extends State<_Lifecycle> {
+  late final AppLifecycleListener _listener;
+
+  void _add(String event) => widget.log.add('${widget.number} $event');
+
+  @override
+  void initState() {
+    super.initState();
+    _add('init');
+    _listener = AppLifecycleListener(
+      onResume: () => _add('resume'),
+      onInactive: () => _add('inactive'),
+      onHide: () => _add('hide'),
+      onShow: () => _add('show'),
+      onPause: () => _add('pause'),
+      onRestart: () => _add('restart'),
+      onDetach: () => _add('detach'),
+    );
+  }
+
+  @override
+  void dispose() {
+    _add('dispose');
+    _listener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
 }

@@ -60,10 +60,14 @@ Future<TestLaunch> launchApp(
 }
 
 /// Kills and restarts the app started by [launchApp] (PLATFORM §2.3, SE-08):
-/// sends the app to the background ([AppLifecycleState.paused]), unmounts
-/// it, runs the launch's disposers, advances the clock by [advance], re-opens
-/// the key-value stores from the same directory and pumps the composition
-/// root again. Only what reached the preferences file survives.
+/// sends the app to the background (inactive → hidden →
+/// [AppLifecycleState.paused]), ends the process
+/// ([AppLifecycleState.detached]), unmounts it, runs the launch's disposers,
+/// advances the clock by [advance], re-opens the key-value stores from the
+/// same directory, pumps the composition root again and resumes it
+/// (detached → resumed, as a cold start). Every step is a transition
+/// [AppLifecycleListener] accepts, in the old launch and in the new one. Only
+/// what reached the preferences file survives.
 Future<TestLaunch> relaunch(
   WidgetTester tester, {
   Duration advance = Duration.zero,
@@ -80,6 +84,14 @@ Future<TestLaunch> relaunch(
     tester.binding.handleAppLifecycleStateChanged(state);
   }
   await tester.pump();
+  // The old process ends: a new launch starts from detached, from which
+  // resumed is a valid transition (paused → resumed is not).
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.detached);
+  await tester.pump();
+  // Frames are off while paused or detached, so the unmount and the new
+  // launch's first build need forced frames; otherwise the new app would only
+  // be built after resume, reusing the old launch's State objects.
+  tester.binding.scheduleForcedFrame();
   await tester.pumpWidget(const SizedBox.shrink());
   final ended = session.current!;
   for (final dispose in ended._disposers.reversed) {
@@ -113,7 +125,9 @@ class _Session {
       stores,
     );
     current = launch;
-    await tester.pumpWidget(await compose(launch));
+    final app = await compose(launch);
+    tester.binding.scheduleForcedFrame();
+    await tester.pumpWidget(app);
     return launch;
   }
 }
