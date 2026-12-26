@@ -1,0 +1,10 @@
+name: serenity_versions
+version: 0.3.0
+environment:
+  sdk: ^3.14.0
+resolution: workspace
+dependencies:
+  intl: ^0.20.2
+dev_dependencies:
+  serenity_camera:
+    path: ../serenity_camera

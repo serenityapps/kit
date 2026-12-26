@@ -1,0 +1,7 @@
+name: serenity_time
+version: 0.3.0
+environment:
+  sdk: ^3.14.0
+resolution: workspace
+dependencies:
+  meta: ^1.16.0

@@ -38,3 +38,7 @@ One changelog for every kit package; all packages share one version.
 ### serenity_time
 - `Clock` (`now`, `stopwatch`, `timer`, `periodic`) and `SystemClock`, the only place that calls `DateTime.now()`, `Stopwatch()`, `Timer()` and `Timer.periodic()`.
 - `package:serenity_time/testing.dart`: `FakeClock`; `elapse(Duration)` moves wall time, its stopwatches and its pending timers together. Pure Dart, no `fake_async` (foundation packages may only depend on `intl`, `timezone`, `meta`).
+- `policy` (PLT-4b): layer rules incl. layer 3.5, Material/Cupertino imports, network APIs and `banned_entry_points`, time sources outside `SystemClock`, literal pref keys and `PrefKey` names, `lib/src/native/` ports (20 lines, no branches) and no coverage-ignore comments, public type name clashes with `package:flutter/widgets.dart` and across kit libraries, and the import-everything test.
+
+### serenity_versions
+- `test/import_everything_test.dart` imports every kit library plus `package:flutter/widgets.dart`; dev dependencies on every member for it.

@@ -1,0 +1,11 @@
+name: fixture_kit
+publish_to: none
+environment:
+  sdk: ^3.14.0
+  flutter: 3.50.4
+workspace:
+  - packages/serenity_time
+  - packages/serenity_ui
+  - packages/serenity_core
+  - packages/serenity_camera
+  - packages/serenity_versions

@@ -1,0 +1,3 @@
+kind: app
+id: org.serenityapps.policyapp
+network: false
