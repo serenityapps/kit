@@ -38,7 +38,7 @@ One changelog for every kit package; all packages share one version.
 ### serenity_time
 - `Clock` (`now`, `stopwatch`, `timer`, `periodic`) and `SystemClock`, the only place that calls `DateTime.now()`, `Stopwatch()`, `Timer()` and `Timer.periodic()`.
 - `package:serenity_time/testing.dart`: `FakeClock`; `elapse(Duration)` moves wall time, its stopwatches and its pending timers together. Pure Dart, no `fake_async` (foundation packages may only depend on `intl`, `timezone`, `meta`).
-- `ScreenAwake` / `WakelockScreenAwake` (PLT-9d, wakelock_plus 1.8.2): `keepOnWhile(ValueListenable<bool>)` returns a hold; the screen stays on while any undisposed hold is active.
+- `ScreenAwake` / `WakelockScreenAwake` (PLT-9d, on core's `serenityapps/screen` channel; native handlers in PLT-20, no wakelock_plus because it pulls `http`): `keepOnWhile(ValueListenable<bool>)` returns a hold; the screen stays on while any undisposed hold is active.
 - `Haptics` / `SystemHaptics`: `selection`, `success`, `warning`, `error`, `tick` on Flutter's `HapticFeedback`; silent unless the app's `haptics` flag (`available`) is set and the user's switch (`<app>.v1.haptics`, on by default) is on.
 - `LiveSource` and `LiveSourceLifecycle`: runs a source only while wanted and in the foreground; stops on `paused`/`hidden`/`detached`, restarts on `resumed`, ignores `inactive`, debounces changes (300 ms default) on an injected timer.
 - `testing.dart`: `FakeHaptics`, `FakeScreenAwake`, `FakeLiveSource`.
