@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../assets/assets.dart';
 import '../files.dart';
 import '../finding.dart';
 import '../kit.dart';
@@ -64,7 +65,8 @@ List<Finding> checkPlatform(
     ..addAll(workflowRefs(project.dir, rules.workflowsSha))
     ..addAll(overrides(project, rules, id, today))
     ..addAll(forbiddenPackages(project.lock))
-    ..addAll(licences(project));
+    ..addAll(licences(project))
+    ..addAll(checkAssets(project.dir, kit: project.isKit));
   return findings;
 }
 

@@ -13,17 +13,23 @@ One changelog for every kit package; all packages share one version.
 ### serenity_tool
 - New pure-Dart dev CLI package (PLT-4a).
 - `check`: platform part of PLATFORM §3.2. Flutter/SDK match, one kit SHA for every `serenity_*` dependency, app lock against the kit lock, direct and dev dependency allowlists, workflow SHAs, `dependency_overrides` against `override_exceptions`, `network: true` against `network_apps`, `network_dependency_exceptions`, forbidden packages and offline licence scan over the whole lock; kit mode at the kit root; `--base-kit` for the dual-SHA rule.
+- `assets [--write]` (PLT-12a): every file under `assets/` and `testing/fixtures/` (app, or each kit member) needs an `assets/ASSETS.yaml` entry with all fields, the right SHA-256 (pure-Dart SHA-256, no `crypto` dependency) and an allowed licence (ENGINEERING §13.3; OFL-1.1 only for fonts, CC-BY-4.0 only for art; `AND`/`OR` expressions); entries must name existing files; the NOTICE "third-party assets" block must equal the generated one (`--write` rewrites it). `check` runs it too.
+
 ### serenity_test
 - New dev package (PLT-11). `testGoldens`, `goldenVariants()` (light, dark, light at 2× text, high-contrast dark; optional right-to-left), `tabletVariant()`, `expectGolden`; goldens tagged `golden`.
 - `loadSerenityFonts()`: bundled Roboto (Apache-2.0) as the test font, so goldens show real text and match on every Linux machine at the pinned Flutter version.
 - `pumpSerenity`, `applyVariant`, `setAccessibility` (screen reader, reduce motion, bold text, high contrast); `expectAccessible` (tap targets, labels, contrast).
 - `launchApp` / `relaunch(tester, advance:)`: unmount, dispose, advance `FakeClock`, re-open the key-value stores through the real `SharedPreferencesWithCache` over a file-backed `FilePreferencesPlatform`.
 - `expectPrefKeyContract(key, samples:, corrupt:)`.
+- `loadSerenityFonts()` also loads serenity_ui's Lucide icon font, so icons show in goldens (PLT-12a). Its Roboto files are recorded in `assets/ASSETS.yaml`.
 - Re-exports the core and time fakes; depends on the SDK's `integration_test` (adds `flutter_driver`, `webdriver`, `sync_http` and friends to the kit lock as dev-only transitives, ARC-04).
 
 ### serenity_ui
 - `SerenityTypography.withFontFamily`; `debugSerenityFontFamily` test hook read by `SerenityThemeData.resolve` (PLT-11).
 - Goldens for the existing components: button, list tile, number field, scaffold (four variants and right-to-left; scaffold on a tablet) (PLT-11, replaces B10).
+- W1 tokens (PLT-12a): colour roles `success`, `warning`, `scrim`, `gaugeTrack`, `gaugeNeedle`, `chartSeries1..4` in all four schemes (contrast-tested: text roles 4.5:1 / 7:1, graphics 3:1 / 4.5:1), `SerenityMotion` (100/200/300 ms, standard curve, `of(context, d)` gives zero when reduce motion is on), `SerenityIconSize` (20/24/32), `SerenityStroke`, `SerenityElevation` (flat, sheet), `SerenityTypography.numeric` (48/72/96, tabular figures).
+- `SerenityColors`, `SerenityTypography` and `SerenityThemeData` compare by value (G13).
+- `SerenityIcons`: 27 Lucide icons (lucide-static 1.96.0, ISC; Feather-derived icons MIT) as `const IconData` from a subset font `assets/fonts/lucide.ttf`; arrows and chevrons mirror in right-to-left. `tool/lucide_subset.py` regenerates font and class. Recorded in `assets/ASSETS.yaml`.
 
 ### serenity_core
 - `KeyValueStore` reshaped (PLT-9a): raw `get` plus setters that return `Future<Result<void>>`; the typed getters are gone. `KeyValueStoreOpener` opens the three stores (`backedUp`, `deviceLocal`, `session`) on `SharedPreferencesWithCache` (shared_preferences 2.5.6). Until PLT-20, `deviceLocal` and `session` share the backed-up file under their own key prefixes; session state is cleared at cold start when its last write is over an hour old.

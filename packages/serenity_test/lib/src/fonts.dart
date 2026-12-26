@@ -6,7 +6,8 @@ const serenityTestFontFamily = 'SerenityTestSans';
 
 Future<void>? _loaded;
 
-/// Loads the bundled test font and points [debugSerenityFontFamily] at it,
+/// Loads the bundled test font and serenity_ui's icon font, and points
+/// [debugSerenityFontFamily] at the test font,
 /// so text in goldens is real glyphs rather than the test engine's boxes,
 /// identical on every Linux machine at the pinned Flutter version. Apps ship
 /// the system font; this font exists only in tests.
@@ -21,11 +22,14 @@ Future<void> loadSerenityFonts() {
 }
 
 Future<void> _load() async {
-  final loader = FontLoader(serenityTestFontFamily);
+  final text = FontLoader(serenityTestFontFamily);
   for (final file in ['Roboto-Regular.ttf', 'Roboto-Bold.ttf']) {
-    loader.addFont(rootBundle.load(testAssetKey('assets/fonts/$file')));
+    text.addFont(rootBundle.load(testAssetKey('assets/fonts/$file')));
   }
-  await loader.load();
+  // serenity_ui's icon font, under the family name `IconData` resolves to.
+  final icons = FontLoader('packages/serenity_ui/lucide')
+    ..addFont(rootBundle.load('packages/serenity_ui/assets/fonts/lucide.ttf'));
+  await Future.wait([text.load(), icons.load()]);
 }
 
 /// Asset key of serenity_test's own [path], as other packages' tests see it.

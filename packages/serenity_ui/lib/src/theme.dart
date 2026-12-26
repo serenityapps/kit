@@ -14,6 +14,15 @@ class SerenityThemeData {
   final SerenityColors colors;
   final SerenityTypography typography;
 
+  @override
+  bool operator ==(Object other) =>
+      other is SerenityThemeData &&
+      other.colors == colors &&
+      other.typography == typography;
+
+  @override
+  int get hashCode => Object.hash(colors, typography);
+
   /// Picks the palette for the platform's brightness and contrast settings.
   factory SerenityThemeData.resolve({
     required Brightness brightness,

@@ -16,3 +16,19 @@ abstract final class SerenityRadius {
 
 /// Minimum touch target. 48 covers Android; iOS asks for 44.
 const double serenityMinTouchTarget = 48;
+
+/// Icon sizes, in logical pixels.
+abstract final class SerenityIconSize {
+  static const double s = 20;
+  static const double m = 24;
+  static const double l = 32;
+}
+
+/// Line widths, in logical pixels: dividers, outlines and gauges.
+abstract final class SerenityStroke {
+  static const double hairline = 1;
+  static const double regular = 2;
+
+  /// Gauge needles and tracks.
+  static const double bold = 4;
+}

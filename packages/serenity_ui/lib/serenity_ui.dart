@@ -1,4 +1,4 @@
-/// The serenityapps design system: tokens, theme and components.
+/// The serenityapps design system: tokens, theme, icons and components.
 library;
 
 export 'src/app.dart';
@@ -8,5 +8,8 @@ export 'src/components/number_field.dart';
 export 'src/components/scaffold.dart';
 export 'src/theme.dart';
 export 'src/tokens/colors.dart';
+export 'src/tokens/elevation.dart';
+export 'src/tokens/icons.dart';
+export 'src/tokens/motion.dart';
 export 'src/tokens/spacing.dart';
 export 'src/tokens/typography.dart';

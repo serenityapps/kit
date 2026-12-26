@@ -17,3 +17,9 @@ dev_dependencies:
     sdk: flutter
   serenity_test:
     path: ../serenity_test
+
+flutter:
+  fonts:
+    - family: lucide
+      fonts:
+        - asset: assets/fonts/lucide.ttf
