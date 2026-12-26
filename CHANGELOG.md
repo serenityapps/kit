@@ -32,3 +32,7 @@ One changelog for every kit package; all packages share one version.
 - `IdGenerator` (`uuidV4()`) and `SecureIdGenerator` (RFC 4122 v4 from `Random.secure()`, no `uuid` package).
 - `package:serenity_core/testing.dart`: `SeededIdGenerator` for deterministic ids in tests.
 - Depends on `serenity_time` by path and re-exports `Clock` and `SystemClock`.
+- `ShareService` / `SystemShareService` (PLT-9c, share_plus 13.3.1): `shareText`, `shareFile`, `shareFiles` with `ShareFile.bytes`/`.path`, an optional iPad `origin`, returning `Result<ShareOutcome>`.
+- `ClipboardService` / `SystemClipboardService`: write-only `copy(text, {sensitive})`. The `sensitive` flag goes to the `serenityapps/clipboard` channel; until core's native handler lands (PLT-20) it falls back to a plain copy and logs that.
+- `SafeLauncher` (url_launcher 6.3.3, external app only): `https`/`market`/`mailto` by default, `http`/`tel`/`sms`/`geo` only when a call allows them, every other scheme refused; `tel:`/`sms:` service codes refused; untrusted links need a confirm callback unless `confirmed: true`. Refusals are `LinkRefused(LinkRefusal)`; `SafeLauncher.check` and `isServiceCode` let a screen pick Open or Copy only.
+- `testing.dart`: `FakeShareService`, `FakeClipboardService`, `FakeUrlLauncherPort`.
