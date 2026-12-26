@@ -1,0 +1,193 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'core_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class CoreLocalizationsEn extends CoreLocalizations {
+  CoreLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsOpen => 'Settings';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get generalSection => 'General';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get appearanceSystem => 'System';
+
+  @override
+  String get appearanceLight => 'Light';
+
+  @override
+  String get appearanceDark => 'Dark';
+
+  @override
+  String get haptics => 'Haptics';
+
+  @override
+  String get hapticsSubtitle => 'Light vibration on taps and results';
+
+  @override
+  String get supportAndRate => 'Support and rate';
+
+  @override
+  String get helpAndAbout => 'Help and about';
+
+  @override
+  String get supportExplainer =>
+      'This app is free, with no ads and no tracking. A one-time purchase supports its development. It unlocks nothing extra.';
+
+  @override
+  String supportOnce(String price) {
+    return 'Support · $price once';
+  }
+
+  @override
+  String get supportPriceLoading => 'Getting the price…';
+
+  @override
+  String get supportStoreUnavailable =>
+      'The store isn’t available right now. Try again later.';
+
+  @override
+  String get supporterThanks => 'You support this app. Thank you!';
+
+  @override
+  String get rateOnGooglePlay => 'Rate on Google Play';
+
+  @override
+  String get rateOnAppStore => 'Rate on the App Store';
+
+  @override
+  String get restorePurchase => 'Restore purchase';
+
+  @override
+  String get supportPending => 'Waiting for the store…';
+
+  @override
+  String get supportPurchased => 'Thank you for your support!';
+
+  @override
+  String get supportRestored => 'Purchase restored. Thank you!';
+
+  @override
+  String get supportNothingToRestore =>
+      'No purchase to restore for this store account.';
+
+  @override
+  String get supportFailed => 'The store reported a problem. Try again later.';
+
+  @override
+  String get linkFailed => 'Couldn’t open the link.';
+
+  @override
+  String get helpSection => 'Help';
+
+  @override
+  String get helpAndTips => 'Help and tips';
+
+  @override
+  String get helpNoTips => 'No tips for this app yet.';
+
+  @override
+  String get aboutSection => 'About';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get collectsNoData => 'This app collects no data.';
+
+  @override
+  String get licence => 'Licence';
+
+  @override
+  String get licenceValue => 'Apache 2.0, free and open source';
+
+  @override
+  String get sourceCode => 'Source code';
+
+  @override
+  String get openSourceLicences => 'Open-source licences';
+
+  @override
+  String get licencesPackages => 'Software';
+
+  @override
+  String get licencesAssets => 'Sounds, images and other files';
+
+  @override
+  String get licencesLoading => 'Loading licences…';
+
+  @override
+  String assetCredit(String author, String licence) {
+    return '$author · $licence';
+  }
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get privacyNoData =>
+      'This app collects no data. It has no ads, no accounts, no analytics and no tracking.';
+
+  @override
+  String get privacyOnDevice =>
+      'What you enter and your settings stay on this phone. Your settings can be part of your phone’s own backup, which you control.';
+
+  @override
+  String get privacyPurchases =>
+      'Google Play or the App Store handles the optional purchase. This app only learns whether you are a supporter.';
+
+  @override
+  String get privacyDiagnostics =>
+      'Diagnostics keeps recent app messages in memory on this phone. Nothing is sent. You can copy them yourself for a bug report.';
+
+  @override
+  String get diagnostics => 'Diagnostics';
+
+  @override
+  String get diagnosticsIntro =>
+      'Recent app messages, kept in memory on this phone only. Nothing is sent anywhere. Copy them to add to a bug report.';
+
+  @override
+  String get diagnosticsEmpty => 'No messages yet.';
+
+  @override
+  String get diagnosticsCopy => 'Copy';
+
+  @override
+  String get diagnosticsCopied => 'Copied';
+
+  @override
+  String get diagnosticsCopyFailed => 'Couldn’t copy. Try again.';
+
+  @override
+  String get supportCardTitle => 'Support this app';
+
+  @override
+  String supportCardMessage(String appName) {
+    return '$appName is free, with no ads and no tracking. A one-time purchase supports its development. Nothing changes either way.';
+  }
+
+  @override
+  String get supportCardAnnouncement => 'Support this app, card';
+
+  @override
+  String get noThanks => 'No thanks';
+}

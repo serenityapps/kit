@@ -1,0 +1,249 @@
+{
+  "@@locale": "en",
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the Settings screen."
+  },
+  "settingsOpen": "Settings",
+  "@settingsOpen": {
+    "description": "Label of the gear button that opens Settings."
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Label of the Back button on a pushed screen."
+  },
+  "close": "Close",
+  "@close": {
+    "description": "Label of the button that closes a sheet."
+  },
+  "generalSection": "General",
+  "@generalSection": {
+    "description": "Header of the section with the settings every app has."
+  },
+  "appearance": "Appearance",
+  "@appearance": {
+    "description": "Settings row: light or dark look."
+  },
+  "appearanceSystem": "System",
+  "@appearanceSystem": {
+    "description": "Appearance choice: follow the phone's light or dark setting."
+  },
+  "appearanceLight": "Light",
+  "@appearanceLight": {
+    "description": "Appearance choice: always light."
+  },
+  "appearanceDark": "Dark",
+  "@appearanceDark": {
+    "description": "Appearance choice: always dark."
+  },
+  "haptics": "Haptics",
+  "@haptics": {
+    "description": "Settings row: light vibrations on taps and results."
+  },
+  "hapticsSubtitle": "Light vibration on taps and results",
+  "@hapticsSubtitle": {
+    "description": "Subtitle of the Haptics row."
+  },
+  "supportAndRate": "Support and rate",
+  "@supportAndRate": {
+    "description": "Settings row and screen title: one-time purchase, store rating, restore."
+  },
+  "helpAndAbout": "Help and about",
+  "@helpAndAbout": {
+    "description": "Settings row and screen title: tips, version, licences, privacy, diagnostics."
+  },
+  "supportExplainer": "This app is free, with no ads and no tracking. A one-time purchase supports its development. It unlocks nothing extra.",
+  "@supportExplainer": {
+    "description": "Text at the top of Support and rate. No guilt, no pressure."
+  },
+  "supportOnce": "Support · {price} once",
+  "@supportOnce": {
+    "description": "Button and row that buys the one-time supporter purchase. {price} is the store's local price, for example \"US$ 2.99\".",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "US$ 2.99"
+      }
+    }
+  },
+  "supportPriceLoading": "Getting the price…",
+  "@supportPriceLoading": {
+    "description": "Shown while the store loads the supporter price."
+  },
+  "supportStoreUnavailable": "The store isn’t available right now. Try again later.",
+  "@supportStoreUnavailable": {
+    "description": "Shown when the store can't be reached or has no product."
+  },
+  "supporterThanks": "You support this app. Thank you!",
+  "@supporterThanks": {
+    "description": "Shown to someone who already bought the supporter purchase."
+  },
+  "rateOnGooglePlay": "Rate on Google Play",
+  "@rateOnGooglePlay": {
+    "description": "Row that opens the app's Google Play page."
+  },
+  "rateOnAppStore": "Rate on the App Store",
+  "@rateOnAppStore": {
+    "description": "Row that opens the App Store review page."
+  },
+  "restorePurchase": "Restore purchase",
+  "@restorePurchase": {
+    "description": "Row that restores an earlier supporter purchase."
+  },
+  "supportPending": "Waiting for the store…",
+  "@supportPending": {
+    "description": "Shown while a purchase or restore is in progress."
+  },
+  "supportPurchased": "Thank you for your support!",
+  "@supportPurchased": {
+    "description": "Shown after the purchase completes."
+  },
+  "supportRestored": "Purchase restored. Thank you!",
+  "@supportRestored": {
+    "description": "Shown after a restore found the purchase."
+  },
+  "supportNothingToRestore": "No purchase to restore for this store account.",
+  "@supportNothingToRestore": {
+    "description": "Shown after a restore found nothing."
+  },
+  "supportFailed": "The store reported a problem. Try again later.",
+  "@supportFailed": {
+    "description": "Shown when a purchase or restore failed."
+  },
+  "linkFailed": "Couldn’t open the link.",
+  "@linkFailed": {
+    "description": "Shown when no app could open a link."
+  },
+  "helpSection": "Help",
+  "@helpSection": {
+    "description": "Header of the help section."
+  },
+  "helpAndTips": "Help and tips",
+  "@helpAndTips": {
+    "description": "Row and screen title: the app's tips."
+  },
+  "helpNoTips": "No tips for this app yet.",
+  "@helpNoTips": {
+    "description": "Empty state of Help and tips."
+  },
+  "aboutSection": "About",
+  "@aboutSection": {
+    "description": "Header of the about section."
+  },
+  "version": "Version",
+  "@version": {
+    "description": "Row title; its value is the app version."
+  },
+  "collectsNoData": "This app collects no data.",
+  "@collectsNoData": {
+    "description": "Statement in About. Must stay true: no analytics, no tracking."
+  },
+  "licence": "Licence",
+  "@licence": {
+    "description": "Row title; its value is the app's licence."
+  },
+  "licenceValue": "Apache 2.0, free and open source",
+  "@licenceValue": {
+    "description": "Value of the Licence row."
+  },
+  "sourceCode": "Source code",
+  "@sourceCode": {
+    "description": "Row that opens the app's source code page."
+  },
+  "openSourceLicences": "Open-source licences",
+  "@openSourceLicences": {
+    "description": "Row and screen title: licences of the software and assets the app uses."
+  },
+  "licencesPackages": "Software",
+  "@licencesPackages": {
+    "description": "Header of the list of software packages."
+  },
+  "licencesAssets": "Sounds, images and other files",
+  "@licencesAssets": {
+    "description": "Header of the list of third-party assets."
+  },
+  "licencesLoading": "Loading licences…",
+  "@licencesLoading": {
+    "description": "Shown while licences load."
+  },
+  "assetCredit": "{author} · {licence}",
+  "@assetCredit": {
+    "description": "Second line of an asset credit: who made it and its licence.",
+    "placeholders": {
+      "author": {
+        "type": "String",
+        "example": "Jane Doe"
+      },
+      "licence": {
+        "type": "String",
+        "example": "CC0-1.0"
+      }
+    }
+  },
+  "privacy": "Privacy",
+  "@privacy": {
+    "description": "Row and screen title: what the app does with data."
+  },
+  "privacyNoData": "This app collects no data. It has no ads, no accounts, no analytics and no tracking.",
+  "@privacyNoData": {
+    "description": "First paragraph of Privacy."
+  },
+  "privacyOnDevice": "What you enter and your settings stay on this phone. Your settings can be part of your phone’s own backup, which you control.",
+  "@privacyOnDevice": {
+    "description": "Second paragraph of Privacy."
+  },
+  "privacyPurchases": "Google Play or the App Store handles the optional purchase. This app only learns whether you are a supporter.",
+  "@privacyPurchases": {
+    "description": "Third paragraph of Privacy."
+  },
+  "privacyDiagnostics": "Diagnostics keeps recent app messages in memory on this phone. Nothing is sent. You can copy them yourself for a bug report.",
+  "@privacyDiagnostics": {
+    "description": "Fourth paragraph of Privacy."
+  },
+  "diagnostics": "Diagnostics",
+  "@diagnostics": {
+    "description": "Row and screen title: recent app messages for bug reports."
+  },
+  "diagnosticsIntro": "Recent app messages, kept in memory on this phone only. Nothing is sent anywhere. Copy them to add to a bug report.",
+  "@diagnosticsIntro": {
+    "description": "Text at the top of Diagnostics."
+  },
+  "diagnosticsEmpty": "No messages yet.",
+  "@diagnosticsEmpty": {
+    "description": "Diagnostics with no log lines."
+  },
+  "diagnosticsCopy": "Copy",
+  "@diagnosticsCopy": {
+    "description": "Button that copies the diagnostics text."
+  },
+  "diagnosticsCopied": "Copied",
+  "@diagnosticsCopied": {
+    "description": "Shown after the diagnostics text was copied."
+  },
+  "diagnosticsCopyFailed": "Couldn’t copy. Try again.",
+  "@diagnosticsCopyFailed": {
+    "description": "Shown when copying failed."
+  },
+  "supportCardTitle": "Support this app",
+  "@supportCardTitle": {
+    "description": "Title of the supporter card. Never \"Enjoying the app?\" (ANTI-FEATURES 14)."
+  },
+  "supportCardMessage": "{appName} is free, with no ads and no tracking. A one-time purchase supports its development. Nothing changes either way.",
+  "@supportCardMessage": {
+    "description": "Text of the supporter card. No guilt, no pressure; says that nothing changes.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Units"
+      }
+    }
+  },
+  "supportCardAnnouncement": "Support this app, card",
+  "@supportCardAnnouncement": {
+    "description": "Read once by screen readers when the supporter card appears."
+  },
+  "noThanks": "No thanks",
+  "@noThanks": {
+    "description": "Button that closes the supporter card for good. Never confirmshaming."
+  }
+}

@@ -4,13 +4,21 @@ import 'package:serenity_core/serenity_core.dart';
 import 'package:serenity_core/testing.dart';
 import 'package:serenity_time/testing.dart';
 
+SupportPromptPolicy _policy(FakeClock clock, {KeyValueStores? stores}) =>
+    SupportPromptPolicy(
+      prefs: memoryPrefs(stores: stores),
+      clock: clock,
+    );
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('counts only resumed time', () async {
-    final clock = FakeClock();
-    final controller = SupportPromptController(memoryPrefs());
-    final tracker = UsageTracker(controller, clock: clock)..start();
+  test('counts only resumed time; start is a session', () async {
+    final clock = FakeClock(start: DateTime(2026, 3, 1, 9));
+    final policy = _policy(clock);
+    final tracker = UsageTracker(policy, clock: clock);
+    await tracker.start();
+    expect(policy.sessions, 1);
 
     clock.elapse(const Duration(minutes: 3));
     tracker.didChangeAppLifecycleState(AppLifecycleState.paused);
@@ -18,40 +26,58 @@ void main() {
 
     clock.elapse(const Duration(hours: 2)); // in background
     tracker.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    tracker.didChangeAppLifecycleState(AppLifecycleState.resumed); // repeat
 
     clock.elapse(const Duration(minutes: 7));
     await tracker.stop();
 
-    expect(controller.usage, const Duration(minutes: 10));
-    expect(controller.shouldShow, isTrue);
+    expect(policy.usage, const Duration(minutes: 10));
+    expect(policy.sessions, 2); // back after ≥ 30 min: a new session
+  });
+
+  test('a short trip to the background is the same session', () async {
+    final clock = FakeClock(start: DateTime(2026, 3, 1, 9));
+    final policy = _policy(clock);
+    final tracker = UsageTracker(policy, clock: clock);
+    await tracker.start();
+    clock.elapse(const Duration(minutes: 1));
+    tracker.didChangeAppLifecycleState(AppLifecycleState.hidden);
+    clock.elapse(const Duration(minutes: 29));
+    tracker.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await tracker.stop();
+    expect(policy.sessions, 1);
   });
 
   test('checkpoint records time without stopping', () async {
     final clock = FakeClock();
-    final controller = SupportPromptController(memoryPrefs());
-    final tracker = UsageTracker(controller, clock: clock)..start();
+    final policy = _policy(clock);
+    final tracker = UsageTracker(policy, clock: clock);
+    await tracker.start();
 
     clock.elapse(const Duration(minutes: 5));
     await tracker.checkpoint();
-    expect(controller.usage, const Duration(minutes: 5));
+    expect(policy.usage, const Duration(minutes: 5));
 
     clock.elapse(const Duration(minutes: 1));
     await tracker.stop();
-    expect(controller.usage, const Duration(minutes: 6));
+    expect(policy.usage, const Duration(minutes: 6));
+    await tracker.checkpoint(); // nothing to add after stop
+    await tracker.stop();
+    expect(policy.usage, const Duration(minutes: 6));
   });
 
   test('quick pause and resume loses no time (G4)', () async {
     final clock = FakeClock();
-    final controller = SupportPromptController(
-      memoryPrefs(
-        stores: KeyValueStores(
-          backedUp: _SlowStore(),
-          deviceLocal: MemoryKeyValueStore(),
-          session: MemoryKeyValueStore(),
-        ),
+    final policy = _policy(
+      clock,
+      stores: KeyValueStores(
+        backedUp: _SlowStore(),
+        deviceLocal: MemoryKeyValueStore(),
+        session: MemoryKeyValueStore(),
       ),
     );
-    final tracker = UsageTracker(controller, clock: clock)..start();
+    final tracker = UsageTracker(policy, clock: clock);
+    await tracker.start();
 
     // Two flushes start before the first write has landed.
     clock.elapse(const Duration(minutes: 2));
@@ -61,7 +87,20 @@ void main() {
     tracker.didChangeAppLifecycleState(AppLifecycleState.paused);
 
     await tracker.stop();
-    expect(controller.usage, const Duration(minutes: 5));
+    expect(policy.usage, const Duration(minutes: 5));
+  });
+
+  test('a failed write does not block the next ones', () async {
+    final clock = FakeClock();
+    final stores = memoryKeyValueStores();
+    final policy = _policy(clock, stores: stores);
+    final tracker = UsageTracker(policy, clock: clock);
+    (stores.backedUp as MemoryKeyValueStore).writeError = Exception('full');
+    await tracker.start();
+    (stores.backedUp as MemoryKeyValueStore).writeError = null;
+    clock.elapse(const Duration(minutes: 4));
+    await tracker.stop();
+    expect(policy.usage, const Duration(minutes: 4));
   });
 }
 

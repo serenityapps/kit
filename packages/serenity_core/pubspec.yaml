@@ -1,5 +1,5 @@
 name: serenity_core
-description: Shared plumbing for serenityapps apps. One-time support notice, usage tracking, store links.
+description: Shared plumbing for serenityapps apps. Settings shell, shared strings, storage, links, device services.
 publish_to: none
 version: 0.3.0
 
@@ -11,6 +11,10 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  in_app_purchase: ^3.3.2
+  intl: ^0.20.3
   serenity_time:
     path: ../serenity_time
   serenity_ui:
@@ -22,3 +26,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  serenity_test:
+    path: ../serenity_test
+
+flutter:
+  generate: true
