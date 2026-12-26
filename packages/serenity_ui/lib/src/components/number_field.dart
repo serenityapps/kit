@@ -4,11 +4,28 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import '../tokens/spacing.dart';
 
+/// What [SerenityNumberField] lets the user type or paste.
+enum NumberFieldInput {
+  /// Any text on one line, up to [SerenityNumberField.maxFreeTextLength]
+  /// characters: grouping ("1,234.5"), fractions ("1 1/2"), a Unicode minus
+  /// ("−2") or a pasted unit ("5 km"). The app parses it, with serenity_text's
+  /// `LocaleNumberParser`, and shows its own error for text that isn't a
+  /// number. The keyboard is still the numeric one.
+  free,
+
+  /// Only digits, one decimal separator (`.` or `,`) and, when
+  /// [SerenityNumberField.allowNegative] is true, a leading `-`. An edit or
+  /// paste that would break this keeps the previous text.
+  strict,
+}
+
 /// A labeled field for typing a number, with an optional error line.
 ///
-/// Accepts digits, one decimal separator (either `.` or `,`) and a leading
-/// minus sign when [allowNegative] is true. Parsing is left to the app,
-/// which knows the user's locale.
+/// By default ([NumberFieldInput.free]) it takes free text with a numeric
+/// keyboard and leaves parsing to the app, which knows the user's locale;
+/// [NumberFieldInput.strict] accepts only digits, one separator and a minus.
+/// Autocorrect, suggestions and smart dashes are off in both modes, so a
+/// typed `-` stays a minus.
 class SerenityNumberField extends StatefulWidget {
   const SerenityNumberField({
     super.key,
@@ -18,14 +35,25 @@ class SerenityNumberField extends StatefulWidget {
     this.errorText,
     this.allowNegative = true,
     this.autofocus = false,
+    this.input = NumberFieldInput.free,
   });
+
+  /// The most characters [NumberFieldInput.free] keeps; a longer paste is
+  /// cut to this length.
+  static const int maxFreeTextLength = 64;
 
   final String label;
   final TextEditingController controller;
   final ValueChanged<String>? onChanged;
   final String? errorText;
+
+  /// Whether the keyboard offers a minus sign and, in
+  /// [NumberFieldInput.strict], whether a leading `-` is accepted.
   final bool allowNegative;
   final bool autofocus;
+
+  /// Free text (default) or strict digits.
+  final NumberFieldInput input;
 
   @override
   State<SerenityNumberField> createState() => _SerenityNumberFieldState();
@@ -54,9 +82,14 @@ class _SerenityNumberFieldState extends State<SerenityNumberField> {
     final borderColor = hasError
         ? c.danger
         : (_focus.hasFocus ? c.focus : c.outline);
-    final pattern = widget.allowNegative
-        ? r'^-?\d*[.,]?\d*$'
-        : r'^\d*[.,]?\d*$';
+    final formatter = switch (widget.input) {
+      NumberFieldInput.free => LengthLimitingTextInputFormatter(
+        SerenityNumberField.maxFreeTextLength,
+      ),
+      NumberFieldInput.strict => _WholeValueFormatter(
+        RegExp(widget.allowNegative ? r'^-?\d*[.,]?\d*$' : r'^\d*[.,]?\d*$'),
+      ),
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -107,7 +140,11 @@ class _SerenityNumberFieldState extends State<SerenityNumberField> {
                       decimal: true,
                       signed: widget.allowNegative,
                     ),
-                    inputFormatters: [_WholeValueFormatter(RegExp(pattern))],
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    smartDashesType: SmartDashesType.disabled,
+                    smartQuotesType: SmartQuotesType.disabled,
+                    inputFormatters: [formatter],
                     onChanged: widget.onChanged,
                   ),
                 ),

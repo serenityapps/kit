@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:serenity_test/serenity_test.dart';
 import 'package:serenity_ui/serenity_ui.dart';
 
 Widget _host(Widget child) => SerenityApp(
@@ -11,34 +12,42 @@ Widget _host(Widget child) => SerenityApp(
 );
 
 void main() {
-  testWidgets('accepts numbers with either separator and reports changes', (
-    tester,
-  ) async {
+  testWidgets(
+    'strict: accepts numbers with either separator and reports changes',
+    (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      final changes = <String>[];
+      await tester.pumpWidget(
+        _host(
+          SerenityNumberField(
+            label: 'Value',
+            controller: controller,
+            onChanged: changes.add,
+            input: NumberFieldInput.strict,
+          ),
+        ),
+      );
+
+      await tester.enterText(find.byType(EditableText), '-12,5');
+      expect(controller.text, '-12,5');
+      await tester.enterText(find.byType(EditableText), '3.75');
+      expect(controller.text, '3.75');
+      expect(changes, ['-12,5', '3.75']);
+    },
+  );
+
+  testWidgets('strict: rejects letters and a second separator', (tester) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
-    final changes = <String>[];
     await tester.pumpWidget(
       _host(
         SerenityNumberField(
           label: 'Value',
           controller: controller,
-          onChanged: changes.add,
+          input: NumberFieldInput.strict,
         ),
       ),
-    );
-
-    await tester.enterText(find.byType(EditableText), '-12,5');
-    expect(controller.text, '-12,5');
-    await tester.enterText(find.byType(EditableText), '3.75');
-    expect(controller.text, '3.75');
-    expect(changes, ['-12,5', '3.75']);
-  });
-
-  testWidgets('rejects letters and a second separator', (tester) async {
-    final controller = TextEditingController();
-    addTearDown(controller.dispose);
-    await tester.pumpWidget(
-      _host(SerenityNumberField(label: 'Value', controller: controller)),
     );
     await tester.enterText(find.byType(EditableText), '12');
     await tester.enterText(find.byType(EditableText), '12a');
@@ -47,7 +56,7 @@ void main() {
     expect(controller.text, '12');
   });
 
-  testWidgets('no minus sign when negatives are off', (tester) async {
+  testWidgets('strict: no minus sign when negatives are off', (tester) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
@@ -56,6 +65,7 @@ void main() {
           label: 'Value',
           controller: controller,
           allowNegative: false,
+          input: NumberFieldInput.strict,
         ),
       ),
     );
@@ -82,4 +92,96 @@ void main() {
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     handle.dispose();
   });
+
+  testWidgets('free text is the default and keeps what the parser reads', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final changes = <String>[];
+    await tester.pumpWidget(
+      _host(
+        SerenityNumberField(
+          label: 'Value',
+          controller: controller,
+          onChanged: changes.add,
+        ),
+      ),
+    );
+    const inputs = ['1,234.5', '1 1/2', '\u22122', '5 km', '1.234,5', '½'];
+    for (final text in inputs) {
+      await tester.enterText(find.byType(EditableText), text);
+      expect(controller.text, text);
+    }
+    expect(changes, inputs);
+  });
+
+  testWidgets('free text: one line, cut to the maximum length', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _host(SerenityNumberField(label: 'Value', controller: controller)),
+    );
+    await tester.enterText(find.byType(EditableText), '12\n5 km');
+    expect(controller.text, isNot(contains('\n')));
+    await tester.enterText(find.byType(EditableText), '9' * 100);
+    expect(controller.text, '9' * SerenityNumberField.maxFreeTextLength);
+  });
+
+  testWidgets('numeric keyboard, no autocorrect or smart dashes', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    for (final input in NumberFieldInput.values) {
+      for (final negative in [true, false]) {
+        await tester.pumpWidget(
+          _host(
+            SerenityNumberField(
+              label: 'Value',
+              controller: controller,
+              input: input,
+              allowNegative: negative,
+            ),
+          ),
+        );
+        final field = tester.widget<EditableText>(find.byType(EditableText));
+        expect(
+          field.keyboardType,
+          TextInputType.numberWithOptions(decimal: true, signed: negative),
+        );
+        expect(field.autocorrect, isFalse);
+        expect(field.enableSuggestions, isFalse);
+        expect(field.smartDashesType, SmartDashesType.disabled);
+        expect(field.smartQuotesType, SmartQuotesType.disabled);
+      }
+    }
+  });
+
+  testWidgets('free text field passes the accessibility suite', (tester) async {
+    final controller = TextEditingController(text: '1 1/2');
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _host(
+        SerenityNumberField(
+          label: 'Value',
+          controller: controller,
+          errorText: 'Enter a number',
+        ),
+      ),
+    );
+    await expectAccessible(tester);
+  });
+
+  testGoldens(
+    'number field with free text',
+    () => SizedBox(
+      width: 288,
+      child: SerenityNumberField(
+        label: 'Value',
+        controller: TextEditingController(text: '\u22121 1/2 km'),
+      ),
+    ),
+    file: 'number_field_free',
+  );
 }
