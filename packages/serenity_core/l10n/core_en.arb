@@ -223,5 +223,27 @@
   "diagnosticsCopyFailed": "Couldn’t copy. Try again.",
   "@diagnosticsCopyFailed": {
     "description": "Shown when copying failed."
+  },
+  "supportCardTitle": "Support this app",
+  "@supportCardTitle": {
+    "description": "Title of the supporter card. Never \"Enjoying the app?\" (ANTI-FEATURES 14)."
+  },
+  "supportCardMessage": "{appName} is free, with no ads and no tracking. A one-time purchase supports its development. Nothing changes either way.",
+  "@supportCardMessage": {
+    "description": "Text of the supporter card. No guilt, no pressure; says that nothing changes.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Units"
+      }
+    }
+  },
+  "supportCardAnnouncement": "Support this app, card",
+  "@supportCardAnnouncement": {
+    "description": "Read once by screen readers when the supporter card appears."
+  },
+  "noThanks": "No thanks",
+  "@noThanks": {
+    "description": "Button that closes the supporter card for good. Never confirmshaming."
   }
 }

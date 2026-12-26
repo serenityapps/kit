@@ -177,4 +177,18 @@ class CoreLocalizationsEs extends CoreLocalizations {
 
   @override
   String get diagnosticsCopyFailed => 'No se pudo copiar. Inténtalo de nuevo.';
+
+  @override
+  String get supportCardTitle => 'Apoya esta app';
+
+  @override
+  String supportCardMessage(String appName) {
+    return '$appName es gratuita, sin anuncios y sin rastreo. Una compra única apoya su desarrollo. Nada cambia, elijas lo que elijas.';
+  }
+
+  @override
+  String get supportCardAnnouncement => 'Apoya esta app, tarjeta';
+
+  @override
+  String get noThanks => 'No, gracias';
 }

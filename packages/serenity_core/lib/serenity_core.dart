@@ -1,6 +1,7 @@
 /// Shared app plumbing for serenityapps: the Settings shell and its screens
 /// (Help and about, licences, privacy, diagnostics, Support and rate), core's
-/// shared strings ([CoreLocalizations], en/pt/es), the one-time support notice,
+/// shared strings ([CoreLocalizations], en/pt/es), the supporter purchase
+/// and card (SupporterStore, SupportPromptPolicy, SupportPromptSlot),
 /// foreground usage tracking, store links, typed preferences, id generation,
 /// the [Clock] from serenity_time, and the architecture basics (Result,
 /// commands, view model host, app scope, logging). Fakes for tests are in
@@ -40,6 +41,10 @@ export 'src/storage/key_value_store_opener.dart';
 export 'src/storage/pref_codec.dart';
 export 'src/storage/prefs.dart';
 export 'src/store_links.dart';
-export 'src/support_notice.dart';
-export 'src/support_prompt.dart';
+export 'src/supporter/in_app_purchase_supporter_store.dart';
+export 'src/supporter/store_rating.dart';
+export 'src/supporter/support_prompt_policy.dart';
+export 'src/supporter/support_prompt_slot.dart';
+export 'src/supporter/supporter_controller.dart';
+export 'src/supporter/supporter_store.dart';
 export 'src/usage_tracker.dart';

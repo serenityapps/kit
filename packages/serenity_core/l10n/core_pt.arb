@@ -51,5 +51,9 @@
   "diagnosticsEmpty": "Ainda não há mensagens.",
   "diagnosticsCopy": "Copiar",
   "diagnosticsCopied": "Copiado",
-  "diagnosticsCopyFailed": "Não foi possível copiar. Tente de novo."
+  "diagnosticsCopyFailed": "Não foi possível copiar. Tente de novo.",
+  "supportCardTitle": "Apoie este app",
+  "supportCardMessage": "{appName} é gratuito, sem anúncios e sem rastreamento. Uma compra única apoia o desenvolvimento. Nada muda, seja qual for a sua escolha.",
+  "supportCardAnnouncement": "Apoie este app, cartão",
+  "noThanks": "Não, obrigado"
 }

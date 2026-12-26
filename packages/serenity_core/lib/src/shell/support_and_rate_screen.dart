@@ -1,11 +1,9 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:serenity_ui/serenity_ui.dart';
 
 import '../architecture/result.dart';
 import '../l10n/core_localizations.dart';
-import '../links/safe_launcher.dart';
-import '../store_links.dart';
+import '../supporter/store_rating.dart';
 import 'settings_screen.dart';
 import 'shell_page.dart';
 import 'support_actions.dart';
@@ -40,10 +38,6 @@ class _SupportAndRateScreenState extends State<SupportAndRateScreen> {
     }
   }
 
-  bool get _apple =>
-      defaultTargetPlatform == TargetPlatform.iOS ||
-      defaultTargetPlatform == TargetPlatform.macOS;
-
   Future<void> _ask(Future<void> Function() action) async {
     setState(() {
       _asked = true;
@@ -53,23 +47,14 @@ class _SupportAndRateScreenState extends State<SupportAndRateScreen> {
   }
 
   Future<void> _rate() async {
-    final about = widget.services.about;
-    final launcher = widget.services.launcher;
     setState(() {
       _asked = false;
       _linkFailed = false;
     });
-    Result<void> opened;
-    if (_apple) {
-      opened = await launcher.open(
-        StoreLinks.appStoreReview(about.appStoreId!),
-      );
-    } else {
-      opened = await launcher.open(StoreLinks.playListing(about.appId));
-      if (opened case Error(error: LinkNotOpened())) {
-        opened = await launcher.open(StoreLinks.playListingWeb(about.appId));
-      }
-    }
+    final opened = await openStoreRating(
+      widget.services.about,
+      widget.services.launcher,
+    );
     if (opened is Error<void> && mounted) setState(() => _linkFailed = true);
   }
 
@@ -89,7 +74,8 @@ class _SupportAndRateScreenState extends State<SupportAndRateScreen> {
   @override
   Widget build(BuildContext context) {
     final l = CoreLocalizations.of(context);
-    final canRate = !_apple || widget.services.about.appStoreId != null;
+    final canRate =
+        !ratesOnAppStore || widget.services.about.appStoreId != null;
     return ShellPage(
       title: l.supportAndRate,
       body: ListenableBuilder(
@@ -119,7 +105,9 @@ class _SupportAndRateScreenState extends State<SupportAndRateScreen> {
                 },
               if (canRate)
                 SettingsRow.link(
-                  title: _apple ? l.rateOnAppStore : l.rateOnGooglePlay,
+                  title: ratesOnAppStore
+                      ? l.rateOnAppStore
+                      : l.rateOnGooglePlay,
                   external: true,
                   onTap: _rate,
                 ),

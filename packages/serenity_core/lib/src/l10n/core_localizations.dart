@@ -408,6 +408,30 @@ abstract class CoreLocalizations {
   /// In en, this message translates to:
   /// **'Couldn’t copy. Try again.'**
   String get diagnosticsCopyFailed;
+
+  /// Title of the supporter card. Never "Enjoying the app?" (ANTI-FEATURES 14).
+  ///
+  /// In en, this message translates to:
+  /// **'Support this app'**
+  String get supportCardTitle;
+
+  /// Text of the supporter card. No guilt, no pressure; says that nothing changes.
+  ///
+  /// In en, this message translates to:
+  /// **'{appName} is free, with no ads and no tracking. A one-time purchase supports its development. Nothing changes either way.'**
+  String supportCardMessage(String appName);
+
+  /// Read once by screen readers when the supporter card appears.
+  ///
+  /// In en, this message translates to:
+  /// **'Support this app, card'**
+  String get supportCardAnnouncement;
+
+  /// Button that closes the supporter card for good. Never confirmshaming.
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get noThanks;
 }
 
 class _CoreLocalizationsDelegate
