@@ -1,0 +1,4 @@
+# Fixture kit: versions only.
+platform: 0.3.0
+flutter: 3.50.4
+dart_sdk: ^3.14.0

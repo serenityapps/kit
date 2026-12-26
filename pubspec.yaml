@@ -12,3 +12,4 @@ workspace:
   - packages/serenity_ui
   - packages/serenity_core
   - packages/serenity_versions
+  - packages/serenity_tool
