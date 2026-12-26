@@ -1,0 +1,6 @@
+name: b
+resolution: workspace
+dependencies:
+  a:
+    path: ../a
+  yaml: ^3.1.0

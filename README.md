@@ -8,7 +8,7 @@ Shared Flutter packages for serenityapps: design system, app core and device cap
 | `serenity_ui` | Design system on the widgets layer (no Material) |
 | `serenity_core` | App plumbing: Result, commands, logging, settings, support notice |
 | `serenity_versions` | No code: pins app-only third-party packages into the kit lock |
-| `serenity_tool` | Dev CLI, pure Dart: `check` (platform rules), `policy` (source rules) |
+| `serenity_tool` | Dev CLI, pure Dart: `check` (platform rules), `policy` (source rules), `each` (per-member commands) |
 
 - `platform.yaml`: Flutter, Dart, Android and iOS versions.
 - `policy.yaml`: what may ship (allowed direct dependencies, forbidden native libraries, workflows SHA).

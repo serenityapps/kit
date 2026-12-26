@@ -6,6 +6,8 @@ Dev CLI for the kit and the apps. Pure Dart (no `package:flutter`); apps add it 
 dart run serenity_tool check                       # in an app or at the kit root
 dart run serenity_tool check --base-kit <dir>      # dual-SHA: also judge by the base branch's kit
 dart run serenity_tool policy                      # source rules over lib/
+dart run serenity_tool each -- flutter test        # kit: a command in every member
+dart run serenity_tool each --changed --base origin/main --list
 ```
 
 ## `check`, platform part (roadmap `specs/PLATFORM.md` §3.2)
@@ -45,5 +47,11 @@ Reads the Dart under `lib/` with a small tokenizer (comments and string contents
 | `import-everything` | `packages/serenity_versions/test/import_everything_test.dart` missing, or not importing every `lib/*.dart` of every member plus `package:flutter/widgets.dart` |
 
 `--kit` and `--base-kit` work as for `check` (`banned_entry_points` and `foundation_allowlist` come from `policy.yaml`).
+
+## `each` (kit only)
+
+Runs a command in every workspace member, in workspace order, with `SERENITY_MEMBER` (name) and `SERENITY_MEMBER_DIR` (path from the kit root) set; every member runs, and the exit code is 1 if any failed. `--list` prints the selected members' paths instead, for shell loops.
+
+`--changed` selects the members whose files changed since the merge base with `--base` (default `origin/main`; uncommitted and untracked files count) plus every member that depends on one of them through a `path:` dependency, main or dev, transitively. A change to the root `pubspec.yaml`, `pubspec.lock` or `platform.yaml` selects every member. CI needs the base ref fetched (`fetch-depth: 0` or a fetch of the base branch) for the merge base.
 
 Exit codes: 0 passed, 1 problems found (or unreadable input), 64 usage error.
