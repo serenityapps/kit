@@ -11,6 +11,7 @@ dart run serenity_tool each --changed --base origin/main --list
 dart run serenity_tool sync                        # app: rewrite managed files from the kit it pins
 dart run serenity_tool sync --kit <sha>            # app: move to kit <sha> (main only, no downgrade)
 dart run serenity_tool kit-ancestry                # app: is the pinned kit SHA on kit main?
+dart run serenity_tool store                       # app: check store/listing.yaml, write fastlane metadata
 ```
 
 ## `check`, platform part (roadmap `specs/PLATFORM.md` §3.2)
@@ -27,6 +28,7 @@ Finds the kit checkout through `.dart_tool/package_config.json` (or `--kit <dir>
 - a `network_dependency_exceptions` package is in the lock of an app its entry doesn't list;
 - a `serenity.yaml permissions.android` entry is one another key derives, or `ios.background_modes` repeats `audio.background` (ARC-12);
 - a managed file differs from what `sync` writes, or can't be planned (kits with `templates/app/sync.yaml` only);
+- `store/listing.yaml` (when present) breaks a `store` rule, or the files `store` writes differ;
 - any package in the lock, transitives included, is a forbidden package (ENGINEERING §13.4) or has a licence outside §13.3, read offline from the fetched package's licence file (unrecognised counts as unknown, which fails).
 
 At the kit root it checks the root and member pubspecs (environment, version = `platform`), workflow SHAs, overrides, and the forbidden-package and licence scan over the kit lock.
@@ -53,6 +55,22 @@ Writes what the kit manages in an app, from `templates/app` of the kit it pins (
 `--kit <sha>` clones the public kit (blobless, anonymous; `--kit-repo` for a mirror) and refuses a SHA that isn't kit `main` or an ancestor of it ("kit X is not on main", also for an unknown commit) and a SHA older than the app's ref ("kit X is older than this app's ref Y"). Keys sync v1 doesn't handle yet (`android.tiles`, `android.remove`, `files.*`, `backup.exclude`, `app_lock`, `ios.app_group`, `ios.time_sensitive`, `tests.android_unit`) fail when set. `PrivacyInfo.xcprivacy` must be in the Runner target's resources once (template, PLT-14a); sync doesn't edit `project.pbxproj`.
 
 `kit-ancestry` is the local twin of the CI step: every `serenity_*` ref and `resolved-ref` is one full SHA on the kit repo, and it is on kit `main`.
+
+## `store` (PLATFORM §7.6, §7.12; PLT-16f)
+
+Reads `store/listing.yaml`:
+
+```yaml
+stores: [play]            # default [play, appstore]
+review_line: "…"          # App Store apps: the app-specific line of the App Review note
+en: {title: …, short: …, full: …, subtitle: …, keywords: "a,b,c"}   # subtitle/keywords: App Store only
+pt: {…}
+es: {…}                   # every serenity.yaml locale
+```
+
+and fails, writing nothing, when a field is over its limit or a title or subtitle has a promotional word ("free", "ad free", "no ads", "private", "grátis", "sem anúncios", …; case- and accent-insensitive, whole words). Limits, checked against the stores' help pages on 2026-12-26: Play title 30, short description 80, full description 4000 characters; App Store name 2–30 and subtitle 30 characters, description 4000 characters, keywords 100 **bytes** (UTF-8, so "ç" counts 2) with every keyword longer than two characters. Full descriptions are measured with the kit's org block appended (`templates/store/store.yaml org_block`: open source, no data tracking, ad free, purchases optional, localized).
+
+It writes `fastlane/metadata/android/<locale>/{title,short_description,full_description}.txt` (Play locales en-US, pt-BR, es-419) and `fastlane/metadata/ios/<locale>/{name,subtitle,keywords,description}.txt` (App Store locales en-US, pt-BR, es-MX; deliver needs `metadata_path: ./fastlane/metadata/ios`), plus `store/review-note.md` from the kit template for App Store apps. `check` runs the same rules and compares the written files.
 
 ## `policy` (ENGINEERING §13.4, PLATFORM §1, §2, §2.3)
 

@@ -11,28 +11,8 @@ import 'support.dart';
 
 const ref1 = '1111111111111111111111111111111111111111';
 
-/// The fixture kit for sync with the real kit's templates, so the templates
-/// that ship are the ones under test.
-String syncKit() {
-  final d = '${tempDir()}/kit';
-  copyDir('$fixtures/sync/kit', d);
-  copyDir('$realKit/templates', '$d/templates');
-  return d;
-}
-
-/// The fixture app (shaped like units) in a temp dir, pub-configured on [kit].
-String syncApp(String kit, {void Function(String dir)? edit}) {
-  final dir = '${tempDir()}/sync_app';
-  copyDir('$fixtures/sync/app', dir);
-  edit?.call(dir);
-  writePackageConfig(dir, kitDir: kit);
-  return dir;
-}
-
 Future<Run> sync(String dir, [List<String> extra = const []]) =>
     tool(['sync', '--project', dir, ...extra]);
-
-String read(String dir, String path) => File('$dir/$path').readAsStringSync();
 
 void yaml(String dir, String text) =>
     File('$dir/serenity.yaml')
