@@ -63,4 +63,27 @@ void main() {
     screen: true,
     variants: tabletVariant(),
   );
+
+  testGoldens(
+    'scaffold on a pushed screen: Back button',
+    () => Navigator(
+      onGenerateInitialRoutes: (_, _) => [
+        SerenityPageRoute<void>(
+          builder: (_) =>
+              const SerenityScaffold(title: 'Units', body: SizedBox()),
+        ),
+        SerenityPageRoute<void>(
+          builder: (_) => SerenityScaffold(
+            title: 'From unit',
+            backLabel: 'Back',
+            body: Center(
+              child: SerenityButton(label: 'Metre', onPressed: () {}),
+            ),
+          ),
+        ),
+      ],
+    ),
+    file: 'scaffold_back',
+    screen: true,
+  );
 }

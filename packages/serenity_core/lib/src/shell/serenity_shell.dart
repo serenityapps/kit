@@ -7,7 +7,8 @@ import 'appearance.dart';
 
 /// The app's root: a [SerenityApp] that follows the user's Settings →
 /// Appearance and always has core's shared strings ([CoreLocalizations]) and
-/// the widgets localizations for every supported locale.
+/// the widgets localizations for every supported locale. Pushed
+/// [SerenityScaffold]s get their Back button labelled with core's "Back".
 ///
 /// [localizationsDelegates] are the app's own (its `AppLocalizations`).
 class SerenityShell extends StatelessWidget {
@@ -41,6 +42,7 @@ class SerenityShell extends StatelessWidget {
         CoreLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ],
+      backLabel: (context) => CoreLocalizations.of(context).back,
       home: home,
     ),
   );
