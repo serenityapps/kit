@@ -40,6 +40,8 @@ One changelog for every kit package; all packages share one version.
 - `InlineTip` (PLT-12d, D04): tip next to its control with a one-tap × (`closeLabel`); the app stores that it was closed.
 - `announcePolitely(context, message)`: polite screen-reader announcement for the current view.
 - Depends on `serenity_time` by path (for `Clock`).
+- `BigReadout` (PLT-12e, UX-07/D29): value + unit in tabular figures (`ReadoutSize` 48/72/96), scaled down to fit; one semantics node reading `spokenValue`, never a live region; an Announce button while a screen reader is on; `AnnounceChanges.off | band | always` (`band` on app-defined band changes, `always` on values settled for `settle`), at most one announcement per 2 s with a trailing throttle that reads only the latest value; `decorate` wraps the value part.
+- `CopyableValue` (PLT-12e): one-tap copy through the app's `onCopy`, then a check mark and `copiedLabel` for 2 s (injected `Clock`) and a polite announcement; `onCopy: null` disables copying; more copy forms (`MenuEntry` records) on long press or a trailing "more" button, and as screen-reader actions. The chip menu moved into a shared internal `MenuPanel`.
 
 ### serenity_core
 - `KeyValueStore` reshaped (PLT-9a): raw `get` plus setters that return `Future<Result<void>>`; the typed getters are gone. `KeyValueStoreOpener` opens the three stores (`backedUp`, `deviceLocal`, `session`) on `SharedPreferencesWithCache` (shared_preferences 2.5.6). Until PLT-20, `deviceLocal` and `session` share the backed-up file under their own key prefixes; session state is cleared at cold start when its last write is over an hour old.
