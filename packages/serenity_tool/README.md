@@ -49,7 +49,7 @@ Writes what the kit manages in an app, from `templates/app` of the kit it pins (
 - `ios/Runner/PrivacyInfo.xcprivacy` from `sync.yaml privacy` (`core` + each capability; never tracking, SEC-06);
 - `ios/Podfile` from the template when the app has one, with the iOS compile switches (`sync.yaml ios_switches`, ARC-13); a switch without a Podfile fails;
 - `lib/background_entrypoints.dart` when `notify.system_changes` or `homewidget` is set; deleted when neither is and the file is the generated one;
-- `pubspec.yaml` environment from `platform.yaml`; with `--kit <sha>`, every `serenity_*` ref moves to `<sha>`;
+- `pubspec.yaml` environment from `platform.yaml`; with `--kit <sha>`, every `serenity_*` ref moves to `<sha>`; each package of `sync.yaml dev_dependencies` (`very_good_analysis`, which the managed `analysis_options.yaml` includes) that the app doesn't list goes into `dev_dependencies` in sorted order as `^<kit lock version>` (`check` fails while one is missing);
 - `pubspec.lock` seeded from the kit lock when it disagrees with it (then `flutter pub get`), so a second run after `pub get` changes nothing.
 
 `--kit <sha>` clones the public kit (blobless, anonymous; `--kit-repo` for a mirror) and refuses a SHA that isn't kit `main` or an ancestor of it ("kit X is not on main", also for an unknown commit) and a SHA older than the app's ref ("kit X is older than this app's ref Y"). Keys sync v1 doesn't handle yet (`android.tiles`, `android.remove`, `files.*`, `backup.exclude`, `app_lock`, `ios.app_group`, `ios.time_sensitive`, `tests.android_unit`) fail when set. `PrivacyInfo.xcprivacy` must be in the Runner target's resources once (template, PLT-14a); sync doesn't edit `project.pbxproj`.

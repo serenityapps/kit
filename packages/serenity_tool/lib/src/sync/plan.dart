@@ -88,6 +88,35 @@ List<PlannedFile> planManaged(
   return planned;
 }
 
+/// The packages the managed files need (`sync.yaml dev_dependencies`) that
+/// [pubspec] lists in neither `dev_dependencies` nor `dependencies`, each with
+/// the constraint sync writes: `^` and the version of the kit lock, which the
+/// kit gets from `serenity_versions` (PLATFORM §3.1).
+Map<String, String> missingDevDependencies(
+  Map<String, Object?> pubspec,
+  KitRules rules,
+) {
+  final listed = {
+    ...mapAt(pubspec, 'dependencies', 'pubspec.yaml').keys,
+    ...mapAt(pubspec, 'dev_dependencies', 'pubspec.yaml').keys,
+  };
+  return {
+    for (final name in SyncTable.load(rules.dir).devDependencies)
+      if (!listed.contains(name)) name: '^${_kitVersion(rules, name)}',
+  };
+}
+
+String _kitVersion(KitRules rules, String name) {
+  final locked = rules.lock[name];
+  if (locked == null) {
+    throw ToolException(
+      'templates/app/sync.yaml dev_dependencies names $name, which is not in '
+      'the kit lock: add it to serenity_versions first',
+    );
+  }
+  return locked.version;
+}
+
 /// The planned files whose disk state differs, as paths.
 List<String> differing(String dir, List<PlannedFile> planned) => [
   for (final p in planned)

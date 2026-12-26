@@ -14,6 +14,7 @@ class SyncTable {
     required this.components,
     required this.privacy,
     required this.iosSwitches,
+    required this.devDependencies,
   });
 
   /// Reads the table of the kit at [kitDir].
@@ -50,6 +51,9 @@ class SyncTable {
         for (final s in listAt(y, 'ios_switches', path))
           _switch(s, '$path: ios_switches'),
       ],
+      devDependencies: [
+        for (final d in listAt(y, 'dev_dependencies', path)) '$d',
+      ],
     );
   }
 
@@ -70,6 +74,11 @@ class SyncTable {
   /// Capability (`core` always applies) → required-reason API rows.
   final Map<String, List<({String type, List<String> reasons})>> privacy;
   final List<IosSwitch> iosSwitches;
+
+  /// Packages the managed files need in every app's `dev_dependencies`
+  /// (`very_good_analysis` for `analysis_options.yaml`); sync adds a missing
+  /// one at the kit lock's version, `check` fails while one is missing.
+  final List<String> devDependencies;
 
   /// Reads template [name] under [dir].
   String template(String name) {

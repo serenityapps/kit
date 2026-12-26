@@ -583,6 +583,154 @@ void main() {
     });
   });
 
+  group('managed dev dependencies (ENGINEERING §2)', () {
+    void dropVga(String d) =>
+        replaceIn('$d/pubspec.yaml', '  very_good_analysis: ^10.0.0\n', '');
+
+    test('the managed analysis_options.yaml includes very_good_analysis and '
+        'makes discarded_futures an error', () async {
+      final dir = await synced('');
+      expect(
+        read(dir, 'analysis_options.yaml'),
+        allOf(
+          contains('include: package:very_good_analysis/analysis_options.yaml'),
+          contains('    discarded_futures: error'),
+          contains('    unawaited_futures: error'),
+        ),
+      );
+    });
+
+    test('check fails while very_good_analysis is missing; sync adds it at '
+        'the kit lock version and check passes', () async {
+      final kit = syncKit();
+      final dir = syncApp(kit, edit: dropVga);
+      await sync(dir);
+      dropVga(dir);
+      final before = await tool(['check', '--project', dir]);
+      expect(
+        before.out,
+        contains(
+          'FAIL managed-dev-dependency: dev_dependencies: very_good_analysis '
+          'is missing; the managed files need it (run `serenity_tool sync`, '
+          'which adds very_good_analysis: ^10.0.0)',
+        ),
+      );
+      final r = await sync(dir);
+      expect(r.out, contains('wrote pubspec.yaml'));
+      expect(
+        read(dir, 'pubspec.yaml'),
+        endsWith(
+          '  integration_test:\n    sdk: flutter\n'
+          '  very_good_analysis: ^10.0.0\n',
+        ),
+      );
+      expect(
+        (await tool(['check', '--project', dir])).out,
+        contains('serenity_tool check: passed'),
+      );
+      expect((await sync(dir)).out, contains('up to date'));
+    });
+
+    test('a pubspec without dev_dependencies gets the section', () async {
+      final dir = await synced(
+        '',
+        edit: (d) => File('$d/pubspec.yaml').writeAsStringSync(
+          read(d, 'pubspec.yaml').split('\ndev_dependencies:').first,
+        ),
+      );
+      expect(
+        read(dir, 'pubspec.yaml'),
+        endsWith(
+          'path: packages/serenity_ui}\n\ndev_dependencies:\n'
+          '  very_good_analysis: ^10.0.0\n',
+        ),
+      );
+    });
+
+    test('the line goes in sorted order, before blank lines ending the '
+        'block; a package under dependencies counts', () async {
+      final dir = await synced(
+        '',
+        edit: (d) {
+          dropVga(d);
+          File('$d/pubspec.yaml')
+              .writeAsStringSync('${read(d, 'pubspec.yaml')}\n\nflutter: {}\n');
+        },
+      );
+      expect(
+        read(dir, 'pubspec.yaml'),
+        contains(
+          '    sdk: flutter\n  very_good_analysis: ^10.0.0\n\n\nflutter: {}\n',
+        ),
+      );
+      final sorted = await synced(
+        '',
+        edit: (d) => replaceIn(
+          '$d/pubspec.yaml',
+          '  very_good_analysis: ^10.0.0\n',
+          '  zz_tool: ^1.0.0\n',
+        ),
+      );
+      expect(
+        read(sorted, 'pubspec.yaml'),
+        endsWith(
+          '    sdk: flutter\n  very_good_analysis: ^10.0.0\n'
+          '  zz_tool: ^1.0.0\n',
+        ),
+      );
+      final listed = await synced(
+        '',
+        edit: (d) {
+          dropVga(d);
+          replaceIn(
+            '$d/pubspec.yaml',
+            '  intl: ^0.20.2\n',
+            '  intl: ^0.20.2\n  very_good_analysis: ^10.0.0\n',
+          );
+        },
+      );
+      expect(
+        RegExp('very_good_analysis').allMatches(read(listed, 'pubspec.yaml')),
+        hasLength(1),
+      );
+    });
+
+    test('a flow-style dev_dependencies or a package the kit lock lacks '
+        'fails', () async {
+      final kit = syncKit();
+      final flow = syncApp(
+        kit,
+        edit: (d) {
+          dropVga(d);
+          File('$d/pubspec.yaml').writeAsStringSync(
+            '${read(d, 'pubspec.yaml').split('\ndev_dependencies:').first}\n'
+            'dev_dependencies: {}\n',
+          );
+        },
+      );
+      expect(
+        (await sync(flow)).err,
+        contains(
+          'write dev_dependencies as a block (one package per line) so sync '
+          'can add very_good_analysis',
+        ),
+      );
+      final dir = syncApp(kit, edit: dropVga);
+      replaceIn(
+        '$kit/templates/app/sync.yaml',
+        'dev_dependencies: [very_good_analysis]',
+        'dev_dependencies: [very_good_analysis, nope]',
+      );
+      expect(
+        (await sync(dir)).err,
+        contains(
+          'sync.yaml dev_dependencies names nope, which is not in the kit '
+          'lock: add it to serenity_versions first',
+        ),
+      );
+    });
+  });
+
   group('templates', () {
     test('sections, values and their errors', () {
       expect(

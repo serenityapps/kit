@@ -13,6 +13,10 @@ files:
   .gitignore: gitignore
   android/settings.gradle.kts: android/settings.gradle.kts
   android/gradle/wrapper/gradle-wrapper.properties: android/gradle-wrapper.properties
+# Packages the managed files need in every app's dev_dependencies: sync adds a missing one at the kit lock's version
+# (from serenity_versions), `check` fails while one is missing. analysis_options.yaml includes very_good_analysis.
+dev_dependencies: [very_good_analysis]
+
 # Fixed templates: gradle_sdk.kts (the SDK block, flag desugaring), Podfile (only when the app has ios/Podfile),
 # background_entrypoints.dart.tmpl (flags notify, homewidget).
 
