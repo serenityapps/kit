@@ -1,2 +1,26 @@
 # kit
-Shared Flutter packages for serenityapps: design system, app core and device capabilities, one version for every app
+
+Shared Flutter packages for serenityapps: design system, app core and device capabilities, released as one version for every app.
+
+| Package | What it is |
+| --- | --- |
+| `serenity_time`, `serenity_text` | Pure-Dart foundation: clocks, number parsing and formatting, search folding |
+| `serenity_ui` | Design system on the widgets layer (no Material) |
+| `serenity_core` | App plumbing: Result, commands, logging, settings, support notice |
+| `serenity_versions` | No code: pins app-only third-party packages into the kit lock |
+
+- `platform.yaml`: Flutter, Dart, Android and iOS versions.
+- `policy.yaml`: what may ship (allowed direct dependencies, forbidden native libraries, workflows SHA).
+- `pubspec.lock`: the version set every app copies.
+- `docs/decisions/`: why it is built this way.
+
+Apps depend on kit by git, every `serenity_*` entry with the same `ref`:
+
+```yaml
+serenity_core:
+  git: {url: https://github.com/serenityapps/kit, ref: <kit-sha>, path: packages/serenity_core}
+```
+
+Develop: `flutter pub get` at the root, then `flutter test` inside a package. Plans: `serenityapps/roadmap`, `specs/PLATFORM.md`.
+
+Apache-2.0.

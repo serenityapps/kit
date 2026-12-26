@@ -1,0 +1,17 @@
+name: serenity_versions
+description: Resolution probe. Lists third-party packages that only apps use, so the kit lock resolves them with everything else. No code.
+publish_to: none
+version: 0.3.0
+
+environment:
+  sdk: ^3.14.0
+  flutter: 3.50.4
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  intl: ^0.20.3
+
+dev_dependencies:
+  very_good_analysis: ^10.0.0

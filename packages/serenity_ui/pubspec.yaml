@@ -1,0 +1,17 @@
+name: serenity_ui
+description: The serenityapps design system. Tokens, theme and accessible components without Material.
+publish_to: none
+version: 0.3.0
+
+environment:
+  sdk: ^3.14.0
+  flutter: 3.50.4
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

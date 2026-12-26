@@ -1,0 +1,14 @@
+name: serenity_kit
+description: Workspace root of the serenityapps kit. Not a package; lists the members.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: 3.50.4
+
+workspace:
+  - packages/serenity_time
+  - packages/serenity_text
+  - packages/serenity_ui
+  - packages/serenity_core
+  - packages/serenity_versions
