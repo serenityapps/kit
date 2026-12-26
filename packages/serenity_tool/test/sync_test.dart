@@ -90,6 +90,26 @@ void main() {
       expect(check.out, contains('serenity_tool check: passed'));
     });
 
+    test('the managed l10n.yaml is strict (PLATFORM §7.10, ENGINEERING '
+        '§10)', () async {
+      final dir = await synced('');
+      expect(
+        read(dir, 'l10n.yaml'),
+        allOf(
+          matches(
+            RegExp(r'^required-resource-attributes: true\b', multiLine: true),
+          ),
+          matches(
+            RegExp(
+              r'^untranslated-messages-file: build/untranslated.json\b',
+              multiLine: true,
+            ),
+          ),
+          matches(RegExp(r'^use-escaping: true\b', multiLine: true)),
+        ),
+      );
+    });
+
     test(
       'check fails when a managed file differs or cannot be planned',
       () async {
