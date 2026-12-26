@@ -3,6 +3,11 @@ Copyright 2026 The serenityapps contributors
 
 This product is licensed under the Apache License, Version 2.0.
 
+Test-only font: packages/serenity_test/assets/fonts/Roboto-Regular.ttf and
+Roboto-Bold.ttf, Roboto by Christian Robertson, Copyright 2011 Google Inc.,
+Apache License 2.0 (copied from the Flutter SDK's material_fonts cache).
+Never shipped in an app.
+
 This product includes code adapted from flutter/samples
 (https://github.com/flutter/samples), lib/src/architecture/result.dart and
 lib/src/architecture/command.dart:

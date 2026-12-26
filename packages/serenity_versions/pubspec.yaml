@@ -20,6 +20,8 @@ dev_dependencies:
     sdk: flutter
   serenity_core:
     path: ../serenity_core
+  serenity_test:
+    path: ../serenity_test
   serenity_text:
     path: ../serenity_text
   serenity_time:

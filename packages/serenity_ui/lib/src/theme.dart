@@ -25,7 +25,13 @@ class SerenityThemeData {
               ? SerenityColors.highContrastDark
               : SerenityColors.highContrastLight)
         : (dark ? SerenityColors.dark : SerenityColors.light);
-    return SerenityThemeData(colors: colors);
+    final family = debugSerenityFontFamily;
+    return SerenityThemeData(
+      colors: colors,
+      typography: family == null
+          ? SerenityTypography.standard
+          : SerenityTypography.standard.withFontFamily(family),
+    );
   }
 }
 

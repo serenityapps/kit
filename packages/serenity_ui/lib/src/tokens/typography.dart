@@ -24,4 +24,19 @@ class SerenityTypography {
     label: TextStyle(fontSize: 16, height: 1.25, fontWeight: FontWeight.w600),
     caption: TextStyle(fontSize: 13, height: 1.4),
   );
+
+  /// The same scale drawn in [family] instead of the system font.
+  SerenityTypography withFontFamily(String family) => SerenityTypography(
+    display: display.copyWith(fontFamily: family),
+    title: title.copyWith(fontFamily: family),
+    body: body.copyWith(fontFamily: family),
+    label: label.copyWith(fontFamily: family),
+    caption: caption.copyWith(fontFamily: family),
+  );
 }
+
+/// Test hook: when set, [SerenityThemeData.resolve] draws every style in
+/// this font family instead of the system font. `serenity_test` sets it to a
+/// bundled font so goldens show real text on every machine. Apps never set
+/// it: serenityapps ship no font of their own.
+String? debugSerenityFontFamily;

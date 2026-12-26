@@ -13,6 +13,18 @@ One changelog for every kit package; all packages share one version.
 ### serenity_tool
 - New pure-Dart dev CLI package (PLT-4a).
 - `check`: platform part of PLATFORM §3.2. Flutter/SDK match, one kit SHA for every `serenity_*` dependency, app lock against the kit lock, direct and dev dependency allowlists, workflow SHAs, `dependency_overrides` against `override_exceptions`, `network: true` against `network_apps`, `network_dependency_exceptions`, forbidden packages and offline licence scan over the whole lock; kit mode at the kit root; `--base-kit` for the dual-SHA rule.
+### serenity_test
+- New dev package (PLT-11). `testGoldens`, `goldenVariants()` (light, dark, light at 2× text, high-contrast dark; optional right-to-left), `tabletVariant()`, `expectGolden`; goldens tagged `golden`.
+- `loadSerenityFonts()`: bundled Roboto (Apache-2.0) as the test font, so goldens show real text and match on every Linux machine at the pinned Flutter version.
+- `pumpSerenity`, `applyVariant`, `setAccessibility` (screen reader, reduce motion, bold text, high contrast); `expectAccessible` (tap targets, labels, contrast).
+- `launchApp` / `relaunch(tester, advance:)`: unmount, dispose, advance `FakeClock`, re-open the key-value stores through the real `SharedPreferencesWithCache` over a file-backed `FilePreferencesPlatform`.
+- `expectPrefKeyContract(key, samples:, corrupt:)`.
+- Re-exports the core and time fakes; depends on the SDK's `integration_test` (adds `flutter_driver`, `webdriver`, `sync_http` and friends to the kit lock as dev-only transitives, ARC-04).
+
+### serenity_ui
+- `SerenityTypography.withFontFamily`; `debugSerenityFontFamily` test hook read by `SerenityThemeData.resolve` (PLT-11).
+- Goldens for the existing components: button, list tile, number field, scaffold (four variants and right-to-left; scaffold on a tablet) (PLT-11, replaces B10).
+
 ### serenity_core
 - `KeyValueStore` reshaped (PLT-9a): raw `get` plus setters that return `Future<Result<void>>`; the typed getters are gone. `KeyValueStoreOpener` opens the three stores (`backedUp`, `deviceLocal`, `session`) on `SharedPreferencesWithCache` (shared_preferences 2.5.6). Until PLT-20, `deviceLocal` and `session` share the backed-up file under their own key prefixes; session state is cleared at cold start when its last write is over an hour old.
 - `PrefKey<T>`, `PrefStore`, `Prefs` (`read` falls back and logs on missing or corrupt values, `write`, `remove`) and codecs `PrefCodec.boolean`/`integer`/`float64`/`string`, `EnumByNameCodec`, `JsonPrefCodec`. Keys are `<appKey>.v<N>.<name>` with a lowerCamelCase name.
