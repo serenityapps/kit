@@ -10,7 +10,7 @@ Shared plumbing for every [serenityapps](https://github.com/serenityapps) app.
 - `UsageTracker`: counts only time with the app in the foreground.
 - `SupportNotice`: three equal choices (support with a one-time purchase, rate in the store, no thanks), fully accessible.
 - `StoreLinks`: Play Store and App Store links. "Rate" opens the store page, because Google's in-app review guidelines forbid asking a question before the review card.
-- `KeyValueStore`: tiny storage interface; apps back it with shared_preferences.
+- Preferences (0.3): `KeyValueStoreOpener` opens the three stores (`backedUp`, `deviceLocal`, `session`) on `SharedPreferencesWithCache`; apps read and write typed `PrefKey`s through `Prefs` (`<app>.v<N>.<name>` keys, corrupt values fall back and are logged, writes return a `Result`). Fakes in `package:serenity_core/testing.dart`.
 
 Nothing here sends data anywhere.
 
