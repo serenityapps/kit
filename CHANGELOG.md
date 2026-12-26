@@ -4,6 +4,10 @@ One changelog for every kit package; all packages share one version.
 
 ## 0.3.0 (unreleased)
 
+### workflows pin
+- `workflows_sha` and `kit.yml` move to workflows 95c2446: build-android size, permission, exported-component and forbidden-native checks; emulator integration tests.
+
+
 ### Migration
 - design-system (`serenity_ui` 0.2.0) and app-core (`serenity_core` 0.2.0) imported with their history into `packages/`.
 - `serenity_core` now depends on `serenity_ui` by path, so the two can no longer drift apart.
