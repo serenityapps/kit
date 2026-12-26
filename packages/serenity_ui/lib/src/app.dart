@@ -28,6 +28,7 @@ class SerenityApp extends StatelessWidget {
     return WidgetsApp(
       title: title,
       color: const Color(0xFF2F5D7C),
+      debugShowCheckedModeBanner: false,
       locale: locale,
       localizationsDelegates: localizationsDelegates,
       supportedLocales: supportedLocales,

@@ -22,6 +22,7 @@ One changelog for every kit package; all packages share one version.
 - `launchApp` / `relaunch(tester, advance:)`: unmount, dispose, advance `FakeClock`, re-open the key-value stores through the real `SharedPreferencesWithCache` over a file-backed `FilePreferencesPlatform`.
 - `expectPrefKeyContract(key, samples:, corrupt:)`.
 - `loadSerenityFonts()` also loads serenity_ui's Lucide icon font, so icons show in goldens (PLT-12a). Its Roboto files are recorded in `assets/ASSETS.yaml`.
+- Screen goldens capture the whole app, overlays included (PLT-12b).
 - Re-exports the core and time fakes; depends on the SDK's `integration_test` (adds `flutter_driver`, `webdriver`, `sync_http` and friends to the kit lock as dev-only transitives, ARC-04).
 
 ### serenity_ui
@@ -30,6 +31,9 @@ One changelog for every kit package; all packages share one version.
 - W1 tokens (PLT-12a): colour roles `success`, `warning`, `scrim`, `gaugeTrack`, `gaugeNeedle`, `chartSeries1..4` in all four schemes (contrast-tested: text roles 4.5:1 / 7:1, graphics 3:1 / 4.5:1), `SerenityMotion` (100/200/300 ms, standard curve, `of(context, d)` gives zero when reduce motion is on), `SerenityIconSize` (20/24/32), `SerenityStroke`, `SerenityElevation` (flat, sheet), `SerenityTypography.numeric` (48/72/96, tabular figures).
 - `SerenityColors`, `SerenityTypography` and `SerenityThemeData` compare by value (G13).
 - `SerenityIcons`: 27 Lucide icons (lucide-static 1.96.0, ISC; Feather-derived icons MIT) as `const IconData` from a subset font `assets/fonts/lucide.ttf`; arrows and chevrons mirror in right-to-left. `tool/lucide_subset.py` regenerates font and class. Recorded in `assets/ASSETS.yaml`.
+- `PressableFeedback` (PLT-12b): the one interaction layer of tappable components: ≥48 target, one semantics node (label, enabled, focusable, selected/toggled, tap and long-press actions with hints), Enter/Space activation, pressed overlay in colour alpha; `FocusRing` (3 px focus-colour ring).
+- `SerenityIconButton` (PLT-12b): icon-only button with a required label (D13), tooltip bubble on long press and hover, optional toggled state shown by a filled circle as well as colour.
+- `SerenityButton` draws its disabled state in muted colours instead of `Opacity` (G14) and is built on `PressableFeedback`; `SerenityApp` hides the debug banner.
 
 ### serenity_core
 - `KeyValueStore` reshaped (PLT-9a): raw `get` plus setters that return `Future<Result<void>>`; the typed getters are gone. `KeyValueStoreOpener` opens the three stores (`backedUp`, `deviceLocal`, `session`) on `SharedPreferencesWithCache` (shared_preferences 2.5.6). Until PLT-20, `deviceLocal` and `session` share the backed-up file under their own key prefixes; session state is cleared at cold start when its last write is over an hour old.

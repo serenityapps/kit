@@ -15,7 +15,8 @@ const goldenBoundaryKey = ValueKey<String>('serenity_test.golden');
 /// a device. Every setting is reset when the test ends.
 ///
 /// A component ([screen] false) is centred on the screen and framed by
-/// padding on the theme's background; a screen fills the view. Text uses the
+/// padding on the theme's background; a screen fills the view and its golden
+/// includes the app's overlay. Text uses the
 /// test font once [loadSerenityFonts] has run (in `setUpAll`).
 Future<void> pumpSerenity(
   WidgetTester tester,
@@ -27,19 +28,20 @@ Future<void> pumpSerenity(
   bool screen = false,
 }) async {
   applyVariant(tester, variant);
-  await tester.pumpWidget(
-    SerenityApp(
-      title: 'serenity_test',
-      locale: locale,
-      localizationsDelegates: localizationsDelegates,
-      supportedLocales: supportedLocales ?? [locale],
-      home: Directionality(
-        textDirection: variant.textDirection,
-        child: screen
-            ? RepaintBoundary(key: goldenBoundaryKey, child: child)
-            : Center(child: _Frame(child: child)),
-      ),
+  final app = SerenityApp(
+    title: 'serenity_test',
+    locale: locale,
+    localizationsDelegates: localizationsDelegates,
+    supportedLocales: supportedLocales ?? [locale],
+    home: Directionality(
+      textDirection: variant.textDirection,
+      child: screen ? child : Center(child: _Frame(child: child)),
     ),
+  );
+  // A screen golden captures the whole app, overlays (sheets, toasts,
+  // tooltips) included.
+  await tester.pumpWidget(
+    screen ? RepaintBoundary(key: goldenBoundaryKey, child: app) : app,
   );
 }
 
