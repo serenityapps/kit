@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'args.dart';
 import 'check/check.dart';
+import 'each.dart';
 import 'files.dart';
 import 'finding.dart';
 import 'kit.dart';
@@ -24,6 +25,17 @@ Commands:
           the app, or of every kit member at the kit root: layers, name
           clashes, network APIs and banned entry points, time sources, pref
           keys, native ports. Takes --project, --kit and --base-kit as above.
+  each    Runs a command in every kit workspace member, in workspace order;
+          exits 1 if any run fails. SERENITY_MEMBER and SERENITY_MEMBER_DIR
+          name the member.
+          serenity_tool each [--changed [--base <ref>]] [--list] [--] <cmd>…
+          --changed     only members whose files changed since the merge base
+                        with --base (default origin/main; uncommitted and
+                        untracked files count), or that depend on one through
+                        path: dependencies; root pubspec.yaml, pubspec.lock or
+                        platform.yaml changes select every member
+          --list        print the selected members' paths instead of running
+          --project     kit root (default: current directory)
 ''';
 
 /// Runs the tool; returns the process exit code (0 ok, 1 problems found,
@@ -46,6 +58,8 @@ Future<int> runTool(
         return _run('check', rest, out, cwd, now);
       case 'policy':
         return _run('policy', rest, out, cwd, now);
+      case 'each':
+        return await _each(rest, out, err, cwd);
       default:
         throw UsageException('unknown command "${args.first}"');
     }
@@ -94,6 +108,68 @@ int _run(
         : 'serenity_tool $command: $problems problem(s)',
   );
   return problems == 0 ? 0 : 1;
+}
+
+Future<int> _each(
+  List<String> raw,
+  StringSink out,
+  StringSink err,
+  String cwd,
+) async {
+  final a = Args.parse(
+    raw,
+    options: {'project', 'base'},
+    flags: {'changed', 'list'},
+  );
+  final changed = a.flags.contains('changed');
+  final list = a.flags.contains('list');
+  if (list == a.rest.isNotEmpty) {
+    throw UsageException('each takes a command or --list, not both');
+  }
+  if (a.options.containsKey('base') && !changed) {
+    throw UsageException('--base needs --changed');
+  }
+  final dir = _abs(a.options['project'] ?? cwd, cwd);
+  if (!isKitDir(dir)) {
+    throw ToolException('each runs at the kit root; $dir is not one');
+  }
+  final members = workspaceMembers(dir);
+  final base = a.options['base'] ?? 'origin/main';
+  final selected = changed
+      ? changedMembers(members, await changedFiles(dir, base))
+      : members;
+  if (list) {
+    for (final m in selected) {
+      out.writeln(m.path);
+    }
+    return 0;
+  }
+  if (selected.isEmpty) {
+    out.writeln('serenity_tool each: no member changed since $base');
+    return 0;
+  }
+  final failed = <String>[];
+  for (final m in selected) {
+    out.writeln('== ${m.name} (${m.path}): ${a.rest.join(' ')}');
+    final code = await runProcess(
+      a.rest,
+      m.dir,
+      {'SERENITY_MEMBER': m.name, 'SERENITY_MEMBER_DIR': m.path},
+      out,
+      err,
+    );
+    if (code != 0) {
+      failed.add(m.name);
+      out.writeln('== ${m.name}: exit $code');
+    }
+  }
+  out.writeln(
+    failed.isEmpty
+        ? 'serenity_tool each: ${selected.length} member(s) passed'
+        : 'serenity_tool each: ${failed.length} of ${selected.length} failed: '
+              '${failed.join(', ')}',
+  );
+  return failed.isEmpty ? 0 : 1;
 }
 
 int _report(

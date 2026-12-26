@@ -1,0 +1,5 @@
+name: d
+resolution: workspace
+dependencies:
+  outside:
+    path: ../../../outside

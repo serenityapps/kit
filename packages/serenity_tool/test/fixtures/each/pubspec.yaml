@@ -1,0 +1,9 @@
+name: fixture_workspace
+publish_to: none
+environment:
+  sdk: ^3.14.0
+workspace:
+  - packages/a
+  - packages/b
+  - packages/c
+  - packages/d

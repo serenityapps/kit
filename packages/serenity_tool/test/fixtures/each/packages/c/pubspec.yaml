@@ -1,0 +1,5 @@
+name: c
+resolution: workspace
+dev_dependencies:
+  b:
+    path: ../b/
