@@ -7,6 +7,7 @@ import 'files.dart';
 import 'finding.dart';
 import 'kit.dart';
 import 'policy/policy.dart';
+import 'store/store.dart';
 import 'sync/sync_command.dart';
 
 const usage = '''
@@ -59,6 +60,13 @@ Commands:
           The local twin of the CI kit ancestry step: the app's one kit SHA
           (pubspec refs and lock resolved-refs) must be on kit main.
           Takes --project and --kit-repo.
+  store   Checks store/listing.yaml (PLATFORM §7.6): Play title 30, short 80,
+          full 4000; App Store name 2-30, subtitle 30, description 4000,
+          keywords 100 bytes, each longer than 2 characters; no promotional
+          words in titles. Appends the kit's org block to the full text and
+          writes fastlane/metadata/{android,ios}/<locale>/ and, for App Store
+          apps, store/review-note.md. Writes nothing when a check fails.
+          Takes --project, --kit-dir and --app as for sync.
 ''';
 
 /// Runs the tool; returns the process exit code (0 ok, 1 problems found,
@@ -87,6 +95,8 @@ Future<int> runTool(
         return await runSync(rest, out, cwd);
       case 'kit-ancestry':
         return await runKitAncestry(rest, out, cwd);
+      case 'store':
+        return runStore(rest, out, cwd);
       default:
         throw UsageException('unknown command "${args.first}"');
     }

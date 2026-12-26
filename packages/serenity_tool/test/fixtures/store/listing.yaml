@@ -1,0 +1,25 @@
+# Fixture listing shaped like units' (specs/units.md §1).
+stores: [play, appstore]
+review_line: "Units converts length, mass and more fully offline and asks for no permission."
+en:
+  title: "Unit Converter"
+  subtitle: "Length, mass and more"
+  short: "Convert length, mass, temperature, volume and more, offline."
+  keywords: "units,convert,length,mass,metric"
+  full: |
+    Type a number, read the answer, copy it.
+    Opens on your last conversion, with favorites and recents.
+pt:
+  title: "Conversor de Unidades"
+  subtitle: "Comprimento, massa e mais"
+  short: "Converta comprimento, massa, temperatura e volume, offline."
+  keywords: "unidades,converter,comprimento,métrico"
+  full: |
+    Digite um número, leia a resposta, copie.
+es:
+  title: "Conversor de Unidades"
+  subtitle: "Longitud, masa y más"
+  short: "Convierte longitud, masa, temperatura y volumen, sin conexión."
+  keywords: "unidades,convertir,longitud,métrico"
+  full: |
+    Escribe un número, lee la respuesta, cópiala.
