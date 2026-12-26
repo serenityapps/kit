@@ -42,3 +42,7 @@ One changelog for every kit package; all packages share one version.
 
 ### serenity_versions
 - `test/import_everything_test.dart` imports every kit library plus `package:flutter/widgets.dart`; dev dependencies on every member for it.
+- `ScreenAwake` / `WakelockScreenAwake` (PLT-9d, on core's `serenityapps/screen` channel; native handlers in PLT-20, no wakelock_plus because it pulls `http`): `keepOnWhile(ValueListenable<bool>)` returns a hold; the screen stays on while any undisposed hold is active.
+- `Haptics` / `SystemHaptics`: `selection`, `success`, `warning`, `error`, `tick` on Flutter's `HapticFeedback`; silent unless the app's `haptics` flag (`available`) is set and the user's switch (`<app>.v1.haptics`, on by default) is on.
+- `LiveSource` and `LiveSourceLifecycle`: runs a source only while wanted and in the foreground; stops on `paused`/`hidden`/`detached`, restarts on `resumed`, ignores `inactive`, debounces changes (300 ms default) on an injected timer.
+- `testing.dart`: `FakeHaptics`, `FakeScreenAwake`, `FakeLiveSource`.
