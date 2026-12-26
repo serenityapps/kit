@@ -156,3 +156,45 @@ String writeLock(
 /// Lock entries of [lock] named `serenity_*`.
 Iterable<LockedPackage> kitEntries(Map<String, LockedPackage> lock) =>
     lock.values.where((p) => p.name.startsWith('serenity_'));
+
+/// [text] (a pubspec) with a `name: constraint` line for each entry of
+/// [add] in its block-style `dev_dependencies:`, each before the first entry
+/// that sorts after it (`sort_pub_dependencies`), else after the last one;
+/// the section is appended when the pubspec has none. Nothing else changes.
+String addDevDependencies(String text, Map<String, String> add) {
+  if (add.isEmpty) return text;
+  final lines = text.split('\n');
+  final at = lines.indexWhere((l) => l.startsWith('dev_dependencies:'));
+  if (at < 0) {
+    final end = text.endsWith('\n') ? '' : '\n';
+    final names = add.keys.toList()..sort();
+    return '$text$end\ndev_dependencies:\n'
+        '${[for (final n in names) '  $n: ${add[n]}\n'].join()}';
+  }
+  if (lines[at].trim() != 'dev_dependencies:') {
+    throw ToolException(
+      'pubspec.yaml: write dev_dependencies as a block (one package per line) '
+      'so sync can add ${add.keys.join(', ')}',
+    );
+  }
+  for (final e in add.entries) {
+    var end = at + 1;
+    while (end < lines.length &&
+        (lines[end].trim().isEmpty || !_topKey.hasMatch(lines[end]))) {
+      end++;
+    }
+    // After the last entry, before blank lines ending the block.
+    while (lines[end - 1].trim().isEmpty) {
+      end--;
+    }
+    final entries = [
+      for (var i = at + 1; i < end; i++)
+        if (_entry.firstMatch(lines[i]) case final m?) (i, m.group(1)!),
+    ];
+    final next = entries.where((x) => x.$2.compareTo(e.key) > 0).firstOrNull;
+    lines.insert(next?.$1 ?? end, '  ${e.key}: ${e.value}');
+  }
+  return lines.join('\n');
+}
+
+final _entry = RegExp(r'^  ([A-Za-z0-9_]+):');

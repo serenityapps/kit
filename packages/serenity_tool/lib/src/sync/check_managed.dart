@@ -14,6 +14,12 @@ List<Finding> managedFiles(Project project, KitRules rules, String app) {
   if (!SyncTable.exists(rules.dir)) return const [];
   try {
     return [
+      for (final e in missingDevDependencies(project.pubspec, rules).entries)
+        Finding(
+          'managed-dev-dependency',
+          'dev_dependencies: ${e.key} is missing; the managed files need it '
+              '(run `serenity_tool sync`, which adds ${e.key}: ${e.value})',
+        ),
       for (final path in differing(
         project.dir,
         planManaged(project, rules, appId: app),
