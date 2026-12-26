@@ -2,11 +2,23 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
+/// Light or dark, as the user chose in Settings → Appearance.
+enum SerenityAppearance {
+  /// Follow the system's light or dark setting.
+  system,
+
+  /// Always light.
+  light,
+
+  /// Always dark.
+  dark,
+}
+
 /// Root widget for serenityapps apps.
 ///
-/// Follows the system's light, dark and high-contrast settings and applies
-/// the shared text style. Wraps [WidgetsApp], so apps don't depend on
-/// Material or Cupertino.
+/// Follows the system's light, dark and high-contrast settings (or the
+/// [appearance] the user chose) and applies the shared text style. Wraps
+/// [WidgetsApp], so apps don't depend on Material or Cupertino.
 class SerenityApp extends StatelessWidget {
   const SerenityApp({
     super.key,
@@ -15,6 +27,7 @@ class SerenityApp extends StatelessWidget {
     this.localizationsDelegates,
     this.supportedLocales = const [Locale('en')],
     this.locale,
+    this.appearance = SerenityAppearance.system,
   });
 
   final String title;
@@ -22,6 +35,10 @@ class SerenityApp extends StatelessWidget {
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
   final Iterable<Locale> supportedLocales;
   final Locale? locale;
+
+  /// Light, dark, or the system's setting. High contrast always follows the
+  /// system.
+  final SerenityAppearance appearance;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +55,11 @@ class SerenityApp extends StatelessWidget {
       builder: (context, child) {
         final media = MediaQuery.of(context);
         final data = SerenityThemeData.resolve(
-          brightness: media.platformBrightness,
+          brightness: switch (appearance) {
+            SerenityAppearance.system => media.platformBrightness,
+            SerenityAppearance.light => Brightness.light,
+            SerenityAppearance.dark => Brightness.dark,
+          },
           highContrast: media.highContrast,
         );
         return SerenityTheme(

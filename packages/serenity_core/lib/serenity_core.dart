@@ -1,4 +1,6 @@
-/// Shared app plumbing for serenityapps: the one-time support notice,
+/// Shared app plumbing for serenityapps: the Settings shell and its screens
+/// (Help and about, licences, privacy, diagnostics, Support and rate), core's
+/// shared strings ([CoreLocalizations], en/pt/es), the one-time support notice,
 /// foreground usage tracking, store links, typed preferences, id generation,
 /// the [Clock] from serenity_time, and the architecture basics (Result,
 /// commands, view model host, app scope, logging). Fakes for tests are in
@@ -19,8 +21,19 @@ export 'src/device/live_source_lifecycle.dart';
 export 'src/device/screen_awake.dart';
 export 'src/device/share_service.dart';
 export 'src/id_generator.dart' show IdGenerator, SecureIdGenerator;
+export 'src/l10n/core_localizations.dart' show CoreLocalizations;
 export 'src/links/safe_launcher.dart';
 export 'src/picked_file.dart';
+export 'src/shell/about_info.dart';
+export 'src/shell/appearance.dart';
+export 'src/shell/diagnostics_screen.dart';
+export 'src/shell/help_and_about_screen.dart';
+export 'src/shell/licences_screen.dart';
+export 'src/shell/serenity_shell.dart';
+export 'src/shell/settings_screen.dart';
+export 'src/shell/shell_page.dart';
+export 'src/shell/support_actions.dart';
+export 'src/shell/support_and_rate_screen.dart';
 export 'src/storage/key_value_backend.dart';
 export 'src/storage/key_value_store.dart';
 export 'src/storage/key_value_store_opener.dart';

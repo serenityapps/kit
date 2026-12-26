@@ -139,4 +139,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('First'), findsOneWidget);
   });
+
+  testWidgets('appearance overrides the system brightness, not contrast', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    late SerenityThemeData data;
+    Widget app(SerenityAppearance appearance) => SerenityApp(
+      title: 'test',
+      appearance: appearance,
+      home: Builder(
+        builder: (context) {
+          data = SerenityTheme.of(context);
+          return const SizedBox();
+        },
+      ),
+    );
+    await tester.pumpWidget(app(SerenityAppearance.system));
+    expect(data.colors, same(SerenityColors.dark));
+    await tester.pumpWidget(app(SerenityAppearance.light));
+    expect(data.colors, same(SerenityColors.light));
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    await tester.pumpWidget(app(SerenityAppearance.dark));
+    expect(data.colors, same(SerenityColors.dark));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(highContrast: true);
+    await tester.pumpWidget(app(SerenityAppearance.light));
+    expect(data.colors, same(SerenityColors.highContrastLight));
+  });
+
+  testWidgets('scaffold puts leading before the title', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        SerenityScaffold(
+          title: 'Second',
+          leading: SerenityIconButton(
+            icon: SerenityIcons.arrowLeft,
+            label: 'Back',
+            onPressed: () {},
+          ),
+          body: const SizedBox(),
+        ),
+      ),
+    );
+    final back = tester.getCenter(find.byType(SerenityIconButton));
+    final title = tester.getCenter(find.text('Second'));
+    expect(back.dx, lessThan(title.dx));
+  });
 }

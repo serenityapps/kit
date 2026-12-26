@@ -3,18 +3,22 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import '../tokens/spacing.dart';
 
-/// Screen frame: a title header and a body, inside the safe area.
+/// Screen frame: a title header and a body, inside the safe area. [leading]
+/// goes before the title (a Back button on a pushed screen), [actions] after
+/// it (the Settings gear).
 class SerenityScaffold extends StatelessWidget {
   const SerenityScaffold({
     super.key,
     required this.title,
     required this.body,
     this.actions = const [],
+    this.leading,
   });
 
   final String title;
   final Widget body;
   final List<Widget> actions;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +38,10 @@ class SerenityScaffold extends StatelessWidget {
               ),
               child: Row(
                 children: [
+                  if (leading case final leading?) ...[
+                    leading,
+                    const SizedBox(width: SerenitySpacing.xs),
+                  ],
                   Expanded(
                     child: Semantics(
                       container: true,

@@ -1,0 +1,449 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'core_localizations_en.dart';
+import 'core_localizations_es.dart';
+import 'core_localizations_pt.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of CoreLocalizations
+/// returned by `CoreLocalizations.of(context)`.
+///
+/// Applications need to include `CoreLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/core_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: CoreLocalizations.localizationsDelegates,
+///   supportedLocales: CoreLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the CoreLocalizations.supportedLocales
+/// property.
+abstract class CoreLocalizations {
+  CoreLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static CoreLocalizations of(BuildContext context) {
+    return Localizations.of<CoreLocalizations>(context, CoreLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<CoreLocalizations> delegate =
+      _CoreLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
+    Locale('pt'),
+  ];
+
+  /// Title of the Settings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Label of the gear button that opens Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsOpen;
+
+  /// Label of the Back button on a pushed screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// Label of the button that closes a sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// Header of the section with the settings every app has.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get generalSection;
+
+  /// Settings row: light or dark look.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// Appearance choice: follow the phone's light or dark setting.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get appearanceSystem;
+
+  /// Appearance choice: always light.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get appearanceLight;
+
+  /// Appearance choice: always dark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get appearanceDark;
+
+  /// Settings row: light vibrations on taps and results.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptics'**
+  String get haptics;
+
+  /// Subtitle of the Haptics row.
+  ///
+  /// In en, this message translates to:
+  /// **'Light vibration on taps and results'**
+  String get hapticsSubtitle;
+
+  /// Settings row and screen title: one-time purchase, store rating, restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Support and rate'**
+  String get supportAndRate;
+
+  /// Settings row and screen title: tips, version, licences, privacy, diagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and about'**
+  String get helpAndAbout;
+
+  /// Text at the top of Support and rate. No guilt, no pressure.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is free, with no ads and no tracking. A one-time purchase supports its development. It unlocks nothing extra.'**
+  String get supportExplainer;
+
+  /// Button and row that buys the one-time supporter purchase. {price} is the store's local price, for example "US$ 2.99".
+  ///
+  /// In en, this message translates to:
+  /// **'Support · {price} once'**
+  String supportOnce(String price);
+
+  /// Shown while the store loads the supporter price.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the price…'**
+  String get supportPriceLoading;
+
+  /// Shown when the store can't be reached or has no product.
+  ///
+  /// In en, this message translates to:
+  /// **'The store isn’t available right now. Try again later.'**
+  String get supportStoreUnavailable;
+
+  /// Shown to someone who already bought the supporter purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'You support this app. Thank you!'**
+  String get supporterThanks;
+
+  /// Row that opens the app's Google Play page.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate on Google Play'**
+  String get rateOnGooglePlay;
+
+  /// Row that opens the App Store review page.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate on the App Store'**
+  String get rateOnAppStore;
+
+  /// Row that restores an earlier supporter purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchase'**
+  String get restorePurchase;
+
+  /// Shown while a purchase or restore is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the store…'**
+  String get supportPending;
+
+  /// Shown after the purchase completes.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your support!'**
+  String get supportPurchased;
+
+  /// Shown after a restore found the purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase restored. Thank you!'**
+  String get supportRestored;
+
+  /// Shown after a restore found nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchase to restore for this store account.'**
+  String get supportNothingToRestore;
+
+  /// Shown when a purchase or restore failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The store reported a problem. Try again later.'**
+  String get supportFailed;
+
+  /// Shown when no app could open a link.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open the link.'**
+  String get linkFailed;
+
+  /// Header of the help section.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get helpSection;
+
+  /// Row and screen title: the app's tips.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and tips'**
+  String get helpAndTips;
+
+  /// Empty state of Help and tips.
+  ///
+  /// In en, this message translates to:
+  /// **'No tips for this app yet.'**
+  String get helpNoTips;
+
+  /// Header of the about section.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutSection;
+
+  /// Row title; its value is the app version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get version;
+
+  /// Statement in About. Must stay true: no analytics, no tracking.
+  ///
+  /// In en, this message translates to:
+  /// **'This app collects no data.'**
+  String get collectsNoData;
+
+  /// Row title; its value is the app's licence.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence'**
+  String get licence;
+
+  /// Value of the Licence row.
+  ///
+  /// In en, this message translates to:
+  /// **'Apache 2.0, free and open source'**
+  String get licenceValue;
+
+  /// Row that opens the app's source code page.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get sourceCode;
+
+  /// Row and screen title: licences of the software and assets the app uses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get openSourceLicences;
+
+  /// Header of the list of software packages.
+  ///
+  /// In en, this message translates to:
+  /// **'Software'**
+  String get licencesPackages;
+
+  /// Header of the list of third-party assets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds, images and other files'**
+  String get licencesAssets;
+
+  /// Shown while licences load.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading licences…'**
+  String get licencesLoading;
+
+  /// Second line of an asset credit: who made it and its licence.
+  ///
+  /// In en, this message translates to:
+  /// **'{author} · {licence}'**
+  String assetCredit(String author, String licence);
+
+  /// Row and screen title: what the app does with data.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacy;
+
+  /// First paragraph of Privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'This app collects no data. It has no ads, no accounts, no analytics and no tracking.'**
+  String get privacyNoData;
+
+  /// Second paragraph of Privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'What you enter and your settings stay on this phone. Your settings can be part of your phone’s own backup, which you control.'**
+  String get privacyOnDevice;
+
+  /// Third paragraph of Privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play or the App Store handles the optional purchase. This app only learns whether you are a supporter.'**
+  String get privacyPurchases;
+
+  /// Fourth paragraph of Privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics keeps recent app messages in memory on this phone. Nothing is sent. You can copy them yourself for a bug report.'**
+  String get privacyDiagnostics;
+
+  /// Row and screen title: recent app messages for bug reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get diagnostics;
+
+  /// Text at the top of Diagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent app messages, kept in memory on this phone only. Nothing is sent anywhere. Copy them to add to a bug report.'**
+  String get diagnosticsIntro;
+
+  /// Diagnostics with no log lines.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet.'**
+  String get diagnosticsEmpty;
+
+  /// Button that copies the diagnostics text.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get diagnosticsCopy;
+
+  /// Shown after the diagnostics text was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get diagnosticsCopied;
+
+  /// Shown when copying failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t copy. Try again.'**
+  String get diagnosticsCopyFailed;
+}
+
+class _CoreLocalizationsDelegate
+    extends LocalizationsDelegate<CoreLocalizations> {
+  const _CoreLocalizationsDelegate();
+
+  @override
+  Future<CoreLocalizations> load(Locale locale) {
+    return SynchronousFuture<CoreLocalizations>(
+      lookupCoreLocalizations(locale),
+    );
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'es', 'pt'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_CoreLocalizationsDelegate old) => false;
+}
+
+CoreLocalizations lookupCoreLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return CoreLocalizationsEn();
+    case 'es':
+      return CoreLocalizationsEs();
+    case 'pt':
+      return CoreLocalizationsPt();
+  }
+
+  throw FlutterError(
+    'CoreLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

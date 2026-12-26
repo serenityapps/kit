@@ -1,0 +1,12 @@
+# serenity_core's own shared strings (ENGINEERING §10, PLATFORM §2.3 CoreLocalizations).
+# Regenerate with tool/gen_l10n.sh (gen-l10n, then dart format).
+# The output is committed (apps consume core as a git dependency and can't run gen-l10n on it).
+arb-dir: l10n
+template-arb-file: core_en.arb
+output-dir: lib/src/l10n
+output-localization-file: core_localizations.dart
+output-class: CoreLocalizations
+nullable-getter: false
+required-resource-attributes: true
+untranslated-messages-file: build/untranslated.json
+use-escaping: true

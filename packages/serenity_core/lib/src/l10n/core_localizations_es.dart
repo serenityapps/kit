@@ -1,0 +1,180 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'core_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class CoreLocalizationsEs extends CoreLocalizations {
+  CoreLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get settingsTitle => 'Configuración';
+
+  @override
+  String get settingsOpen => 'Configuración';
+
+  @override
+  String get back => 'Atrás';
+
+  @override
+  String get close => 'Cerrar';
+
+  @override
+  String get generalSection => 'General';
+
+  @override
+  String get appearance => 'Apariencia';
+
+  @override
+  String get appearanceSystem => 'Sistema';
+
+  @override
+  String get appearanceLight => 'Claro';
+
+  @override
+  String get appearanceDark => 'Oscuro';
+
+  @override
+  String get haptics => 'Vibración al tocar';
+
+  @override
+  String get hapticsSubtitle => 'Vibración leve en toques y resultados';
+
+  @override
+  String get supportAndRate => 'Apoyar y calificar';
+
+  @override
+  String get helpAndAbout => 'Ayuda e información';
+
+  @override
+  String get supportExplainer =>
+      'Esta app es gratuita, sin anuncios y sin rastreo. Una compra única apoya su desarrollo. No desbloquea nada extra.';
+
+  @override
+  String supportOnce(String price) {
+    return 'Apoyar · $price una vez';
+  }
+
+  @override
+  String get supportPriceLoading => 'Obteniendo el precio…';
+
+  @override
+  String get supportStoreUnavailable =>
+      'La tienda no está disponible ahora. Inténtalo más tarde.';
+
+  @override
+  String get supporterThanks => 'Apoyas esta app. ¡Gracias!';
+
+  @override
+  String get rateOnGooglePlay => 'Calificar en Google Play';
+
+  @override
+  String get rateOnAppStore => 'Calificar en la App Store';
+
+  @override
+  String get restorePurchase => 'Restaurar compra';
+
+  @override
+  String get supportPending => 'Esperando a la tienda…';
+
+  @override
+  String get supportPurchased => '¡Gracias por tu apoyo!';
+
+  @override
+  String get supportRestored => 'Compra restaurada. ¡Gracias!';
+
+  @override
+  String get supportNothingToRestore =>
+      'No hay ninguna compra para restaurar en esta cuenta de la tienda.';
+
+  @override
+  String get supportFailed =>
+      'La tienda informó un problema. Inténtalo más tarde.';
+
+  @override
+  String get linkFailed => 'No se pudo abrir el enlace.';
+
+  @override
+  String get helpSection => 'Ayuda';
+
+  @override
+  String get helpAndTips => 'Ayuda y consejos';
+
+  @override
+  String get helpNoTips => 'Todavía no hay consejos para esta app.';
+
+  @override
+  String get aboutSection => 'Información';
+
+  @override
+  String get version => 'Versión';
+
+  @override
+  String get collectsNoData => 'Esta app no recopila ningún dato.';
+
+  @override
+  String get licence => 'Licencia';
+
+  @override
+  String get licenceValue => 'Apache 2.0, libre y de código abierto';
+
+  @override
+  String get sourceCode => 'Código fuente';
+
+  @override
+  String get openSourceLicences => 'Licencias de código abierto';
+
+  @override
+  String get licencesPackages => 'Software';
+
+  @override
+  String get licencesAssets => 'Sonidos, imágenes y otros archivos';
+
+  @override
+  String get licencesLoading => 'Cargando licencias…';
+
+  @override
+  String assetCredit(String author, String licence) {
+    return '$author · $licence';
+  }
+
+  @override
+  String get privacy => 'Privacidad';
+
+  @override
+  String get privacyNoData =>
+      'Esta app no recopila ningún dato. No tiene anuncios, cuentas, analíticas ni rastreo.';
+
+  @override
+  String get privacyOnDevice =>
+      'Lo que escribes y tu configuración se quedan en este teléfono. Tu configuración puede formar parte de la copia de seguridad del propio teléfono, que tú controlas.';
+
+  @override
+  String get privacyPurchases =>
+      'Google Play o la App Store gestionan la compra opcional. Esta app solo sabe si eres colaborador.';
+
+  @override
+  String get privacyDiagnostics =>
+      'El diagnóstico guarda mensajes recientes de la app en la memoria de este teléfono. No se envía nada. Puedes copiarlos tú mismo para informar un problema.';
+
+  @override
+  String get diagnostics => 'Diagnóstico';
+
+  @override
+  String get diagnosticsIntro =>
+      'Mensajes recientes de la app, guardados solo en la memoria de este teléfono. No se envía nada. Cópialos para agregarlos a un informe de problema.';
+
+  @override
+  String get diagnosticsEmpty => 'Todavía no hay mensajes.';
+
+  @override
+  String get diagnosticsCopy => 'Copiar';
+
+  @override
+  String get diagnosticsCopied => 'Copiado';
+
+  @override
+  String get diagnosticsCopyFailed => 'No se pudo copiar. Inténtalo de nuevo.';
+}
