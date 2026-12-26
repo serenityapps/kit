@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
@@ -37,6 +38,9 @@ class PressableFeedback extends StatefulWidget {
     this.onTapHint,
     this.selected,
     this.toggled,
+    this.checked,
+    this.inMutuallyExclusiveGroup = false,
+    this.customActions = const {},
     this.borderRadius = const BorderRadius.all(
       Radius.circular(SerenityRadius.m),
     ),
@@ -67,6 +71,15 @@ class PressableFeedback extends StatefulWidget {
 
   /// For on/off controls (switch, favourite).
   final bool? toggled;
+
+  /// For radio buttons and check boxes.
+  final bool? checked;
+
+  /// With [checked]: one of a radio group.
+  final bool inMutuallyExclusiveGroup;
+
+  /// Extra actions screen readers list for this node (a chip's menu).
+  final Map<CustomSemanticsAction, VoidCallback> customActions;
   final BorderRadius borderRadius;
   final Size minSize;
   final FocusNode? focusNode;
@@ -115,6 +128,11 @@ class _PressableFeedbackState extends State<PressableFeedback> {
       focusable: _enabled,
       selected: widget.selected,
       toggled: widget.toggled,
+      checked: widget.checked,
+      inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup,
+      customSemanticsActions: _enabled && widget.customActions.isNotEmpty
+          ? widget.customActions
+          : null,
       label: widget.semanticLabel,
       excludeSemantics: true,
       onTap: widget.onTap,
