@@ -93,10 +93,14 @@ void main() {
       replaceIn('$base/pubspec.lock', 'version: "1.19.1"', 'version: "1.18.0"');
       expect(await check(dir, ['--base-kit', base]), passes);
       expect(await check(dir, ['--kit', base]), fails('lock-version'));
-      expect(
-        await check(dir, ['--kit', base, '--versions-from', '$fixtures/kit']),
-        passes,
-      );
+      final split = await check(dir, [
+        '--kit',
+        base,
+        '--versions-from',
+        '$fixtures/kit',
+      ]);
+      expect(split, passes);
+      expect(split.out, contains('check with the rules of the kit ($base)'));
     });
 
     test('both runs pass when base and head allow it', () async {

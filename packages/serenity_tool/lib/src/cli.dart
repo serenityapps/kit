@@ -127,7 +127,7 @@ int _run(
   final versionsOption = a.options['versions-from'];
   final versions = versionsOption == null ? null : _abs(versionsOption, cwd);
   final runs = [
-    ('head kit', headDir, versions),
+    (versions == null ? 'head kit' : 'kit', headDir, versions),
     if (a.options['base-kit'] case final base?)
       ('base kit', _abs(base, cwd), versions ?? headDir),
   ];
