@@ -11,6 +11,8 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  serenity_time:
+    path: ../serenity_time
   serenity_ui:
     path: ../serenity_ui
   shared_preferences: ^2.5.6

@@ -1,8 +1,11 @@
 /// Shared app plumbing for serenityapps: the one-time support notice,
-/// foreground usage tracking, store links, typed preferences, and the
-/// architecture basics (Result, commands, view model host, app scope,
-/// logging). Fakes for tests are in `package:serenity_core/testing.dart`.
+/// foreground usage tracking, store links, typed preferences, id generation,
+/// the [Clock] from serenity_time, and the architecture basics (Result,
+/// commands, view model host, app scope, logging). Fakes for tests are in
+/// `package:serenity_core/testing.dart`.
 library;
+
+export 'package:serenity_time/serenity_time.dart' show Clock, SystemClock;
 
 export 'src/architecture/app_scope.dart';
 export 'src/architecture/command.dart';
@@ -10,6 +13,7 @@ export 'src/architecture/error_handlers.dart';
 export 'src/architecture/log.dart';
 export 'src/architecture/result.dart';
 export 'src/architecture/view_model_host.dart';
+export 'src/id_generator.dart' show IdGenerator, SecureIdGenerator;
 export 'src/picked_file.dart';
 export 'src/storage/key_value_backend.dart';
 export 'src/storage/key_value_store.dart';

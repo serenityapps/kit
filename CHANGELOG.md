@@ -16,3 +16,11 @@ One changelog for every kit package; all packages share one version.
 - `PickedFile` (path, name, mime, length).
 - `SupportPromptController` takes `Prefs`; its keys are now `<app>.v1.supportUsageMs`, `supportPromptShown` and `supportPromptChoice`, and its writes return `Result`.
 - New test library `package:serenity_core/testing.dart`: `MemoryKeyValueStore` (moved here), `MemoryKeyValueBackend`, `memoryKeyValueStores()`, `memoryPrefs()`.
+### serenity_time
+- `Clock` (`now`, `stopwatch`, `timer`, `periodic`) and `SystemClock`, the only place that calls `DateTime.now()`, `Stopwatch()`, `Timer()` and `Timer.periodic()`.
+- `package:serenity_time/testing.dart`: `FakeClock`; `elapse(Duration)` moves wall time, its stopwatches and its pending timers together. Pure Dart, no `fake_async` (foundation packages may only depend on `intl`, `timezone`, `meta`).
+
+### serenity_core
+- `IdGenerator` (`uuidV4()`) and `SecureIdGenerator` (RFC 4122 v4 from `Random.secure()`, no `uuid` package).
+- `package:serenity_core/testing.dart`: `SeededIdGenerator` for deterministic ids in tests.
+- Depends on `serenity_time` by path and re-exports `Clock` and `SystemClock`.
