@@ -13,3 +13,4 @@ workspace:
   - packages/serenity_core
   - packages/serenity_versions
   - packages/serenity_tool
+  - packages/serenity_test

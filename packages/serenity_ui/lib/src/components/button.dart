@@ -2,11 +2,14 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 import '../tokens/spacing.dart';
+import 'pressable.dart';
 
 enum SerenityButtonVariant { primary, secondary }
 
 /// Accessible button with a 48 x 48 minimum target and a visible focus ring.
-class SerenityButton extends StatefulWidget {
+/// Disabled when [onPressed] is null: drawn in muted colours (never
+/// `Opacity`, G14) and announced as disabled.
+class SerenityButton extends StatelessWidget {
   const SerenityButton({
     super.key,
     required this.label,
@@ -23,84 +26,54 @@ class SerenityButton extends StatefulWidget {
   final String? semanticLabel;
 
   @override
-  State<SerenityButton> createState() => _SerenityButtonState();
-}
-
-class _SerenityButtonState extends State<SerenityButton> {
-  bool _focused = false;
-  bool _pressed = false;
-
-  bool get _enabled => widget.onPressed != null;
-
-  @override
   Widget build(BuildContext context) {
     final theme = SerenityTheme.of(context);
     final c = theme.colors;
-    final primary = widget.variant == SerenityButtonVariant.primary;
-    final background = primary ? c.primary : c.surface;
-    final foreground = primary ? c.onPrimary : c.primary;
-
-    return Semantics(
-      container: true,
-      button: true,
-      enabled: _enabled,
-      label: widget.semanticLabel ?? widget.label,
-      excludeSemantics: true,
-      onTap: widget.onPressed,
-      child: FocusableActionDetector(
-        enabled: _enabled,
-        onShowFocusHighlight: (v) => setState(() => _focused = v),
-        actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) {
-              widget.onPressed?.call();
-              return null;
-            },
+    final primary = variant == SerenityButtonVariant.primary;
+    return PressableFeedback(
+      onTap: onPressed,
+      semanticLabel: semanticLabel ?? label,
+      overlayColor: (primary ? c.onPrimary : c.primary).withValues(alpha: 0.16),
+      builder: (context, state) {
+        final Color background;
+        final Color foreground;
+        final Color border;
+        if (!state.enabled) {
+          background = c.surfaceVariant;
+          foreground = c.onSurfaceMuted;
+          border = c.surfaceVariant;
+        } else if (primary) {
+          background = c.primary;
+          foreground = c.onPrimary;
+          border = c.primary;
+        } else {
+          background = c.surface;
+          foreground = c.primary;
+          border = c.outline;
+        }
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(SerenityRadius.m),
+            border: Border.all(color: border),
           ),
-        },
-        child: GestureDetector(
-          onTap: widget.onPressed,
-          onTapDown: _enabled ? (_) => setState(() => _pressed = true) : null,
-          onTapUp: _enabled ? (_) => setState(() => _pressed = false) : null,
-          onTapCancel: _enabled ? () => setState(() => _pressed = false) : null,
-          child: Opacity(
-            opacity: _enabled ? (_pressed ? 0.85 : 1) : 0.45,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minWidth: serenityMinTouchTarget,
-                minHeight: serenityMinTouchTarget,
-              ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: background,
-                  borderRadius: BorderRadius.circular(SerenityRadius.m),
-                  border: Border.all(
-                    color: _focused
-                        ? c.focus
-                        : (primary ? c.primary : c.outline),
-                    width: _focused ? 3 : 1,
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: SerenitySpacing.l,
-                    vertical: SerenitySpacing.s,
-                  ),
-                  child: Center(
-                    widthFactor: 1,
-                    heightFactor: 1,
-                    child: Text(
-                      widget.label,
-                      textAlign: TextAlign.center,
-                      style: theme.typography.label.copyWith(color: foreground),
-                    ),
-                  ),
-                ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: SerenitySpacing.l,
+              vertical: SerenitySpacing.s,
+            ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: theme.typography.label.copyWith(color: foreground),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

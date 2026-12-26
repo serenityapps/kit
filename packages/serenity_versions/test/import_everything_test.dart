@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:serenity_core/serenity_core.dart';
 import 'package:serenity_core/testing.dart';
+import 'package:serenity_test/serenity_test.dart';
 import 'package:serenity_text/serenity_text.dart';
 import 'package:serenity_time/serenity_time.dart';
 import 'package:serenity_time/testing.dart';

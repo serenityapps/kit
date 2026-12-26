@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'args.dart';
+import 'assets/assets.dart';
 import 'check/check.dart';
 import 'each.dart';
 import 'files.dart';
@@ -43,6 +44,12 @@ Commands:
                         platform.yaml changes select every member
           --list        print the selected members' paths instead of running
           --project     kit root (default: current directory)
+  assets  Third-party files (PLATFORM §6): every file under assets/ and
+          testing/fixtures/ (of the app, or of each kit member) has an
+          assets/ASSETS.yaml entry with an allowed licence and the right
+          sha256, and NOTICE carries the block generated from them.
+          serenity_tool assets [--project <dir>] [--write]
+          --write       rewrite the NOTICE block first
   sync    Writes the app's managed files from the kit (PLATFORM §3.3, §6):
           templates/app files, the build.gradle.kts SDK block, the manifest
           permission and component blocks (derived permissions, exported
@@ -91,6 +98,8 @@ Future<int> runTool(
         return _run('policy', rest, out, cwd, now);
       case 'each':
         return await _each(rest, out, err, cwd);
+      case 'assets':
+        return runAssets(rest, out, cwd);
       case 'sync':
         return await runSync(rest, out, cwd);
       case 'kit-ancestry':

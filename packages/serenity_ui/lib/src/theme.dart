@@ -14,6 +14,15 @@ class SerenityThemeData {
   final SerenityColors colors;
   final SerenityTypography typography;
 
+  @override
+  bool operator ==(Object other) =>
+      other is SerenityThemeData &&
+      other.colors == colors &&
+      other.typography == typography;
+
+  @override
+  int get hashCode => Object.hash(colors, typography);
+
   /// Picks the palette for the platform's brightness and contrast settings.
   factory SerenityThemeData.resolve({
     required Brightness brightness,
@@ -25,7 +34,13 @@ class SerenityThemeData {
               ? SerenityColors.highContrastDark
               : SerenityColors.highContrastLight)
         : (dark ? SerenityColors.dark : SerenityColors.light);
-    return SerenityThemeData(colors: colors);
+    final family = debugSerenityFontFamily;
+    return SerenityThemeData(
+      colors: colors,
+      typography: family == null
+          ? SerenityTypography.standard
+          : SerenityTypography.standard.withFontFamily(family),
+    );
   }
 }
 
