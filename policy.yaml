@@ -1,5 +1,5 @@
 # What may ship. Code-owned by the maintainer once store setup starts (roadmap/specs/PLATFORM.md §3.1, §7.11).
-workflows_sha: 6b278c76d59ba8ea17afa6cd044f4fc02abf72c1   # serenityapps/workflows (ci.yml with kit ancestry, check, policy; build-android, build-ios, stubs)
+workflows_sha: 95c2446f9839243010748915a44f79755c0db3ca   # serenityapps/workflows (adds build-android size, permission, exported and native checks; emulator integration-test)
 network_apps: []                # {app, feature, adr}; empty: ANTI-FEATURES 19
 app_direct_dependencies:        # third-party packages an app may list itself; version still from kit/pubspec.lock
   intl: all
