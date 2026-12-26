@@ -1,0 +1,49 @@
+name: kit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: kit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    uses: serenityapps/workflows/.github/workflows/ci.yml@af0374e68feabf7c48fbf9619d3a9b5783dfa9d8
+    permissions:
+      contents: read
+    with:
+      kind: kit
+
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      catalog: ${{ steps.c.outputs.catalog }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: c
+        run: if [ -f catalog/pubspec.yaml ]; then echo catalog=true; else echo catalog=false; fi >> "$GITHUB_OUTPUT"
+
+  # Forbidden-native grep target (PLATFORM §4). Skipped until catalog/ exists; a skipped job reports success.
+  catalog-android:
+    needs: [ci, detect]
+    if: needs.detect.outputs.catalog == 'true'
+    uses: serenityapps/workflows/.github/workflows/build-android.yml@af0374e68feabf7c48fbf9619d3a9b5783dfa9d8
+    permissions:
+      contents: read
+    with:
+      app-path: catalog
+
+  lint:
+    uses: serenityapps/workflows/.github/workflows/lint-workflows.yml@af0374e68feabf7c48fbf9619d3a9b5783dfa9d8
+    permissions:
+      contents: read
