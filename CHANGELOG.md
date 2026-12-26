@@ -9,6 +9,7 @@ One changelog for every kit package; all packages share one version.
 - `serenity_core` now depends on `serenity_ui` by path, so the two can no longer drift apart.
 - New empty members: `serenity_time`, `serenity_text`; resolution probe `serenity_versions`.
 - Every package: Flutter 3.50.4, Dart `^3.14.0`, version 0.3.0.
+- CI: `workflows_sha` (kit.yml and `policy.yaml`) moves to workflows `6b278c7`: `ci.yml` now runs `serenity_tool check` and `policy` at the root against the head and the base branch, and tests only the members `each --changed` selects on PRs (PLT-15b).
 
 ### serenity_tool
 - New pure-Dart dev CLI package (PLT-4a).
