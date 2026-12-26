@@ -9,6 +9,7 @@ One changelog for every kit package; all packages share one version.
 - `serenity_core` now depends on `serenity_ui` by path, so the two can no longer drift apart.
 - New empty members: `serenity_time`, `serenity_text`; resolution probe `serenity_versions`.
 - Every package: Flutter 3.50.4, Dart `^3.14.0`, version 0.3.0.
+- CI: `workflows_sha` (kit.yml and `policy.yaml`) moves to workflows `6b278c7`: `ci.yml` now runs `serenity_tool check` and `policy` at the root against the head and the base branch, and tests only the members `each --changed` selects on PRs (PLT-15b).
 
 ### serenity_tool
 - New pure-Dart dev CLI package (PLT-4a).
@@ -50,6 +51,11 @@ One changelog for every kit package; all packages share one version.
 - `SerenitySearchField` (PLT-12g): magnifier, hint (also the screen-reader label), clear button (`clearLabel`) while it has text, search action; 48 dp tall.
 - `SupportCard` (PLT-12h, §7.5): presentational supporter card; every label from core (price included), equal outlined buttons of the same width with none pre-focused, no Rate button without `onRate` (iOS, CR-04), announced once politely, never takes focus.
 - `EmptyState` (sentence + optional way forward) and `ErrorState` (cause + next step, a live region) (PLT-12h).
+- `sync` v1 (PLT-14b): managed whole files from the new `templates/app`, the `build.gradle.kts` SDK block, the manifest permission and component blocks (derived permissions, exported components), the MainActivity base class, the Info.plist block, `PrivacyInfo.xcprivacy` from the capability table, the Podfile with iOS compile switches, `lib/background_entrypoints.dart`; environment from `platform.yaml`; lock seeding from the kit lock. `--kit <sha>` refuses SHAs off kit main and downgrades (PLT-15b rules). Idempotent.
+- `kit-ancestry`: local twin of the CI kit ancestry step.
+- `store` (PLT-16f, replaces G20): length checks for Play (title 30, short 80, full 4000) and the App Store (name 2–30, subtitle 30, description 4000, keywords 100 bytes, keywords > 2 characters), title lint (no promotional words), org block from the new `templates/store`, fastlane metadata for both stores and `store/review-note.md`; `check` runs it when `store/listing.yaml` exists.
+- `check`: managed files must equal what `sync` writes; a listed permission another key derives fails (ARC-12).
+- `check`/`policy --base-kit`: the base run takes the version set (`platform.yaml`, lock, `workflows_sha`, templates) from the head kit, so kit bumps pass both runs; `--versions-from <dir>` does the same for a run of the base kit's own tool.
 
 ### serenity_core
 - `KeyValueStore` reshaped (PLT-9a): raw `get` plus setters that return `Future<Result<void>>`; the typed getters are gone. `KeyValueStoreOpener` opens the three stores (`backedUp`, `deviceLocal`, `session`) on `SharedPreferencesWithCache` (shared_preferences 2.5.6). Until PLT-20, `deviceLocal` and `session` share the backed-up file under their own key prefixes; session state is cleared at cold start when its last write is over an hour old.

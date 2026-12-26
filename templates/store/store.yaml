@@ -1,0 +1,32 @@
+# What `serenity_tool store` adds to every app's store/listing.yaml (roadmap specs/PLATFORM.md §7.6, §7.12).
+# %%app.repo%% is the app's repo name.
+
+# Seller name in the App Review note: the maintainer's organisation (Q18). Set at store setup.
+seller: "<seller name, set at store setup (Q18)>"
+
+# App locale → store locale folders (fastlane supply for Play, deliver for the App Store).
+locales:
+  en: {play: en-US, appstore: en-US}
+  pt: {play: pt-BR, appstore: pt-BR}
+  es: {play: es-419, appstore: es-MX}
+
+# Appended to every full description, after a blank line. Never in a title or subtitle (§7.6 title lint).
+org_block:
+  en: |-
+    Part of serenityapps:
+    • Open source: the code is public at https://github.com/serenityapps/%%app.repo%%
+    • No data tracking: no analytics, no account, works offline
+    • Ad free
+    • Purchases optional: a one-time supporter tip that unlocks nothing
+  pt: |-
+    Parte do serenityapps:
+    • Código aberto: o código é público em https://github.com/serenityapps/%%app.repo%%
+    • Sem rastreamento de dados: sem análises, sem conta, funciona offline
+    • Sem anúncios
+    • Compras opcionais: uma contribuição única de apoio que não desbloqueia nada
+  es: |-
+    Parte de serenityapps:
+    • Código abierto: el código es público en https://github.com/serenityapps/%%app.repo%%
+    • Sin rastreo de datos: sin analíticas, sin cuenta, funciona sin conexión
+    • Sin anuncios
+    • Compras opcionales: un aporte único de apoyo que no desbloquea nada

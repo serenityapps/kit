@@ -113,3 +113,24 @@ void addLockEntry(String dir, String name, String version) {
         '    source: hosted\n    version: "$version"\n',
   );
 }
+
+/// The fixture kit for sync with the real kit's templates, so the templates
+/// that ship are the ones under test.
+String syncKit() {
+  final d = '${tempDir()}/kit';
+  copyDir('$fixtures/sync/kit', d);
+  copyDir('$realKit/templates', '$d/templates');
+  return d;
+}
+
+/// The fixture app (shaped like units) in a temp dir, pub-configured on [kit].
+String syncApp(String kit, {void Function(String dir)? edit}) {
+  final dir = '${tempDir()}/sync_app';
+  copyDir('$fixtures/sync/app', dir);
+  edit?.call(dir);
+  writePackageConfig(dir, kitDir: kit);
+  return dir;
+}
+
+/// Contents of [path] under [dir].
+String read(String dir, String path) => File('$dir/$path').readAsStringSync();

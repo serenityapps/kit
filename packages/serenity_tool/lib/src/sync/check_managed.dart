@@ -1,0 +1,58 @@
+import 'dart:io';
+
+import '../check/check.dart';
+import '../files.dart';
+import '../finding.dart';
+import '../kit.dart';
+import 'app_config.dart';
+import 'derive.dart';
+import 'plan.dart';
+
+/// `check`: managed files differ from what `sync` would write (PLATFORM
+/// §3.2). Skipped for a kit that has no sync templates yet.
+List<Finding> managedFiles(Project project, KitRules rules, String app) {
+  if (!SyncTable.exists(rules.dir)) return const [];
+  try {
+    return [
+      for (final path in differing(
+        project.dir,
+        planManaged(project, rules, appId: app),
+      ))
+        Finding(
+          'managed-file',
+          '$path differs from what `serenity_tool sync` writes; run it '
+              '(edits go to the kit templates)',
+        ),
+    ];
+  } on ToolException catch (e) {
+    return [Finding('managed-file', e.message)];
+  }
+}
+
+/// `check`: a permission `serenity.yaml` lists that another key already
+/// derives, or `ios.background_modes` repeating `audio.background` (ARC-12).
+List<Finding> derivedDuplicates(String projectDir) {
+  if (!File(join(projectDir, 'serenity.yaml')).existsSync()) return const [];
+  final AppConfig config;
+  try {
+    config = AppConfig.read(projectDir);
+  } on ToolException catch (e) {
+    return [Finding('serenity-yaml', e.message)];
+  }
+  final derived = {for (final p in derivedPermissions(config)) p.fullName};
+  return [
+    for (final p in config.androidPermissions)
+      if (derived.contains(p.fullName))
+        Finding(
+          'derived-permission',
+          'serenity.yaml permissions.android lists ${p.name}, which another '
+              'key already derives; remove it',
+        ),
+    if (config.audioBackground && config.iosBackgroundModes.contains('audio'))
+      const Finding(
+        'derived-permission',
+        'serenity.yaml ios.background_modes lists audio, which '
+            'audio.background already derives; remove it',
+      ),
+  ];
+}

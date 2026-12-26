@@ -1,0 +1,938 @@
+import 'dart:io';
+
+import 'package:serenity_tool/src/files.dart';
+import 'package:serenity_tool/src/lockfile.dart';
+import 'package:serenity_tool/src/sync/ancestry.dart';
+import 'package:serenity_tool/src/sync/pubspec_edit.dart';
+import 'package:serenity_tool/src/sync/render.dart';
+import 'package:test/test.dart';
+
+import 'support.dart';
+
+const ref1 = '1111111111111111111111111111111111111111';
+
+Future<Run> sync(String dir, [List<String> extra = const []]) =>
+    tool(['sync', '--project', dir, ...extra]);
+
+void yaml(String dir, String text) =>
+    File('$dir/serenity.yaml')
+        .writeAsStringSync('kind: app\nid: org.serenityapps.syncapp\n$text\n');
+
+const manifest = 'android/app/src/main/AndroidManifest.xml';
+const activity =
+    'android/app/src/main/kotlin/org/serenityapps/syncapp/MainActivity.kt';
+
+/// Runs sync on a fresh app whose serenity.yaml has [text]; expects exit 0.
+Future<String> synced(String text, {void Function(String dir)? edit}) async {
+  final kit = syncKit();
+  final dir = syncApp(
+    kit,
+    edit: (d) {
+      yaml(d, text);
+      edit?.call(d);
+    },
+  );
+  final r = await sync(dir);
+  expect(r.code, 0, reason: r.err);
+  return dir;
+}
+
+void main() {
+  group('sync v1 (PLT-14b)', () {
+    test('writes the managed files; a second run changes nothing; check then '
+        'passes', () async {
+      final kit = syncKit();
+      final dir = syncApp(kit);
+      final first = await sync(dir);
+      expect(first.code, 0, reason: first.err);
+      expect(
+        first.out,
+        allOf(
+          contains('wrote .github/workflows/app.yml'),
+          contains('wrote android/app/build.gradle.kts'),
+          contains('wrote ios/Runner/PrivacyInfo.xcprivacy'),
+          isNot(contains('wrote pubspec.lock')),
+          isNot(contains('flutter pub get')),
+        ),
+      );
+      expect(
+        read(dir, '.github/workflows/app.yml'),
+        contains('ci.yml@af0374e68feabf7c48fbf9619d3a9b5783dfa9d8'),
+      );
+      expect(
+        read(dir, 'android/gradle/wrapper/gradle-wrapper.properties'),
+        contains('gradle-9.5.0-all.zip'),
+      );
+      final gradle = read(dir, 'android/app/build.gradle.kts');
+      expect(gradle, contains('    compileSdk = 36\n'));
+      expect(gradle, contains('        minSdk = 24\n'));
+      expect(gradle, isNot(contains('flutter.minSdkVersion')));
+      expect(gradle, isNot(contains('isCoreLibraryDesugaringEnabled')));
+      expect(gradle, isNot(contains('\n\n\n')));
+      expect(
+        RegExp('compileOptions').allMatches(gradle).length,
+        1,
+        reason: gradle,
+      );
+      expect(
+        read(dir, 'ios/Runner/PrivacyInfo.xcprivacy'),
+        allOf(
+          contains('<string>CA92.1</string>'),
+          contains('<string>C617.1</string>'),
+          isNot(contains('DiskSpace')),
+          contains('<key>NSPrivacyTracking</key>\n\t<false/>'),
+        ),
+      );
+      expect(read(dir, activity), contains(': FlutterActivity()'));
+      final second = await sync(dir);
+      expect(second.out, contains('serenity_tool sync: up to date'));
+      final check = await tool(['check', '--project', dir]);
+      expect(check.out, contains('serenity_tool check: passed'));
+    });
+
+    test(
+      'check fails when a managed file differs or cannot be planned',
+      () async {
+        final kit = syncKit();
+        final dir = syncApp(kit);
+        await sync(dir);
+        File('$dir/analysis_options.yaml').writeAsStringSync('# mine\n');
+        final r = await tool(['check', '--project', dir]);
+        expect(r.code, 1);
+        expect(
+          r.out,
+          contains(
+            'FAIL managed-file: analysis_options.yaml differs from what '
+            '`serenity_tool sync` writes',
+          ),
+        );
+        File('$dir/$manifest').deleteSync();
+        expect(
+          (await tool(['check', '--project', dir])).out,
+          contains('FAIL managed-file: missing $manifest'),
+        );
+      },
+    );
+
+    test('--kit-dir and --app are honoured', () async {
+      final kit = syncKit();
+      final dir = syncApp(kit);
+      final r = await sync(dir, ['--kit-dir', kit, '--app', 'other']);
+      expect(r.code, 0, reason: r.err);
+      expect(r.out, contains('from the kit at $kit'));
+    });
+
+    test('audio.background: permissions, service, base class, background '
+        'mode', () async {
+      final dir = await synced('audio: {background: true}');
+      final m = read(dir, manifest);
+      for (final p in [
+        'FOREGROUND_SERVICE',
+        'FOREGROUND_SERVICE_MEDIA_PLAYBACK',
+        'WAKE_LOCK',
+      ]) {
+        expect(
+          m,
+          contains('<uses-permission android:name="android.permission.$p"/>'),
+        );
+      }
+      expect(
+        m,
+        contains(
+          '<service android:name="com.ryanheise.audioservice.AudioService" '
+          'android:exported="false" android:foregroundServiceType='
+          '"mediaPlayback">',
+        ),
+      );
+      expect(
+        m,
+        contains('<action android:name="android.intent.action.MEDIA_BUTTON"/>'),
+      );
+      final a = read(dir, activity);
+      expect(
+        a,
+        contains('import com.ryanheise.audioservice.AudioServiceActivity'),
+      );
+      expect(a, contains('class MainActivity : AudioServiceActivity()'));
+      expect(a, isNot(contains('FlutterActivity')));
+      expect(
+        read(dir, 'ios/Runner/Info.plist'),
+        contains(
+          '\t<key>UIBackgroundModes</key>\n\t<array>\n\t\t<string>audio</string>',
+        ),
+      );
+    });
+
+    test('audio.speech: the TTS <queries> intent', () async {
+      final dir = await synced('audio: {speech: true}');
+      expect(
+        read(dir, manifest),
+        contains('<action android:name="android.intent.action.TTS_SERVICE"/>'),
+      );
+    });
+
+    test('android.foreground_services and exact_alarm', () async {
+      var dir = await synced(
+        'android: {foreground_services: [microphone, health], exact_alarm: use}',
+      );
+      var m = read(dir, manifest);
+      expect(
+        RegExp('android.permission.FOREGROUND_SERVICE"').allMatches(m).length,
+        1,
+      );
+      expect(m, contains('FOREGROUND_SERVICE_MICROPHONE'));
+      expect(m, contains('FOREGROUND_SERVICE_HEALTH'));
+      expect(m, contains('USE_EXACT_ALARM'));
+      expect(
+        m,
+        contains(
+          '"android.permission.SCHEDULE_EXACT_ALARM" '
+          'android:maxSdkVersion="32"/>',
+        ),
+      );
+      dir = await synced('android: {exact_alarm: schedule}');
+      m = read(dir, manifest);
+      expect(m, contains('"android.permission.SCHEDULE_EXACT_ALARM"/>'));
+      expect(m, isNot(contains('USE_EXACT_ALARM')));
+    });
+
+    test('notify.system_changes: boot permission, kit receiver, background '
+        'entrypoints; turning it off deletes the generated file', () async {
+      final dir = await synced('notify: {system_changes: true}');
+      final m = read(dir, manifest);
+      expect(m, contains('android.permission.RECEIVE_BOOT_COMPLETED'));
+      expect(
+        m,
+        contains(
+          '<receiver android:name="org.serenityapps.notify.SystemChangeReceiver" '
+          'android:exported="false">',
+        ),
+      );
+      expect(m, contains('"android.intent.action.MY_PACKAGE_REPLACED"'));
+      final e = read(dir, 'lib/background_entrypoints.dart');
+      expect(e, contains('serenitySystemChange'));
+      expect(e, isNot(contains('serenityWidgetAction')));
+      expect(e, isNot(contains('%%')));
+      yaml(dir, 'notify: {system_changes: false}');
+      final r = await sync(dir);
+      expect(r.out, contains('wrote lib/background_entrypoints.dart'));
+      expect(
+        File('$dir/lib/background_entrypoints.dart').existsSync(),
+        isFalse,
+      );
+    });
+
+    test('a hand-written background_entrypoints.dart is left alone', () async {
+      final dir = await synced(
+        '',
+        edit: (d) => File('$d/lib/background_entrypoints.dart')
+          ..createSync(recursive: true)
+          ..writeAsStringSync('// mine\n'),
+      );
+      expect(read(dir, 'lib/background_entrypoints.dart'), '// mine\n');
+    });
+
+    test('homewidget: background receiver and widget entry point', () async {
+      final dir = await synced('homewidget: {android: [counter]}');
+      expect(read(dir, manifest), contains('HomeWidgetBackgroundReceiver'));
+      final e = read(dir, 'lib/background_entrypoints.dart');
+      expect(e, contains('serenityWidgetAction'));
+      expect(e, isNot(contains('serenitySystemChange')));
+    });
+
+    test('capabilities: notify derives permissions and desugaring; files adds '
+        'a privacy row', () async {
+      final dir = await synced('capabilities: [notify, files]');
+      final m = read(dir, manifest);
+      expect(m, contains('android.permission.POST_NOTIFICATIONS'));
+      expect(m, contains('android.permission.VIBRATE'));
+      expect(
+        read(dir, 'android/app/build.gradle.kts'),
+        contains('        isCoreLibraryDesugaringEnabled = true'),
+      );
+      expect(
+        read(dir, 'ios/Runner/PrivacyInfo.xcprivacy'),
+        contains('<string>E174.1</string>'),
+      );
+    });
+
+    test('app components: exported false, fgs type, boot receiver derives the '
+        'permission', () async {
+      final dir = await synced(
+        'android:\n'
+        '  components:\n'
+        '    - {kind: service, class: .StepCounterService, fgs_type: health}\n'
+        '    - {kind: receiver, class: .StepBootReceiver, actions: '
+        '[BOOT_COMPLETED], exported: false}',
+      );
+      final m = read(dir, manifest);
+      expect(
+        m,
+        contains(
+          '<service android:name=".StepCounterService" android:exported="false" '
+          'android:foregroundServiceType="health"/>',
+        ),
+      );
+      expect(m, contains('<receiver android:name=".StepBootReceiver"'));
+      expect(m, contains('android.permission.RECEIVE_BOOT_COMPLETED'));
+    });
+
+    test('permissions: short, full and capped names; the uncapped or higher '
+        'cap wins', () async {
+      final dir = await synced(
+        'permissions:\n'
+        '  android: [CAMERA, android.permission.NFC, '
+        '{name: WRITE_EXTERNAL_STORAGE, max_sdk: 28}, '
+        '{name: WRITE_EXTERNAL_STORAGE, max_sdk: 29}, '
+        '{name: SCHEDULE_EXACT_ALARM}]\n'
+        '  ios: [NSCameraUsageDescription]\n'
+        'android: {exact_alarm: use}\n'
+        'ios: {background_modes: [fetch]}',
+      );
+      final m = read(dir, manifest);
+      expect(m, contains('"android.permission.CAMERA"/>'));
+      expect(m, contains('"android.permission.NFC"/>'));
+      expect(m, contains('WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"'));
+      expect(m, contains('"android.permission.SCHEDULE_EXACT_ALARM"/>'));
+      final plist = read(dir, 'ios/Runner/Info.plist');
+      expect(
+        plist,
+        contains(
+          '\t<key>NSCameraUsageDescription</key>\n'
+          '\t<string>Scans codes with the camera &amp; nothing else.</string>',
+        ),
+      );
+      expect(plist, contains('<string>fetch</string>'));
+    });
+
+    test('a capped permission does not replace an uncapped one', () async {
+      final dir = await synced(
+        'permissions: {android: [CAMERA, {name: CAMERA, max_sdk: 28}]}',
+      );
+      expect(read(dir, manifest), contains('"android.permission.CAMERA"/>'));
+    });
+
+    test('compile switches go to the managed Podfile', () async {
+      final dir = await synced(
+        '',
+        edit: (d) {
+          addLockEntry(d, 'audio_session', '0.2.4');
+          File('$d/ios/Podfile').writeAsStringSync('# old\n');
+        },
+      );
+      final pod = read(dir, 'ios/Podfile');
+      expect(
+        pod,
+        contains(
+          "SERENITY_SWITCHES = { 'audio_session' => "
+          "['AUDIO_SESSION_MICROPHONE=0'] }",
+        ),
+      );
+      expect(pod, contains("platform :ios, '15.0'"));
+      final mic = await synced(
+        'permissions: {ios: [NSMicrophoneUsageDescription]}',
+        edit: (d) {
+          addLockEntry(d, 'audio_session', '0.2.4');
+          File('$d/ios/Podfile').writeAsStringSync('# old\n');
+          File('$d/l10n/app_en.arb').writeAsStringSync(
+            '{"infoPlistNSMicrophoneUsageDescription": "Measures sound."}',
+          );
+        },
+      );
+      expect(read(mic, 'ios/Podfile'), contains('SERENITY_SWITCHES = {}'));
+    });
+
+    test('a MainActivity without a known base import gets one', () async {
+      final dir = await synced(
+        '',
+        edit: (d) => File('$d/$activity').writeAsStringSync(
+          'package org.serenityapps.syncapp\n\nclass MainActivity : Foo()\n',
+        ),
+      );
+      expect(
+        read(dir, activity),
+        'package org.serenityapps.syncapp\n\n'
+        'import io.flutter.embedding.android.FlutterActivity\n\n'
+        'class MainActivity : FlutterActivity()\n',
+      );
+    });
+
+    test('an existing SDK block is replaced in place', () async {
+      final dir = await synced('');
+      replaceIn(
+        '$dir/android/app/build.gradle.kts',
+        'compileSdk = 36',
+        'compileSdk = 1',
+      );
+      expect(
+        (await sync(dir)).out,
+        contains('wrote android/app/build.gradle.kts'),
+      );
+      expect(
+        read(dir, 'android/app/build.gradle.kts'),
+        contains('compileSdk = 36'),
+      );
+    });
+  });
+
+  group('sync errors', () {
+    Future<Run> failing(String text, {void Function(String dir)? edit}) async {
+      final kit = syncKit();
+      final dir = syncApp(
+        kit,
+        edit: (d) {
+          yaml(d, text);
+          edit?.call(d);
+        },
+      );
+      final r = await sync(dir);
+      expect(r.code, 1, reason: r.out);
+      return r;
+    }
+
+    test('keys sync v1 does not handle yet fail', () async {
+      final r = await failing(
+        'android: {tiles: [x], remove: {components: [x]}}\n'
+        'files: {incoming: [x], open_with: [x]}\nbackup: {exclude: [x]}\n'
+        'app_lock: true\nios: {app_group: g, time_sensitive: true}\n'
+        'tests: {android_unit: true}',
+      );
+      expect(
+        r.err,
+        allOf(
+          contains('android.tiles (PLT-20), android.remove (PLT-14d)'),
+          contains('app_lock (PLT-14d), ios.app_group, ios.time_sensitive'),
+          contains('tests.android_unit (PLT-14d) yet'),
+        ),
+      );
+      expect(
+        (await failing('android: {remove: {permissions: [x]}}')).err,
+        contains('android.remove'),
+      );
+    });
+
+    test('bad values fail', () async {
+      expect(
+        (await failing('android: {foreground_services: [camera]}')).err,
+        contains('"camera" is not one of mediaPlayback, microphone, health'),
+      );
+      expect(
+        (await failing('android: {exact_alarm: always}')).err,
+        contains('exact_alarm must be none, schedule or use, not "always"'),
+      );
+      expect(
+        (await failing('android: {components: [x]}')).err,
+        contains('android.components[0]: a component must be a map'),
+      );
+      expect(
+        (await failing('android: {components: [{kind: activity, class: .A}]}'))
+            .err,
+        contains('kind must be service or receiver, not "activity"'),
+      );
+      expect(
+        (await failing(
+          'android: {components: [{kind: service, class: .A, exported: true}]}',
+        )).err,
+        contains('exported: false is the only value accepted (SEC-08)'),
+      );
+      expect(
+        (await failing('permissions: {android: [{name: X, max_sdk: lots}]}'))
+            .err,
+        contains('max_sdk "lots" is not a number'),
+      );
+    });
+
+    test('iOS usage strings come from l10n/app_en.arb', () async {
+      expect(
+        (await failing('permissions: {ios: [NSFooUsageDescription]}')).err,
+        contains('no "infoPlistNSFooUsageDescription" string'),
+      );
+      expect(
+        (await failing(
+          'permissions: {ios: [NSCameraUsageDescription]}',
+          edit: (d) => File('$d/l10n/app_en.arb').deleteSync(),
+        )).err,
+        contains('missing l10n/app_en.arb'),
+      );
+    });
+
+    test('managed values set outside their blocks fail', () async {
+      expect(
+        (await failing(
+          '',
+          edit: (d) => replaceIn(
+            '$d/$manifest',
+            '<application',
+            '<uses-permission android:name="android.permission.CAMERA"/>\n'
+                '    <application',
+          ),
+        )).err,
+        contains('a permission outside the managed block'),
+      );
+      expect(
+        (await failing(
+          'audio: {background: true}',
+          edit: (d) => replaceIn(
+            '$d/ios/Runner/Info.plist',
+            '<key>LSRequiresIPhoneOS</key>',
+            '<key>UIBackgroundModes</key><array/>\n\t<key>LSRequiresIPhoneOS</key>',
+          ),
+        )).err,
+        contains('UIBackgroundModes is set outside the managed block'),
+      );
+    });
+
+    test('MainActivity must be found once, with a class line', () async {
+      expect(
+        (await failing('', edit: (d) => File('$d/$activity').deleteSync())).err,
+        contains(
+          'expected one MainActivity.kt under android/app/src/main/'
+          'kotlin, found 0',
+        ),
+      );
+      expect(
+        (await failing(
+          '',
+          edit: (d) =>
+              Directory('$d/android/app/src/main/kotlin')
+                  .deleteSync(recursive: true),
+        )).err,
+        contains('found 0'),
+      );
+      expect(
+        (await failing(
+          '',
+          edit: (d) => File('$d/$activity').writeAsStringSync(
+            'package x\nimport io.flutter.embedding.android.FlutterActivity\n'
+            'class Other : FlutterActivity()\n',
+          ),
+        )).err,
+        contains('no "class MainActivity : <Base>()" line'),
+      );
+    });
+
+    test('blocks need their end marker and a place to go', () async {
+      expect(
+        (await failing(
+          '',
+          edit: (d) => replaceIn(
+            '$d/android/app/build.gradle.kts',
+            'android {',
+            'android {\n    // BEGIN serenity managed: sdk (x)',
+          ),
+        )).err,
+        contains('managed block "sdk" has no end marker'),
+      );
+      expect(
+        (await failing(
+          '',
+          edit: (d) => replaceIn('$d/$manifest', '</application>', '</app>'),
+        )).err,
+        contains('no place for managed block "components"'),
+      );
+    });
+
+    test('compile switches without a Podfile fail', () async {
+      expect(
+        (await failing(
+          '',
+          edit: (d) => addLockEntry(d, 'audio_session', '0.2.4'),
+        )).err,
+        contains('need ios/Podfile'),
+      );
+    });
+
+    test('the kit templates must exist and be well-formed', () async {
+      final kit = syncKit();
+      final dir = syncApp(kit);
+      File('$kit/templates/app/gradle_sdk.kts').deleteSync();
+      expect((await sync(dir)).err, contains('missing template'));
+      File('$kit/templates/app/gradle_sdk.kts').writeAsStringSync('%%nope%%\n');
+      expect((await sync(dir)).err, contains('unknown value "nope"'));
+      File('$kit/templates/app/sync.yaml')
+          .writeAsStringSync('components: {x: 1}');
+      expect((await sync(dir)).err, contains('components.x is not a list'));
+      File('$kit/templates/app/sync.yaml')
+          .writeAsStringSync('privacy: {core: [1]}');
+      expect((await sync(dir)).err, contains('every row must be a map'));
+      File('$kit/templates/app/sync.yaml')
+          .writeAsStringSync('ios_switches: [1]');
+      expect((await sync(dir)).err, contains('every entry must be a map'));
+    });
+
+    test('sync runs in an app, with one kit option', () async {
+      final kit = syncKit();
+      final dir = syncApp(kit);
+      expect(
+        (await tool(['sync', '--project', realKit])).err,
+        contains('sync runs in an app'),
+      );
+      expect(
+        (await sync(dir, ['--kit', ref1, '--kit-dir', kit])).err,
+        contains('not both'),
+      );
+      expect(
+        (await sync(dir, ['--kit', 'abc'])).err,
+        contains('--kit needs a full 40-character'),
+      );
+      expect((await sync(dir, ['extra'])).err, contains('unexpected "extra"'));
+      expect(
+        (await tool(['kit-ancestry', 'extra'])).err,
+        contains('unexpected "extra"'),
+      );
+    });
+  });
+
+  group('templates', () {
+    test('sections, values and their errors', () {
+      expect(
+        render(
+          'a\n%%#on%%\nb %%x%%\n%%/on%%\n%%#off%%\nc\n%%/off%%\nd',
+          {'x': '1'},
+          't',
+          flags: {'on': true, 'off': false},
+        ),
+        'a\nb 1\nd',
+      );
+      expect(
+        () => render('%%#zz%%\n%%/zz%%', {}, 't'),
+        throwsA(
+          isA<ToolException>().having(
+            (e) => e.message,
+            'm',
+            contains('unknown flag "zz"'),
+          ),
+        ),
+      );
+      expect(
+        () => render('%%/a%%', {}, 't'),
+        throwsA(
+          isA<ToolException>().having(
+            (e) => e.message,
+            'm',
+            contains('t:1: unexpected %%/a%%'),
+          ),
+        ),
+      );
+      expect(
+        () => render('%%#a%%\nx', {}, 't', flags: {'a': true}),
+        throwsA(
+          isA<ToolException>().having(
+            (e) => e.message,
+            'm',
+            contains('%%#a%% is never closed'),
+          ),
+        ),
+      );
+    });
+  });
+
+  group('pubspec and lock', () {
+    test('rewritePubspec sets the environment and moves refs', () {
+      expect(
+        rewritePubspec(
+          'name: a\nenvironment:\n    sdk: ^3.0.0\n\ndependencies:\n  x: {ref: $ref1}\n',
+          sdk: '^3.14.0',
+          flutter: '3.50.4',
+          fromRef: ref1,
+          toRef: 'b' * 40,
+        ),
+        'name: a\nenvironment:\n    flutter: 3.50.4\n    sdk: ^3.14.0\n\n'
+        'dependencies:\n  x: {ref: ${'b' * 40}}\n',
+      );
+      expect(
+        rewritePubspec('name: a', sdk: 's', flutter: 'f'),
+        'name: a\nenvironment:\n  sdk: s\n  flutter: f\n',
+      );
+      expect(
+        rewritePubspec('name: a\n', sdk: 's', flutter: 'f'),
+        'name: a\nenvironment:\n  sdk: s\n  flutter: f\n',
+      );
+    });
+
+    test('kitRef: one SHA, none, or differing refs', () {
+      Map<String, Object?> dep(String ref) => {
+        'git': {'url': 'u', 'ref': ref},
+      };
+      expect(kitRef({}), isNull);
+      expect(
+        kitRef({
+          'dependencies': {'serenity_a': dep(ref1), 'intl': '^1.0.0'},
+          'dev_dependencies': {'serenity_b': dep(ref1)},
+        }),
+        ref1,
+      );
+      expect(
+        () => kitRef({
+          'dependencies': {'serenity_a': dep(ref1), 'serenity_b': 'x'},
+        }),
+        throwsA(isA<ToolException>()),
+      );
+    });
+
+    test('seedLock seeds from the kit lock, or leaves an agreeing lock', () {
+      final kit = syncKit();
+      final dir = syncApp(kit);
+      final lock = '$dir/pubspec.lock';
+      expect(
+        seedLock(
+          appLockPath: lock,
+          kitLockPath: '$kit/pubspec.lock',
+          sha: ref1,
+        ),
+        isNull,
+      );
+      addLockEntry(dir, 'zzz_extra', '1.0.0');
+      replaceIn(lock, 'version: "1.19.1"', 'version: "1.18.0"');
+      final seeded = seedLock(
+        appLockPath: lock,
+        kitLockPath: '$kit/pubspec.lock',
+        sha: 'c' * 40,
+      )!;
+      expect(seeded, contains('  camera:\n    dependency: "transitive"'));
+      expect(seeded, contains('  intl:\n    dependency: "direct main"'));
+      expect(seeded, contains('version: "1.19.1"'));
+      expect(seeded, isNot(contains('zzz_extra')));
+      expect(seeded, contains('      resolved-ref: "${'c' * 40}"'));
+      expect(
+        seeded,
+        contains(
+          '  flutter_driver:\n    dependency: "transitive"\n'
+          '    description: "flutter"',
+        ),
+      );
+      expect(seeded, contains('sdks:\n  dart: ">=3.14.0 <4.0.0"'));
+    });
+  });
+
+  group('kit ancestry (PLT-15b)', () {
+    late String repo;
+    late String c1;
+    late String c2;
+    late String c3;
+
+    Future<String> git(List<String> args) async {
+      final r = await Process.run('git', [
+        '-c',
+        'user.name=t',
+        '-c',
+        'user.email=t@t',
+        '-c',
+        'init.defaultBranch=main',
+        '-C',
+        repo,
+        ...args,
+      ]);
+      expect(r.exitCode, 0, reason: '${r.stderr}');
+      return (r.stdout as String).trim();
+    }
+
+    setUp(() async {
+      repo = syncKit();
+      await git(['init', '-q']);
+      await git(['add', '-A']);
+      await git(['commit', '-qm', 'c1']);
+      c1 = await git(['rev-parse', 'HEAD']);
+      File('$repo/NOTE').writeAsStringSync('2');
+      await git(['add', '-A']);
+      await git(['commit', '-qm', 'c2']);
+      c2 = await git(['rev-parse', 'HEAD']);
+      await git(['checkout', '-qb', 'pr']);
+      File('$repo/NOTE').writeAsStringSync('3');
+      await git(['commit', '-qam', 'c3']);
+      c3 = await git(['rev-parse', 'HEAD']);
+      await git(['checkout', '-q', 'main']);
+    });
+
+    String appAt(String ref) => syncApp(
+      repo,
+      edit: (d) {
+        for (final f in ['pubspec.yaml', 'pubspec.lock']) {
+          File('$d/$f').writeAsStringSync(read(d, f).replaceAll(ref1, ref));
+        }
+      },
+    );
+
+    test('sync --kit moves the refs and seeds the lock', () async {
+      final dir = appAt(c1);
+      final r = await sync(dir, ['--kit', c2, '--kit-repo', repo]);
+      expect(r.code, 0, reason: r.err);
+      expect(r.out, contains('wrote pubspec.yaml'));
+      expect(r.out, contains('wrote pubspec.lock'));
+      expect(r.out, contains('Next: run `flutter pub get`'));
+      expect(read(dir, 'pubspec.yaml'), contains('ref: $c2'));
+      expect(read(dir, 'pubspec.yaml'), isNot(contains(c1)));
+      expect(read(dir, 'pubspec.lock'), contains('resolved-ref: "$c2"'));
+    });
+
+    test('sync --kit refuses a SHA off main, an unknown one, and a '
+        'downgrade', () async {
+      final dir = appAt(c2);
+      expect(
+        (await sync(dir, ['--kit', c3, '--kit-repo', repo])).err,
+        contains('kit $c3 is not on main\n'),
+      );
+      expect(
+        (await sync(dir, ['--kit', 'd' * 40, '--kit-repo', repo])).err,
+        contains('is not on main (unknown commit: merge-base exit 128)'),
+      );
+      expect(
+        (await sync(dir, ['--kit', c1, '--kit-repo', repo])).err,
+        contains("kit $c1 is older than this app's ref $c2"),
+      );
+      expect((await sync(dir, ['--kit', c2, '--kit-repo', repo])).code, 0);
+    });
+
+    test(
+      'sync --kit needs a serenity_* dependency and a reachable repo',
+      () async {
+        final dir = appAt(c1);
+        expect(
+          (await sync(dir, [
+            '--kit',
+            c2,
+            '--kit-repo',
+            '${tempDir()}/nope',
+          ])).err,
+          contains('git clone'),
+        );
+        File('$dir/pubspec.yaml').writeAsStringSync(
+          'name: sync_app\nenvironment:\n  sdk: ^3.14.0\n  flutter: 3.50.4\n',
+        );
+        expect(
+          (await sync(dir, ['--kit', c2, '--kit-repo', repo])).err,
+          contains('has no serenity_* dependency'),
+        );
+      },
+    );
+
+    test('kit-ancestry passes on main and fails off main', () async {
+      expect(
+        (await tool([
+          'kit-ancestry',
+          '--project',
+          appAt(c2),
+          '--kit-repo',
+          repo,
+        ])).out,
+        contains('kit $c2 is on main'),
+      );
+      final r = await tool([
+        'kit-ancestry',
+        '--project',
+        appAt(c3),
+        '--kit-repo',
+        repo,
+      ]);
+      expect(r.code, 1);
+      expect(r.err, contains('is not on main'));
+    });
+
+    test('checkout failures are reported', () async {
+      expect(
+        () => const KitGit().checkout('${tempDir()}/none', c1),
+        throwsA(isA<ToolException>()),
+      );
+    });
+  });
+
+  group('ancestry refs (step 1)', () {
+    Map<String, Object?> pubspec(Object? git) => {
+      'dependencies': {
+        'serenity_core': {'git': git},
+        'intl': '^0.20.2',
+      },
+    };
+    final lockDir = '$fixtures/apps/template_app';
+
+    test('one full SHA on the kit repo', () async {
+      final lock = readLock('$lockDir/pubspec.lock');
+      expect(
+        ancestryRef(
+          pubspec({'url': 'https://github.com/serenityapps/kit', 'ref': ref1}),
+          lock,
+        ),
+        ref1,
+      );
+      expect(
+        () => ancestryRef({}, lock),
+        throwsA(
+          isA<ToolException>().having(
+            (e) => e.message,
+            'm',
+            contains('no serenity_* git ref'),
+          ),
+        ),
+      );
+      expect(
+        () => ancestryRef(
+          pubspec({
+            'url': 'https://github.com/serenityapps/kit',
+            'ref': 'b' * 40,
+          }),
+          lock,
+        ),
+        throwsA(
+          isA<ToolException>().having(
+            (e) => e.message,
+            'm',
+            contains('not one full SHA'),
+          ),
+        ),
+      );
+      expect(
+        () => ancestryRef(pubspec('https://example.com/kit'), lock),
+        throwsA(isA<ToolException>()),
+      );
+      expect(
+        () => ancestryRef(
+          pubspec({'url': 'https://example.com/kit', 'ref': ref1}),
+          lock,
+        ),
+        throwsA(
+          isA<ToolException>().having(
+            (e) => e.message,
+            'm',
+            contains('url is not'),
+          ),
+        ),
+      );
+    });
+  });
+
+  group('check: derived duplicates (ARC-12)', () {
+    test('a listed permission another key derives fails; so does audio in '
+        'background_modes with audio.background', () async {
+      final kit = syncKit();
+      final dir = syncApp(
+        kit,
+        edit: (d) => yaml(
+          d,
+          'capabilities: [notify]\naudio: {background: true}\n'
+          'permissions: {android: [POST_NOTIFICATIONS]}\n'
+          'ios: {background_modes: [audio]}',
+        ),
+      );
+      final r = await tool(['check', '--project', dir]);
+      expect(
+        r.out,
+        allOf(
+          contains(
+            'FAIL derived-permission: serenity.yaml permissions.android '
+            'lists POST_NOTIFICATIONS',
+          ),
+          contains('ios.background_modes lists audio'),
+        ),
+      );
+    });
+
+    test('an unreadable serenity.yaml is a finding', () async {
+      final kit = syncKit();
+      final dir = syncApp(kit, edit: (d) => yaml(d, 'app_lock: true'));
+      expect(
+        (await tool(['check', '--project', dir])).out,
+        contains('FAIL serenity-yaml: '),
+      );
+    });
+  });
+}

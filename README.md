@@ -8,11 +8,12 @@ Shared Flutter packages for serenityapps: design system, app core and device cap
 | `serenity_ui` | Design system on the widgets layer (no Material) |
 | `serenity_core` | App plumbing: Result, commands, logging, settings, support notice |
 | `serenity_versions` | No code: pins app-only third-party packages into the kit lock |
-| `serenity_tool` | Dev CLI, pure Dart: `check` (platform rules), `policy` (source rules), `each` (per-member commands) |
+| `serenity_tool` | Dev CLI, pure Dart: `check` (platform rules), `policy` (source rules), `each` (per-member commands), `sync` (managed app files), `kit-ancestry` |
 
 - `platform.yaml`: Flutter, Dart, Android and iOS versions.
 - `policy.yaml`: what may ship (allowed direct dependencies, forbidden native libraries, workflows SHA).
 - `pubspec.lock`: the version set every app copies.
+- `templates/app/`: the files `serenity_tool sync` writes into every app, and its tables (`sync.yaml`: kit components, privacy manifest rows, iOS compile switches).
 - `docs/decisions/`: why it is built this way.
 
 Apps depend on kit by git, every `serenity_*` entry with the same `ref`:
