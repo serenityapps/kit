@@ -177,6 +177,74 @@ void main() {
   );
 
   testGoldens(
+    'settings rows with long titles: the value goes under the title when a '
+    'word would break beside it',
+    () => SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SettingsRow.choice(
+            title: 'Appearance',
+            value: 'System',
+            onTap: () {},
+          ),
+          SettingsRow.choice(
+            title: 'Temperature',
+            subtitle: 'Shown first in results',
+            value: 'Fahrenheit',
+            onTap: () {},
+          ),
+          const SettingsRow.value(title: 'Licence', value: 'Apache 2.0'),
+        ],
+      ),
+    ),
+    file: 'settings_rows_long',
+    screen: true,
+  );
+
+  testWidgets('a value sits beside the title while every word fits, and '
+      'under it at 2× text', (tester) async {
+    Future<(Offset, Offset)> centres(double scale) async {
+      tester.view
+        ..physicalSize = const Size(320, 640)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        SerenityApp(
+          title: 'test',
+          home: MediaQuery.withClampedTextScaling(
+            minScaleFactor: scale,
+            maxScaleFactor: scale,
+            child: SerenityScaffold(
+              title: 'Settings',
+              body: SettingsRow.choice(
+                title: 'Appearance',
+                value: 'System',
+                onTap: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      return (
+        tester.getCenter(find.text('Appearance')),
+        tester.getCenter(find.text('System')),
+      );
+    }
+
+    final (title1, value1) = await centres(1);
+    expect(value1.dy, title1.dy);
+    expect(value1.dx, greaterThan(title1.dx));
+    final (title2, value2) = await centres(2);
+    expect(value2.dy, greaterThan(title2.dy));
+    expect(
+      tester.getTopLeft(find.text('System')).dx,
+      tester.getTopLeft(find.text('Appearance')).dx,
+    );
+    expect(find.bySemanticsLabel('Appearance, System'), findsOneWidget);
+  });
+
+  testGoldens(
     'search field, empty and with text',
     () => SizedBox(
       width: 288,
