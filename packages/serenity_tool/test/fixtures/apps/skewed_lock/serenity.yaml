@@ -1,0 +1,4 @@
+kind: app
+id: org.serenityapps.templateapp
+network: false
+locales: [en, pt, es]

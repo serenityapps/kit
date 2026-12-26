@@ -10,6 +10,9 @@ One changelog for every kit package; all packages share one version.
 - New empty members: `serenity_time`, `serenity_text`; resolution probe `serenity_versions`.
 - Every package: Flutter 3.50.4, Dart `^3.14.0`, version 0.3.0.
 
+### serenity_tool
+- New pure-Dart dev CLI package (PLT-4a).
+- `check`: platform part of PLATFORM §3.2. Flutter/SDK match, one kit SHA for every `serenity_*` dependency, app lock against the kit lock, direct and dev dependency allowlists, workflow SHAs, `dependency_overrides` against `override_exceptions`, `network: true` against `network_apps`, `network_dependency_exceptions`, forbidden packages and offline licence scan over the whole lock; kit mode at the kit root; `--base-kit` for the dual-SHA rule.
 ### serenity_core
 - `KeyValueStore` reshaped (PLT-9a): raw `get` plus setters that return `Future<Result<void>>`; the typed getters are gone. `KeyValueStoreOpener` opens the three stores (`backedUp`, `deviceLocal`, `session`) on `SharedPreferencesWithCache` (shared_preferences 2.5.6). Until PLT-20, `deviceLocal` and `session` share the backed-up file under their own key prefixes; session state is cleared at cold start when its last write is over an hour old.
 - `PrefKey<T>`, `PrefStore`, `Prefs` (`read` falls back and logs on missing or corrupt values, `write`, `remove`) and codecs `PrefCodec.boolean`/`integer`/`float64`/`string`, `EnumByNameCodec`, `JsonPrefCodec`. Keys are `<appKey>.v<N>.<name>` with a lowerCamelCase name.

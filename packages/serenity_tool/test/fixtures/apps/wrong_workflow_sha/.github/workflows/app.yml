@@ -1,0 +1,9 @@
+name: app
+on: [pull_request]
+jobs:
+  ci:
+    uses: serenityapps/workflows/.github/workflows/ci.yml@2222222222222222222222222222222222222222
+    with:
+      kind: app
+  android:
+    uses: "serenityapps/workflows/.github/workflows/build-android.yml@af0374e68feabf7c48fbf9619d3a9b5783dfa9d8" # pinned

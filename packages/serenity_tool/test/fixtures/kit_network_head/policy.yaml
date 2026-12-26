@@ -1,0 +1,12 @@
+# Fixture kit: what may ship.
+workflows_sha: af0374e68feabf7c48fbf9619d3a9b5783dfa9d8
+network_apps:
+  - {app: network-app, feature: fixture sync, adr: docs/decisions/0098-fixture.md}
+app_direct_dependencies:
+  intl: all
+  local_auth: [meds]
+app_direct_dev_dependencies: {very_good_analysis: all, integration_test: all}
+override_exceptions:
+  - {app: template-app, package: meta, reason: fixture, issue: 1, expires: 2027-02-01}
+network_dependency_exceptions:
+  - {package: http, apps: [pdf-tools], adr: docs/decisions/0099-fixture.md}

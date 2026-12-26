@@ -1,0 +1,96 @@
+# Fixture app lock.
+packages:
+  camera:
+    dependency: transitive
+    description:
+      name: camera
+      sha256: "5870f1c7012b908502b9a181dda7cf81499d7667061b0052bf48342d1307f8b2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.11.2"
+  collection:
+    dependency: transitive
+    description:
+      name: collection
+      sha256: "8463a7ffb1dd666d3751e7b7106df5bfbef68a27aee2b0a36b44f3d7cefe0cdc"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.19.1"
+  flutter:
+    dependency: direct main
+    description: flutter
+    source: sdk
+    version: "0.0.0"
+  flutter_driver:
+    dependency: transitive
+    description: flutter
+    source: sdk
+    version: "0.0.0"
+  flutter_test:
+    dependency: direct dev
+    description: flutter
+    source: sdk
+    version: "0.0.0"
+  intl:
+    dependency: direct main
+    description:
+      name: intl
+      sha256: "e0904f2ca5cccb43b243d792d681c7450fbb8d8e03906ee33db84674a3e50ea6"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.20.2"
+  integration_test:
+    dependency: direct dev
+    description: flutter
+    source: sdk
+    version: "0.0.0"
+  meta:
+    dependency: transitive
+    description:
+      name: meta
+      sha256: "74e3b0766af606e744f69862560ae20957148d160f37bf80f1a15d73fbcdad65"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.17.0"
+  serenity_core:
+    dependency: "direct main"
+    description:
+      path: "packages/serenity_core"
+      ref: 1111111111111111111111111111111111111111
+      resolved-ref: 1111111111111111111111111111111111111111
+      url: "https://github.com/serenityapps/kit"
+    source: git
+    version: "0.3.0"
+  serenity_ui:
+    dependency: "direct main"
+    description:
+      path: "packages/serenity_ui"
+      ref: 1111111111111111111111111111111111111111
+      resolved-ref: 1111111111111111111111111111111111111111
+      url: "https://github.com/serenityapps/kit"
+    source: git
+    version: "0.3.0"
+  sky_engine:
+    dependency: transitive
+    description: flutter
+    source: sdk
+    version: "0.0.0"
+  very_good_analysis:
+    dependency: direct dev
+    description:
+      name: very_good_analysis
+      sha256: "c54ab622ec1941dd519e7509a19f1976366544554975aa68b495de7ce2b3cad5"
+      url: "https://pub.dev"
+    source: hosted
+    version: "10.0.0"
+  webdriver:
+    dependency: transitive
+    description:
+      name: webdriver
+      sha256: "835e57504c223bf183d29ea2971551fd85901c7e18b7b3076cfdb148728a1c3c"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.1.0"
+sdks:
+  dart: ">=3.14.0 <4.0.0"
+  flutter: ">=3.50.4"
