@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'components/scaffold.dart';
 import 'theme.dart';
 
 /// Light or dark, as the user chose in Settings → Appearance.
@@ -28,6 +29,7 @@ class SerenityApp extends StatelessWidget {
     this.supportedLocales = const [Locale('en')],
     this.locale,
     this.appearance = SerenityAppearance.system,
+    this.backLabel,
   });
 
   final String title;
@@ -39,6 +41,11 @@ class SerenityApp extends StatelessWidget {
   /// Light, dark, or the system's setting. High contrast always follows the
   /// system.
   final SerenityAppearance appearance;
+
+  /// The label of [SerenityScaffold]'s automatic Back button, read below the
+  /// app's localizations (`(c) => CoreLocalizations.of(c).back`); provided
+  /// to every route as a [SerenityBackLabel].
+  final String Function(BuildContext context)? backLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +75,13 @@ class SerenityApp extends StatelessWidget {
             style: data.typography.body.copyWith(color: data.colors.onSurface),
             child: ColoredBox(
               color: data.colors.background,
-              child: child ?? const SizedBox.shrink(),
+              child: switch (backLabel) {
+                final label? => SerenityBackLabel(
+                  label: label(context),
+                  child: child ?? const SizedBox.shrink(),
+                ),
+                null => child ?? const SizedBox.shrink(),
+              },
             ),
           ),
         );

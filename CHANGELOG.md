@@ -62,6 +62,7 @@ One changelog for every kit package; all packages share one version.
 - `store` (PLT-16f, replaces G20): length checks for Play (title 30, short 80, full 4000) and the App Store (name 2–30, subtitle 30, description 4000, keywords 100 bytes, keywords > 2 characters), title lint (no promotional words), org block from the new `templates/store`, fastlane metadata for both stores and `store/review-note.md`; `check` runs it when `store/listing.yaml` exists.
 - `check`: managed files must equal what `sync` writes; a listed permission another key derives fails (ARC-12).
 - `check`/`policy --base-kit`: the base run takes the version set (`platform.yaml`, lock, `workflows_sha`, templates) from the head kit, so kit bumps pass both runs; `--versions-from <dir>` does the same for a run of the base kit's own tool.
+- `SerenityScaffold` Back button (units picker gap): on a route that can pop (`impliesAppBarDismissal`) and with no `leading`, the scaffold puts a `SerenityIconButton` with the right-to-left-mirrored arrow before the title, labelled `backLabel` or the nearest `SerenityBackLabel`, calling `Navigator.maybePop`. New `SerenityApp.backLabel: (context) => …` provides the label to every route. A pushed scaffold with no label and no `leading` fails an assert. Golden `scaffold_back` (four variants + right-to-left). Migration: an app on `SerenityApp` (not core's `SerenityShell`) passes `backLabel`, or its pushed screens fail the assert in tests.
 
 ### serenity_core
 - `KeyValueStore` reshaped (PLT-9a): raw `get` plus setters that return `Future<Result<void>>`; the typed getters are gone. `KeyValueStoreOpener` opens the three stores (`backedUp`, `deviceLocal`, `session`) on `SharedPreferencesWithCache` (shared_preferences 2.5.6). Until PLT-20, `deviceLocal` and `session` share the backed-up file under their own key prefixes; session state is cleared at cold start when its last write is over an hour old.
@@ -84,6 +85,7 @@ One changelog for every kit package; all packages share one version.
 - Removed `SupportNotice`, `SupportNoticeStrings` and `SupportPromptController` (the old once-ever notice with its "I don't want to support" button, ANTI-FEATURES 10); `SupportChoice` is now `support | rate | declined`. Pref keys `supportUsageMs`, `supportPromptShown` and `supportPromptChoice` keep their names.
 - `testing.dart`: `FakeSupporterStore`.
 - Adds in_app_purchase 3.3.2 with in_app_purchase_android 0.5.5 (Play Billing Library `com.android.billingclient:billing:9.1.0`), in_app_purchase_storekit 0.4.17+1, in_app_purchase_platform_interface 1.4.1 and json_annotation 4.12.0 to the lock (BSD-3, flutter.dev / google.dev).
+- `SerenityShell` passes `backLabel: CoreLocalizations.back` to `SerenityApp`, so every pushed `SerenityScaffold` gets a localized Back button.
 
 ### serenity_text
 - `LocaleNumberParser`: forgiving, locale-aware number entry (grouping and decimal per locale, spaces, apostrophes,

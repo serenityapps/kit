@@ -70,6 +70,38 @@ void main() {
     expect(theme.colors, same(SerenityColors.dark));
   });
 
+  testWidgets('a pushed screen gets a Back button labelled with core\'s '
+      'string', (tester) async {
+    await tester.pumpWidget(
+      SerenityShell(
+        title: 'Units',
+        appearance: AppearanceSettings(memoryPrefs()),
+        locale: const Locale('pt'),
+        home: Builder(
+          builder: (context) => SerenityScaffold(
+            title: 'Units',
+            body: SerenityButton(
+              label: 'Open',
+              onPressed: () => Navigator.of(context).push(
+                SerenityPageRoute<void>(
+                  builder: (_) =>
+                      const SerenityScaffold(title: 'Picker', body: SizedBox()),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Voltar'), findsNothing);
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Voltar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Picker'), findsNothing);
+  });
+
   test('every locale has every key, with descriptions in en', () {
     final en = _arb('en');
     final keys = en.keys.where((k) => !k.startsWith('@')).toSet();

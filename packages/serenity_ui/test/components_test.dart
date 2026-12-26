@@ -122,8 +122,11 @@ void main() {
               label: 'Open',
               onPressed: () => Navigator.of(context).push(
                 SerenityPageRoute<void>(
-                  builder: (_) =>
-                      const SerenityScaffold(title: 'Second', body: SizedBox()),
+                  builder: (_) => const SerenityScaffold(
+                    title: 'Second',
+                    backLabel: 'Back',
+                    body: SizedBox(),
+                  ),
                 ),
               ),
             ),
@@ -135,9 +138,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Second'), findsOneWidget);
 
-    Navigator.of(tester.element(find.text('Second'))).pop();
+    // The pushed screen has a Back button; the first one has none.
+    await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pumpAndSettle();
     expect(find.text('First'), findsOneWidget);
+    expect(find.bySemanticsLabel('Back'), findsNothing);
   });
 
   testWidgets('appearance overrides the system brightness, not contrast', (
@@ -186,5 +191,117 @@ void main() {
     final back = tester.getCenter(find.byType(SerenityIconButton));
     final title = tester.getCenter(find.text('Second'));
     expect(back.dx, lessThan(title.dx));
+  });
+
+  group('scaffold Back button', () {
+    Widget pushed({
+      String? backLabel,
+      Widget? leading,
+      String Function(BuildContext)? appLabel,
+      TextDirection direction = TextDirection.ltr,
+    }) => SerenityApp(
+      title: 'test',
+      backLabel: appLabel,
+      home: Directionality(
+        textDirection: direction,
+        child: Navigator(
+          onGenerateInitialRoutes: (_, _) => [
+            SerenityPageRoute<void>(
+              builder: (_) => const SerenityScaffold(
+                title: 'First',
+                backLabel: 'Back',
+                body: SizedBox(),
+              ),
+            ),
+            SerenityPageRoute<void>(
+              builder: (_) => SerenityScaffold(
+                title: 'Picker',
+                backLabel: backLabel,
+                leading: leading,
+                body: const SizedBox(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    testWidgets('is labelled, at least 48 dp, before the title, and pops', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(pushed(backLabel: 'Back'));
+      await tester.pumpAndSettle();
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      final back = find.bySemanticsLabel('Back');
+      expect(back, findsOneWidget);
+      final size = tester.getSize(find.byType(SerenityIconButton));
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+      expect(
+        tester.getCenter(find.byType(SerenityIconButton)).dx,
+        lessThan(tester.getCenter(find.text('Picker')).dx),
+      );
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      expect(find.text('Picker'), findsNothing);
+      expect(find.text('First'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('sits after the title in right-to-left, its arrow mirrored', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        pushed(backLabel: 'Back', direction: TextDirection.rtl),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getCenter(find.byType(SerenityIconButton)).dx,
+        greaterThan(tester.getCenter(find.text('Picker')).dx),
+      );
+      final icon = tester.widget<Icon>(
+        find.descendant(
+          of: find.byType(SerenityIconButton),
+          matching: find.byType(Icon),
+        ),
+      );
+      expect(icon.icon, SerenityIcons.arrowLeft);
+      expect(icon.icon!.matchTextDirection, isTrue);
+    });
+
+    testWidgets("takes the app's label, updated with it", (tester) async {
+      var label = 'Back';
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(pushed(appLabel: (_) => label));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Back'), findsOneWidget);
+      label = 'Voltar';
+      await tester.pumpWidget(pushed(appLabel: (_) => label));
+      expect(find.bySemanticsLabel('Voltar'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('leading replaces it', (tester) async {
+      await tester.pumpWidget(
+        pushed(backLabel: 'Back', leading: const Text('Mine')),
+      );
+      expect(find.text('Mine'), findsOneWidget);
+      expect(find.byType(SerenityIconButton), findsNothing);
+    });
+
+    testWidgets('a pushed screen with no label fails an assert', (
+      tester,
+    ) async {
+      await tester.pumpWidget(pushed());
+      expect(
+        '${tester.takeException()}',
+        contains('"Picker" is on a route that can pop but has no Back label'),
+      );
+      expect(find.byType(SerenityIconButton), findsNothing);
+    });
   });
 }
