@@ -16,6 +16,14 @@ One changelog for every kit package; all packages share one version.
 - `PickedFile` (path, name, mime, length).
 - `SupportPromptController` takes `Prefs`; its keys are now `<app>.v1.supportUsageMs`, `supportPromptShown` and `supportPromptChoice`, and its writes return `Result`.
 - New test library `package:serenity_core/testing.dart`: `MemoryKeyValueStore` (moved here), `MemoryKeyValueBackend`, `memoryKeyValueStores()`, `memoryPrefs()`.
+- `IdGenerator` (`uuidV4()`) and `SecureIdGenerator` (RFC 4122 v4 from `Random.secure()`, no `uuid` package).
+- `package:serenity_core/testing.dart`: `SeededIdGenerator` for deterministic ids in tests.
+- Depends on `serenity_time` by path and re-exports `Clock` and `SystemClock`.
+- `ShareService` / `SystemShareService` (PLT-9c, share_plus 13.3.1): `shareText`, `shareFile`, `shareFiles` with `ShareFile.bytes`/`.path`, an optional iPad `origin`, returning `Result<ShareOutcome>`.
+- `ClipboardService` / `SystemClipboardService`: write-only `copy(text, {sensitive})`. The `sensitive` flag goes to the `serenityapps/clipboard` channel; until core's native handler lands (PLT-20) it falls back to a plain copy and logs that.
+- `SafeLauncher` (url_launcher 6.3.3, external app only): `https`/`market`/`mailto` by default, `http`/`tel`/`sms`/`geo` only when a call allows them, every other scheme refused; `tel:`/`sms:` service codes refused; untrusted links need a confirm callback unless `confirmed: true`. Refusals are `LinkRefused(LinkRefusal)`; `SafeLauncher.check` and `isServiceCode` let a screen pick Open or Copy only.
+- `testing.dart`: `FakeShareService`, `FakeClipboardService`, `FakeUrlLauncherPort`.
+
 ### serenity_text
 - `LocaleNumberParser`: forgiving, locale-aware number entry (grouping and decimal per locale, spaces, apostrophes,
   Unicode minus, fractions "3/4", "1 1/2", "½", exponents) returning `NumberOk(value, readAs, ignoredSuffix)` or
@@ -27,8 +35,3 @@ One changelog for every kit package; all packages share one version.
 ### serenity_time
 - `Clock` (`now`, `stopwatch`, `timer`, `periodic`) and `SystemClock`, the only place that calls `DateTime.now()`, `Stopwatch()`, `Timer()` and `Timer.periodic()`.
 - `package:serenity_time/testing.dart`: `FakeClock`; `elapse(Duration)` moves wall time, its stopwatches and its pending timers together. Pure Dart, no `fake_async` (foundation packages may only depend on `intl`, `timezone`, `meta`).
-
-### serenity_core
-- `IdGenerator` (`uuidV4()`) and `SecureIdGenerator` (RFC 4122 v4 from `Random.secure()`, no `uuid` package).
-- `package:serenity_core/testing.dart`: `SeededIdGenerator` for deterministic ids in tests.
-- Depends on `serenity_time` by path and re-exports `Clock` and `SystemClock`.
