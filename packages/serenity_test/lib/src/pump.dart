@@ -35,7 +35,13 @@ Future<void> pumpSerenity(
     supportedLocales: supportedLocales ?? [locale],
     home: Directionality(
       textDirection: variant.textDirection,
-      child: screen ? child : Center(child: _Frame(child: child)),
+      child: screen
+          ? child
+          // Scrolls, so a component taller than the screen at 2× text is
+          // captured whole instead of overflowing.
+          : Center(
+              child: SingleChildScrollView(child: _Frame(child: child)),
+            ),
     ),
   );
   // A screen golden captures the whole app, overlays (sheets, toasts,

@@ -23,6 +23,7 @@ One changelog for every kit package; all packages share one version.
 - `expectPrefKeyContract(key, samples:, corrupt:)`.
 - `loadSerenityFonts()` also loads serenity_ui's Lucide icon font, so icons show in goldens (PLT-12a). Its Roboto files are recorded in `assets/ASSETS.yaml`.
 - Screen goldens capture the whole app, overlays included (PLT-12b).
+- Component goldens scroll, so a component taller than the screen at 2× text is captured whole (PLT-12h).
 - Re-exports the core and time fakes; depends on the SDK's `integration_test` (adds `flutter_driver`, `webdriver`, `sync_http` and friends to the kit lock as dev-only transitives, ARC-04).
 
 ### serenity_ui
@@ -47,6 +48,8 @@ One changelog for every kit package; all packages share one version.
 - `SettingsRow` (PLT-12g): `.toggle` (whole row toggles; switch shows state by thumb side and a check mark, not colour alone), `.choice` (current value + chevron; the app opens a sheet), `.link` (chevron, or external-link icon), `.value` (read-only, optionally tappable); one semantics node per row reading title, subtitle and value; the value takes at most half the row and wraps.
 - `SectionHeader` (PLT-12g): group title, a heading for screen readers.
 - `SerenitySearchField` (PLT-12g): magnifier, hint (also the screen-reader label), clear button (`clearLabel`) while it has text, search action; 48 dp tall.
+- `SupportCard` (PLT-12h, §7.5): presentational supporter card; every label from core (price included), equal outlined buttons of the same width with none pre-focused, no Rate button without `onRate` (iOS, CR-04), announced once politely, never takes focus.
+- `EmptyState` (sentence + optional way forward) and `ErrorState` (cause + next step, a live region) (PLT-12h).
 
 ### serenity_core
 - `KeyValueStore` reshaped (PLT-9a): raw `get` plus setters that return `Future<Result<void>>`; the typed getters are gone. `KeyValueStoreOpener` opens the three stores (`backedUp`, `deviceLocal`, `session`) on `SharedPreferencesWithCache` (shared_preferences 2.5.6). Until PLT-20, `deviceLocal` and `session` share the backed-up file under their own key prefixes; session state is cleared at cold start when its last write is over an hour old.
