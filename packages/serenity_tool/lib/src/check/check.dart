@@ -5,6 +5,7 @@ import '../finding.dart';
 import '../kit.dart';
 import '../licence.dart';
 import '../lockfile.dart';
+import '../sync/check_managed.dart';
 
 /// The repo `serenity_tool check` judges: an app, or the kit itself.
 class Project {
@@ -58,7 +59,9 @@ List<Finding> checkPlatform(
       ..addAll(lockMatchesKit(project.lock, rules.lock))
       ..addAll(directDependencies(project.pubspec, rules, id))
       ..addAll(networkFlag(project.dir, rules, id))
-      ..addAll(networkDependencies(project.lock, rules, id));
+      ..addAll(networkDependencies(project.lock, rules, id))
+      ..addAll(derivedDuplicates(project.dir))
+      ..addAll(managedFiles(project, rules, id));
   }
   findings
     ..addAll(workflowRefs(project.dir, rules.workflowsSha))

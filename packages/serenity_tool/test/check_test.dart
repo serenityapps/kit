@@ -84,6 +84,21 @@ void main() {
       );
     });
 
+    test('the base run takes the version set from the head kit, so a kit '
+        'bump (lock, workflows_sha) passes both runs', () async {
+      final dir = app('template_app');
+      final base = '${tempDir()}/base';
+      copyDir('$fixtures/kit', base);
+      replaceIn('$base/policy.yaml', 'af0374e6', '0000aaaa');
+      replaceIn('$base/pubspec.lock', 'version: "1.19.1"', 'version: "1.18.0"');
+      expect(await check(dir, ['--base-kit', base]), passes);
+      expect(await check(dir, ['--kit', base]), fails('lock-version'));
+      expect(
+        await check(dir, ['--kit', base, '--versions-from', '$fixtures/kit']),
+        passes,
+      );
+    });
+
     test('both runs pass when base and head allow it', () async {
       final dir = app('template_app');
       expect(await check(dir, ['--base-kit', '$fixtures/kit']), passes);

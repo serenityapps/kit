@@ -1,0 +1,48 @@
+# What `serenity_tool sync` writes into every app (roadmap specs/PLATFORM.md §6). Edit here, never in an app:
+# the app's next sync (kit bump, §3.3) picks it up, and `check` fails while an app differs.
+# Placeholders in templates: %%workflows_sha%%, %%platform%%, %%flutter%%, %%dart_sdk%%, %%android.<key>%% and
+# %%ios.<key>%% (platform.yaml), %%app.repo%%, %%app.name%%, %%app.id%%; lines %%#flag%% … %%/flag%% are kept only
+# when the flag is on.
+
+# Whole files: app path → template under templates/app.
+files:
+  .github/workflows/app.yml: github/workflows/app.yml
+  .github/PULL_REQUEST_TEMPLATE.md: github/PULL_REQUEST_TEMPLATE.md
+  analysis_options.yaml: analysis_options.yaml
+  l10n.yaml: l10n.yaml
+  .gitignore: gitignore
+  android/settings.gradle.kts: android/settings.gradle.kts
+  android/gradle/wrapper/gradle-wrapper.properties: android/gradle-wrapper.properties
+# Fixed templates: gradle_sdk.kts (the SDK block, flag desugaring), Podfile (only when the app has ios/Podfile),
+# background_entrypoints.dart.tmpl (flags notify, homewidget).
+
+# Kit components a key adds to the manifest; sync writes each with android:exported="false" (SEC-08).
+# Class names of packages not built yet are planned names: verify in PLT-27 (audio), PLT-36 (notify), PLT-44.
+components:
+  audio.background:
+    - {kind: service, class: com.ryanheise.audioservice.AudioService, fgs_type: mediaPlayback,
+       actions: [android.media.browse.MediaBrowserService]}
+    - {kind: receiver, class: com.ryanheise.audioservice.MediaButtonReceiver,
+       actions: [MEDIA_BUTTON]}
+  notify.system_changes:
+    - {kind: receiver, class: org.serenityapps.notify.SystemChangeReceiver,
+       actions: [BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIME_SET, TIMEZONE_CHANGED,
+                 android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED]}
+  homewidget:
+    - {kind: receiver, class: es.antonborri.home_widget.HomeWidgetBackgroundReceiver,
+       actions: [es.antonborri.home_widget.action.BACKGROUND]}
+
+# PrivacyInfo.xcprivacy rows per capability (SEC-06); `core` applies to every app. The PR that makes a package use
+# another required-reason API adds its row here.
+privacy:
+  core:
+    - {type: NSPrivacyAccessedAPICategoryUserDefaults, reasons: [CA92.1]}
+    - {type: NSPrivacyAccessedAPICategoryFileTimestamp, reasons: [C617.1]}
+  files:
+    - {type: NSPrivacyAccessedAPICategoryDiskSpace, reasons: [E174.1]}
+
+# iOS compile switches (ARC-13): when `package` is in the app lock and the app doesn't declare `unless_usage`,
+# `define` goes to the `pod` target through the managed Podfile. Verify under SwiftPM in PLT-30.
+ios_switches:
+  - {package: audio_session, pod: audio_session, unless_usage: NSMicrophoneUsageDescription,
+     define: AUDIO_SESSION_MICROPHONE=0}
