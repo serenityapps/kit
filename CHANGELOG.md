@@ -36,6 +36,10 @@ One changelog for every kit package; all packages share one version.
 - `SerenityButton` draws its disabled state in muted colours instead of `Opacity` (G14) and is built on `PressableFeedback`; `SerenityApp` hides the debug banner.
 - `SegmentedControl<T>` (PLT-12c): 2–3 options as segments; switches to a vertical list of `SerenityRadioRow`s when any label doesn't fit on one line at the current width and text scale (measured with `TextPainter`, `SegmentedControl.fits`). Segments are selected nodes in a mutually exclusive group; radio rows are checked/unchecked.
 - `SerenityChip` (PLT-12c): toggle chip (check mark + filled background), optional × button, and a menu of `SerenityChipAction`s opened by long press or by a trailing "more" button (tap alternative), also listed as custom semantics actions for screen readers; closes on pick, tap outside or Escape. All labels are parameters. `PressableFeedback` gains `checked`, `inMutuallyExclusiveGroup` and `customActions`.
+- `SerenityToast.show` (PLT-12d): bottom message with an optional action (Undo) and a close button; stays max(6 s, the platform's recommended timeout passed by the app) on an injected `Clock`, and has no timer at all while a screen reader is on (also when it turns on mid-way); announced politely without taking focus; a new toast replaces the one showing; `SerenityToastHandle.dismiss`.
+- `InlineTip` (PLT-12d, D04): tip next to its control with a one-tap × (`closeLabel`); the app stores that it was closed.
+- `announcePolitely(context, message)`: polite screen-reader announcement for the current view.
+- Depends on `serenity_time` by path (for `Clock`).
 
 ### serenity_core
 - `KeyValueStore` reshaped (PLT-9a): raw `get` plus setters that return `Future<Result<void>>`; the typed getters are gone. `KeyValueStoreOpener` opens the three stores (`backedUp`, `deviceLocal`, `session`) on `SharedPreferencesWithCache` (shared_preferences 2.5.6). Until PLT-20, `deviceLocal` and `session` share the backed-up file under their own key prefixes; session state is cleared at cold start when its last write is over an hour old.
