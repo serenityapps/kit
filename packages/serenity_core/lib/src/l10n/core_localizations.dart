@@ -181,6 +181,12 @@ abstract class CoreLocalizations {
   /// **'This app is free, with no ads and no tracking. A one-time purchase supports its development. It unlocks nothing extra.'**
   String get supportExplainer;
 
+  /// The one line on Support and rate when the app sells nothing (no supporter purchase): it is simply free. Calm, no guilt, no request.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is free, with no ads and no tracking.'**
+  String get supportFreeApp;
+
   /// Button and row that buys the one-time supporter purchase. {price} is the store's local price, for example "US$ 2.99".
   ///
   /// In en, this message translates to:

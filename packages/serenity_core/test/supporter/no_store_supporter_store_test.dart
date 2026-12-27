@@ -11,6 +11,7 @@ void main() {
   const store = NoStoreSupporterStore();
 
   test('no product, no purchase, no restore, no updates', () async {
+    expect(store.sellsNothing, isTrue);
     final loaded = await store.loadProduct() as Error<SupporterProduct>;
     expect(
       loaded.error.toString(),
@@ -33,13 +34,29 @@ void main() {
       clock: FakeClock(),
     );
     addTearDown(controller.dispose);
-    await controller.refresh();
+    expect(controller.sellsNothing, isTrue);
+    expect(controller.availability, SupportAvailability.unavailable);
+    await controller.refresh(); // nothing to ask the store for
     expect(controller.availability, SupportAvailability.unavailable);
     expect(controller.price, isNull);
     await controller.support();
     expect(controller.pending, isFalse);
     await controller.restore();
     expect(controller.lastOutcome, SupportOutcome.failed);
+  });
+
+  test('a store that sells nothing is never asked for a product', () async {
+    final fake = FakeSupporterStore(sellsNothing: true);
+    final controller = SupporterController(
+      store: fake,
+      prefs: memoryPrefs(),
+      clock: FakeClock(),
+    );
+    addTearDown(controller.dispose);
+    await controller.refresh();
+    expect(fake.calls, isEmpty);
+    expect(controller.availability, SupportAvailability.unavailable);
+    expect(FakeSupporterStore().sellsNothing, isFalse);
   });
 
   testWidgets('the card never shows without a store price (§7.5)', (

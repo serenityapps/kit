@@ -10,7 +10,11 @@ class FakeSupportActions extends ChangeNotifier implements SupportActions {
     this.price = 'US\$ 2.99',
     this.isSupporter = false,
     this.nextOutcome,
+    this.sellsNothing = false,
   });
+
+  @override
+  bool sellsNothing;
 
   @override
   SupportAvailability availability;

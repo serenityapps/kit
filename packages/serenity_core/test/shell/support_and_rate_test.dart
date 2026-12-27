@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:serenity_core/serenity_core.dart';
 import 'package:serenity_test/serenity_test.dart';
@@ -139,6 +140,70 @@ void main() {
     }
   });
 
+  testWidgets('an app that sells nothing: free line and Rate, no store', (
+    tester,
+  ) async {
+    final support = FakeSupportActions(
+      availability: SupportAvailability.unavailable,
+      price: null,
+      sellsNothing: true,
+    );
+    final f = ShellFixture(support: support);
+    await pumpScreen(tester, SupportAndRateScreen(services: f.services));
+    expect(support.calls, isEmpty); // no refresh
+    expect(
+      find.text('This app is free, with no ads and no tracking.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('purchase'), findsNothing);
+    expect(find.textContaining('store'), findsNothing);
+    expect(find.textContaining('Support'), findsOneWidget); // the title
+    expect(find.text('Restore purchase'), findsNothing);
+
+    f.port.opens = false;
+    await tester.tap(find.text('Rate on Google Play'));
+    await tester.pumpAndSettle();
+    expect(f.port.launched.last.host, 'play.google.com');
+    expect(find.text('Couldn’t open the link.'), findsOneWidget);
+  });
+
+  testWidgets('sells nothing, iOS before the App Store id: the line only', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      final f = ShellFixture(support: FakeSupportActions(sellsNothing: true));
+      await pumpScreen(tester, SupportAndRateScreen(services: f.services));
+      expect(find.textContaining('Rate'), findsNothing);
+      expect(find.text('Restore purchase'), findsNothing);
+      expect(find.textContaining('free'), findsOneWidget);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
+  testWidgets('sells nothing: the line in pt and es', (tester) async {
+    const lines = {
+      'pt': 'Este app é gratuito, sem anúncios e sem rastreamento.',
+      'es': 'Esta app es gratuita, sin anuncios y sin rastreo.',
+    };
+    for (final MapEntry(key: locale, value: line) in lines.entries) {
+      final f = ShellFixture(support: FakeSupportActions(sellsNothing: true));
+      await pumpScreen(
+        tester,
+        SupportAndRateScreen(services: f.services),
+        locale: Locale(locale),
+      );
+      expect(find.text(line), findsOneWidget);
+    }
+  });
+
+  testWidgets('sells nothing: passes the accessibility suite', (tester) async {
+    final f = ShellFixture(support: FakeSupportActions(sellsNothing: true));
+    await pumpScreen(tester, SupportAndRateScreen(services: f.services));
+    await expectAccessible(tester);
+  });
+
   testWidgets('passes the accessibility suite', (tester) async {
     final f = ShellFixture();
     await pumpScreen(tester, SupportAndRateScreen(services: f.services));
@@ -149,6 +214,16 @@ void main() {
     'support and rate',
     () => SupportAndRateScreen(services: ShellFixture().services),
     file: 'support_and_rate',
+    variants: goldenVariants(),
+  );
+
+  testScreenGoldens(
+    'support and rate, sells nothing',
+    () => SupportAndRateScreen(
+      services: ShellFixture(support: FakeSupportActions(sellsNothing: true))
+          .services,
+    ),
+    file: 'support_and_rate_free',
     variants: goldenVariants(),
   );
 }

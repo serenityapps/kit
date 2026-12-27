@@ -42,6 +42,10 @@ class InAppPurchaseSupporterStore implements SupporterStore {
   late final StreamSubscription<List<PurchaseDetails>> _subscription;
   ProductDetails? _details;
 
+  /// It sells the supporter product, even while the store is unreachable.
+  @override
+  bool get sellsNothing => false;
+
   @override
   Stream<PurchaseUpdate> get updates => _updates.stream;
 

@@ -101,6 +101,10 @@ void main() {
     await port.close();
   });
 
+  test('it sells the supporter product, even offline', () {
+    expect(store.sellsNothing, isFalse);
+  });
+
   test('product id and local price come from the store', () async {
     expect(store.productId, _id);
     final loaded = await store.loadProduct();

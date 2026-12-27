@@ -21,6 +21,11 @@ enum SupportOutcome { purchased, restored, nothingToRestore, cancelled, failed }
 /// screen updates while the store answers. Core's supporter controller
 /// implements it on a `SupporterStore` (PLT-13b); tests use a fake.
 abstract interface class SupportActions implements Listenable {
+  /// The app offers no supporter purchase (its store is core's
+  /// `NoStoreSupporterStore`): the screen shows no purchase row and no
+  /// Restore, only that the app is free, and Rate.
+  bool get sellsNothing;
+
   SupportAvailability get availability;
 
   /// The store's local price string, e.g. "US$ 2.99"; set when

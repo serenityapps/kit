@@ -53,6 +53,10 @@ class CoreLocalizationsPt extends CoreLocalizations {
       'Este app é gratuito, sem anúncios e sem rastreamento. Uma compra única apoia o desenvolvimento. Ela não desbloqueia nada a mais.';
 
   @override
+  String get supportFreeApp =>
+      'Este app é gratuito, sem anúncios e sem rastreamento.';
+
+  @override
   String supportOnce(String price) {
     return 'Apoiar · $price uma vez';
   }

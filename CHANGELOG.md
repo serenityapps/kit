@@ -92,9 +92,11 @@ One changelog for every kit package; all packages share one version.
 - Adds in_app_purchase 3.3.2 with in_app_purchase_android 0.5.5 (Play Billing Library `com.android.billingclient:billing:9.1.0`), in_app_purchase_storekit 0.4.17+1, in_app_purchase_platform_interface 1.4.1 and json_annotation 4.12.0 to the lock (BSD-3, flutter.dev / google.dev).
 - `SerenityShell` passes `backLabel: CoreLocalizations.back` to `SerenityApp`, so every pushed `SerenityScaffold` gets a localized Back button.
 - Billing out of core (kit ADR 0008): `InAppPurchaseSupporterStore`, `BillingPort` and the `in_app_purchase` dependency moved to `serenity_billing`, so an app on core alone resolves no `in_app_purchase*`, `json_annotation` or Play Billing Library (no `BILLING`/`INTERNET` permission, no Google transport libraries). New `NoStoreSupporterStore` (no product, so no price and no card, §7.5) is the default store of `SupporterController`.
+- Calm Support and rate for an app that sells nothing (PLATFORM §7.5): new `SupporterStore.sellsNothing` and `SupportActions.sellsNothing` (true only for `NoStoreSupporterStore`; real stores, also offline, answer false). The screen then shows one line, `supportFreeApp` ("This app is free, with no ads and no tracking.", en/pt/es), and Rate where it applies; no purchase row, no "store isn't available" line, no Restore, and no store call. `SupporterController` reports such a store as unavailable without asking it. `FakeSupporterStore` and `FakeSupportActions` take `sellsNothing` (default false). Implementers of `SupporterStore` must add the getter.
 
 ### serenity_billing
 - New capability package (kit ADR 0008): `InAppPurchaseSupporterStore` over `BillingPort` on in_app_purchase 3.3.2 (moved unchanged from core). Only apps that sell the supporter purchase depend on it.
+- `InAppPurchaseSupporterStore.sellsNothing` is false.
 
 ### serenity_text
 - `LocaleNumberParser`: forgiving, locale-aware number entry (grouping and decimal per locale, spaces, apostrophes,
