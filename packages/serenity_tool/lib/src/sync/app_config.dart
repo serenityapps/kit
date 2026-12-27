@@ -1,4 +1,5 @@
 import '../files.dart';
+import 'locales.dart' show localePattern;
 
 /// One Android permission, as `serenity.yaml` or a derivation names it.
 class AndroidPermission {
@@ -74,6 +75,7 @@ class AppConfig {
     required this.audioSpeech,
     required this.notifySystemChanges,
     required this.homewidget,
+    required this.locales,
   });
 
   /// Reads `serenity.yaml` in [projectDir]. Keys that sync v1 doesn't handle
@@ -109,6 +111,17 @@ class AppConfig {
       );
     }
     final components = listAt(android, 'components', path);
+    final locales = [for (final l in listAt(y, 'locales', path)) l.toString()];
+    for (final l in locales) {
+      if (!localePattern.hasMatch(l)) {
+        throw ToolException(
+          '$path: locales "$l" is not a language code like en or pt-BR',
+        );
+      }
+    }
+    if (locales.toSet().length != locales.length) {
+      throw ToolException('$path: locales lists a locale twice');
+    }
     return AppConfig._(
       id: y['id']?.toString(),
       androidPermissions: [
@@ -139,6 +152,7 @@ class AppConfig {
       homewidget:
           listAt(homewidget, 'android', path).isNotEmpty ||
           listAt(homewidget, 'ios', path).isNotEmpty,
+      locales: locales,
     );
   }
 
@@ -161,6 +175,9 @@ class AppConfig {
 
   /// Any `homewidget` entry, Android or iOS.
   final bool homewidget;
+
+  /// Shipped locales, the first being the default (`en`); empty when absent.
+  final List<String> locales;
 }
 
 /// `android.foreground_services` value → permission suffix.
