@@ -63,6 +63,10 @@ class FakeSoloud implements SoloudCalls {
   void deinit() => _call('deinit');
 
   @override
+  void setAudioDeviceIdleTimeout(Duration? timeout) =>
+      _call('idleTimeout(${timeout?.inMilliseconds})');
+
+  @override
   Duration get engineTime => time;
 
   @override
@@ -183,8 +187,23 @@ class FakeSessionPort implements SessionPort {
     configurations.add(configuration);
   }
 
+  /// When set, a may-duck request throws it.
+  Exception? duckError;
+
+  /// What a may-duck request answers.
+  bool ducks = true;
+
   @override
-  Future<bool> setActive(bool active) async {
+  Future<bool> setActive(bool active, {AndroidAudioFocusGainType? gain}) async {
+    if (gain != null) {
+      log.add(
+        'setActive($active, '
+        '${gain == AndroidAudioFocusGainType.gainTransientMayDuck ? 'mayDuck' : gain})',
+      );
+      final e = duckError;
+      if (e != null) throw e;
+      return ducks;
+    }
     log.add('setActive($active)');
     final e = deactivateError;
     if (!active && e != null) throw e;

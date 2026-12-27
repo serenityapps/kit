@@ -317,6 +317,30 @@ void main() {
       expect(seen.single.shouldResume, isTrue);
     });
 
+    test('keepAlive keeps the device running, off restores the idle stop', () {
+      engine
+        ..keepAlive(true)
+        ..keepAlive(false);
+      expect(soloud.log, ['idleTimeout(null)', 'idleTimeout(500)']);
+      expect(soloudIdleTimeout, const Duration(milliseconds: 500));
+      soloud.failures['idleTimeout'] = Exception('not initialised');
+      engine.keepAlive(true); // only logged
+    });
+
+    test('dispose restores the idle stop after keepAlive', () async {
+      engine.keepAlive(true);
+      soloud.log.clear();
+      await engine.dispose();
+      expect(soloud.log, ['idleTimeout(500)', 'deinit']);
+    });
+
+    test('duckOthersDuring asks the session for may-duck focus', () async {
+      await engine.duckOthersDuring(const Duration(milliseconds: 450));
+      expect(port.log.last, 'setActive(true, mayDuck)');
+      await engine.dispose();
+      expect(port.log.last, 'setActive(false)');
+    });
+
     test('dispose stops SoLoud even if deinit throws', () async {
       soloud.failures['deinit'] = Exception('already down');
       await engine.dispose();

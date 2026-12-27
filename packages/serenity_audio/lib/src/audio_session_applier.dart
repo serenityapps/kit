@@ -10,7 +10,10 @@ import 'native/audio_session_port.dart';
 /// The calls [AudioSessionApplier] makes on `audio_session`.
 abstract interface class SessionPort {
   Future<void> configure(AudioSessionConfiguration configuration);
-  Future<bool> setActive(bool active);
+
+  /// Activates or releases the session; on Android, [gain] overrides the
+  /// configured focus request.
+  Future<bool> setActive(bool active, {AndroidAudioFocusGainType? gain});
   Stream<AudioInterruptionEvent> get interruptions;
 }
 
@@ -62,15 +65,24 @@ AudioSessionConfiguration sessionConfiguration(AudioSessionPolicy policy) {
 /// Applies an [AudioSessionPolicy] to the platform audio session and reports
 /// its interruptions. On iOS every policy activates the `AVAudioSession`. On
 /// Android only [AudioSessionPolicy.playback] requests audio focus (gain),
-/// so mixing and microphone policies never pause other apps' audio.
+/// so mixing and microphone policies never pause other apps' audio;
+/// [duckOthersDuring] asks other apps to play quieter for a while.
 class AudioSessionApplier {
   AudioSessionApplier({
     Future<SessionPort> Function() open = AudioSessionPort.open,
-  }) : _open = open;
+    Clock clock = const SystemClock(),
+  }) : _open = open,
+       _clock = clock;
 
   final Future<SessionPort> Function() _open;
+  final Clock _clock;
   SessionPort? _port;
   bool _active = false;
+  AudioSessionPolicy? _policy;
+  Stopwatch? _watch;
+  Timer? _duckEnd;
+  Duration _duckUntil = Duration.zero;
+  bool _ducking = false;
 
   /// Configures the session for [policy] and activates it as described on
   /// the class. Fails with [AudioEngineUnavailable] when the platform refuses
@@ -79,6 +91,7 @@ class AudioSessionApplier {
     try {
       final port = _port ??= await _open();
       await port.configure(sessionConfiguration(policy));
+      _policy = policy;
       final activate =
           policy == AudioSessionPolicy.playback ||
           defaultTargetPlatform == TargetPlatform.iOS;
@@ -101,9 +114,75 @@ class AudioSessionApplier {
     }
   }
 
+  /// Lowers other apps' audio for [d], then lets it back up (PLATFORM §2.3,
+  /// interval-timer F11). Android, while the applied policy mixes with
+  /// other audio: transient may-duck focus, abandoned when [d] has passed
+  /// since the latest call that extended it. Does nothing on iOS (until the
+  /// INT-0 spike, risk R3), under [AudioSessionPolicy.playback] (it already
+  /// holds focus), before [apply], or for a [d] that isn't positive.
+  Future<void> duckOthersDuring(Duration d) async {
+    final port = _port;
+    if (port == null ||
+        d <= Duration.zero ||
+        _policy == AudioSessionPolicy.playback ||
+        defaultTargetPlatform != TargetPlatform.android) {
+      return;
+    }
+    final watch = _watch ??= _clock.stopwatch()..start();
+    final until = watch.elapsed + d;
+    if (until <= _duckUntil) return;
+    _duckUntil = until;
+    _duckEnd?.cancel();
+    _duckEnd = _clock.timer(until - watch.elapsed, _endDuck);
+    if (_ducking) return;
+    _ducking = true;
+    await _inOrder(() async {
+      try {
+        if (!await port.setActive(true, gain: _mayDuck)) {
+          Log.warn('Other audio was not lowered: focus refused');
+        }
+      } on Exception catch (e, s) {
+        Log.warn('Other audio was not lowered', e, s);
+      }
+    });
+  }
+
+  static const _mayDuck = AndroidAudioFocusGainType.gainTransientMayDuck;
+
+  /// Focus requests and releases run one after the other, so a short duck
+  /// can't release before its request has finished.
+  Future<void> _focusSteps = Future.value();
+
+  Future<void> _inOrder(Future<void> Function() step) =>
+      _focusSteps = _focusSteps.then((_) => step());
+
+  void _endDuck() {
+    _duckEnd = null;
+    unawaited(_unduck());
+  }
+
+  Future<void> _unduck() async {
+    if (!_ducking) return;
+    _ducking = false;
+    final port = _port!;
+    await _inOrder(() async {
+      try {
+        await port.setActive(false);
+      } on Exception catch (e, s) {
+        Log.warn('Other audio was not let back up', e, s);
+      }
+    });
+  }
+
   /// Deactivates the session if [apply] activated it, so other apps' audio
-  /// resumes (iOS: `notifyOthersOnDeactivation`; Android: focus abandoned).
+  /// resumes (iOS: `notifyOthersOnDeactivation`; Android: focus abandoned),
+  /// and ends a [duckOthersDuring] early.
   Future<void> release() async {
+    _duckEnd?.cancel();
+    _duckEnd = null;
+    _duckUntil = Duration.zero;
+    _watch = null;
+    await _unduck();
     final port = _port;
     if (port == null || !_active) return;
     _active = false;

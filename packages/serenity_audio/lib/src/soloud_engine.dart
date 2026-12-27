@@ -66,6 +66,11 @@ class SoloudAudioEngineFactory implements AudioEngineFactory {
   }
 }
 
+/// How long SoLoud keeps the output device running once idle, unless
+/// [AudioEngine.keepAlive] is on: its default (flutter_soloud 5.6.1
+/// `setAudioDeviceIdleTimeout`).
+const soloudIdleTimeout = Duration(milliseconds: 500);
+
 /// SoLoud's waveform for [w] (PLATFORM §2.3: sine, triangle, band-limited
 /// saw).
 WaveForm waveFormOf(ToneWaveform w) => switch (w) {
@@ -232,6 +237,20 @@ class SoloudAudioEngine implements AudioEngine {
   @override
   Duration get outputLatency => _calls.outputLatency;
 
+  bool _keptAlive = false;
+
+  @override
+  void keepAlive(bool on) {
+    _keptAlive = on;
+    _guard(
+      'keepAlive',
+      () => _calls.setAudioDeviceIdleTimeout(on ? null : soloudIdleTimeout),
+    );
+  }
+
+  @override
+  Future<void> duckOthersDuring(Duration d) => _session.duckOthersDuring(d);
+
   @override
   void setVolume(Voice voice, double volume, {Duration fade = Duration.zero}) {
     if (voice.isNone) return;
@@ -274,6 +293,8 @@ class SoloudAudioEngine implements AudioEngine {
   Future<void> dispose() async {
     _sources.clear();
     _toneVoices.clear();
+    // SoLoud keeps the idle timeout across deinit and init.
+    if (_keptAlive) keepAlive(false);
     _guard('deinit', _calls.deinit);
     await _session.release();
     _onDispose();

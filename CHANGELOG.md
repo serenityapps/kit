@@ -4,6 +4,15 @@ One changelog for every kit package; all packages share one version.
 
 ## 0.3.0 (unreleased)
 
+### serenity_audio: cue scheduling and sounds (PLT-31a)
+- `CueScheduler(engine, clock:, horizon: 2 s, maxPending: 24, refill: 500 ms)`: plays a `CueSource` (an `Iterable<Cue>` of `Cue(offset, sound, volume:)` from an anchor, read lazily) through `playAt`; `start(anchor, plan)`, `cancelPending()`, `replace(plan, fromOffset:)`; `pending`, `dropped`, `anchor`, `isActive`. At most `maxPending` scheduled voices that haven't started (400 BPM sixteenths with a 2 s horizon would be 54); top-ups come sooner when the cap limits the look-ahead; cues read more than 50 ms late are dropped, never played late; offsets always from the anchor. PLATFORM's signature had no time source: the refill timer comes from the injected `Clock` (policy: no `Timer` in `lib/`).
+- `AudioEngine.keepAlive(on)`: SoLoud's idle stop off while on (`setAudioDeviceIdleTimeout(null)`), restored to 500 ms when off and on `dispose`. `@internal`: only this package (`AudibleSession`, PLT-31b) may call it (PLATFORM §7.2); a call from an app is an analyzer warning.
+- `AudioEngine.duckOthersDuring(d)`: Android transient may-duck focus for `d` when the profile mixes with other audio (extended by later calls, released after); no-op under `playback`, on iOS (until INT-0, risk R3) and for `d <= 0`. `AudioSessionApplier` takes a `Clock` for it.
+- `SerenitySounds` (`click`, `accent`, `sub`, `woodblock`, `beepShort`, `beepLong`, `workStart`, `restStart`, `finish`, `chime`) as `SoundAsset` (asset key, length), `SerenitySounds.load`. 22.05 kHz mono 16-bit WAVs (144 KB) synthesised by `tool/generate_sounds.dart` (deterministic; also writes breathe's in, out and hold tones into an app with `--set breathe --out`); our own work, Apache-2.0, in `assets/ASSETS.yaml` and NOTICE.
+- `FakeAudioEngine` records `keepAlive` (`keptAlive`, `keepAliveCalls`) and `duckOthersDuring` (`ducks`).
+- `docs/device-checks.md`: AUD-5 (keepAlive through a locked gap) and AUD-6 (lower music during cues).
+- Migration: none; no app depends on serenity_audio yet. Implementers of `AudioEngine` outside the kit (none known) add `keepAlive` and `duckOthersDuring`.
+
 ### serenity_audio (PLT-30; kit ADR 0010, proposed)
 - New opt-in capability package `serenity_audio`: `AudioEngineFactory` / `SoloudAudioEngineFactory` (flutter_soloud 5.6.1, audio_session 0.2.4), `AudioProfile` (`cues`, `playback`, `mixWithOthers`), `AudioEngine` (`loadAsset`, `loadBytes`, `unload`, `play` with `loopFrames` and `protect`, `playAt`, `tone` with `ToneWaveform`, `openPcmSink`, `engineTime`, `outputLatency`, `setVolume`, `stop`, `interruptions` with `shouldResume`, `dispose`), 64 voices, `AudioSessionApplier`. Fakes: `FakeAudioEngineFactory`, `FakeAudioEngine` (engine time from the `FakeClock` stopwatch) in `package:serenity_audio/testing.dart`. Registers the notices of SoLoud's bundled sources on the licence page. Licence audit in the package README; WTFPL and Ooura's FFT notice await the maintainer (ADR 0010).
 - `serenity_core`: `AudioSessionPolicy` (`playback`, `mixWithOthers`, `measure`, `record`), data only.

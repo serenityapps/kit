@@ -122,6 +122,22 @@ void main() {
     expect(() => e.openPcmSink(channels: 3), throwsArgumentError);
   });
 
+  test('keepAlive and duckOthersDuring are recorded', () async {
+    final e = await open();
+    expect(e.keptAlive, isFalse);
+    e.keepAlive(true);
+    expect(e.keptAlive, isTrue);
+    e.keepAlive(false);
+    expect(e.keepAliveCalls, [true, false]);
+    clock.elapse(const Duration(seconds: 2));
+    await e.duckOthersDuring(const Duration(milliseconds: 450));
+    expect(e.ducks.single.at, const Duration(seconds: 2));
+    expect(e.ducks.single.duration, const Duration(milliseconds: 450));
+    await e.dispose();
+    expect(() => e.keepAlive(true), throwsStateError);
+    expect(() => e.duckOthersDuring(Duration.zero), throwsStateError);
+  });
+
   test('interrupt reaches listeners; dispose closes the engine', () async {
     final e = await open();
     final seen = <AudioInterruption>[];

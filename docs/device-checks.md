@@ -10,3 +10,5 @@ emulator and simulator can run belongs in the kit integration job (`catalog/`, P
 | AUD-2 | serenity_audio | The same on an iPhone, then with Bluetooth headphones | Same; the Bluetooth latency is noted |
 | AUD-3 | serenity_audio | Start music in another app, open an engine with `AudioProfile.cues`, play a cue; then dispose and open `AudioProfile.playback` | Cues play over the music without pausing it; `playback` pauses the music; after dispose the music app can resume |
 | AUD-4 | serenity_audio | During playback, take a phone call and end it | `interruptions` reports began, then ended with `shouldResume` |
+| AUD-5 | serenity_audio | On an Android phone and an iPhone, lock the screen with `keepAlive` on and a `CueScheduler` plan with a 30 s gap between two cues; then turn `keepAlive` off | Both cues sound on time with the screen off; with it off, the device stops about 500 ms after the last cue |
+| AUD-6 | serenity_audio | Play music in another app, open `AudioProfile.cues` and call `duckOthersDuring(cue length + 150 ms)` with each cue | Android: the music dips for each cue and comes back; iOS: no change (no-op until the INT-0 spike) |
