@@ -17,6 +17,7 @@ export 'src/architecture/error_handlers.dart';
 export 'src/architecture/log.dart';
 export 'src/architecture/result.dart';
 export 'src/architecture/view_model_host.dart';
+export 'src/device/audio_session_policy.dart';
 export 'src/device/clipboard_service.dart';
 export 'src/device/haptics.dart';
 export 'src/device/live_source_lifecycle.dart';

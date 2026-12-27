@@ -198,3 +198,44 @@ String addDevDependencies(String text, Map<String, String> add) {
 }
 
 final _entry = RegExp(r'^  ([A-Za-z0-9_]+):');
+
+/// The package whose build hook reads `no_xiph_libs` (kit ADR 0009).
+const soloudPackage = 'flutter_soloud';
+
+/// The pubspec block that builds SoLoud without the Xiph codecs. Hooks read
+/// `user_defines` from the root pubspec only (the app, or the kit workspace).
+const noXiphBlock =
+    'hooks:\n'
+    '  user_defines:\n'
+    '    $soloudPackage:\n'
+    '      no_xiph_libs: true\n';
+
+/// Whether [pubspec] sets `hooks.user_defines.flutter_soloud.no_xiph_libs`
+/// to `true`.
+bool hasNoXiph(Map<String, Object?> pubspec) {
+  const where = 'pubspec.yaml';
+  final hooks = mapAt(pubspec, 'hooks', where);
+  final defines = mapAt(hooks, 'user_defines', 'hooks');
+  return mapAt(defines, soloudPackage, 'hooks.user_defines')['no_xiph_libs'] ==
+      true;
+}
+
+/// [text] (a pubspec) with [noXiphBlock] appended when [lock] has
+/// [soloudPackage] and [pubspec] doesn't set it yet; fails when the pubspec
+/// already has a `hooks:` section, which sync doesn't merge into.
+String addNoXiph(
+  String text,
+  Map<String, Object?> pubspec,
+  Map<String, LockedPackage> lock,
+) {
+  if (!lock.containsKey(soloudPackage) || hasNoXiph(pubspec)) return text;
+  if (pubspec.containsKey('hooks')) {
+    throw ToolException(
+      'pubspec.yaml has a hooks section without '
+      'user_defines.$soloudPackage.no_xiph_libs: true; add it there (kit ADR '
+      '0009)',
+    );
+  }
+  final end = text.endsWith('\n') ? '' : '\n';
+  return '$text$end\n$noXiphBlock';
+}

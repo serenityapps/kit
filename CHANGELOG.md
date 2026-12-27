@@ -4,6 +4,15 @@ One changelog for every kit package; all packages share one version.
 
 ## 0.3.0 (unreleased)
 
+### serenity_audio (PLT-30; kit ADR 0009, proposed)
+- New opt-in capability package `serenity_audio`: `AudioEngineFactory` / `SoloudAudioEngineFactory` (flutter_soloud 5.6.1, audio_session 0.2.4), `AudioProfile` (`cues`, `playback`, `mixWithOthers`), `AudioEngine` (`loadAsset`, `loadBytes`, `unload`, `play` with `loopFrames` and `protect`, `playAt`, `tone` with `ToneWaveform`, `openPcmSink`, `engineTime`, `outputLatency`, `setVolume`, `stop`, `interruptions` with `shouldResume`, `dispose`), 64 voices, `AudioSessionApplier`. Fakes: `FakeAudioEngineFactory`, `FakeAudioEngine` (engine time from the `FakeClock` stopwatch) in `package:serenity_audio/testing.dart`. Registers the notices of SoLoud's bundled sources on the licence page. Licence audit in the package README; WTFPL and Ooura's FFT notice await the maintainer (ADR 0009).
+- `serenity_core`: `AudioSessionPolicy` (`playback`, `mixWithOthers`, `measure`, `record`), data only.
+- Root `pubspec.yaml`: `hooks.user_defines.flutter_soloud.no_xiph_libs: true` (SoLoud without Ogg, Vorbis, Opus and libFLAC; no prebuilt download at build time).
+- `serenity_tool`: `sync` appends that hooks block to an app whose lock has `flutter_soloud` (an existing `hooks:` section is left to the app); `check` fails with `soloud-hooks` while it is missing, in the kit and in apps.
+- `policy.yaml banned_entry_points`: `audio_session: [requestRecordPermission, getRecordPermission]` (its iOS microphone code is compiled out by default, under CocoaPods and SwiftPM).
+- `docs/device-checks.md`: first maintainer protocol rows (AUD-1 to AUD-4: latency, mixing, interruptions on real phones).
+- Migration: none for existing apps; they don't resolve any of it. An app that plays sound adds `serenity_audio` at the kit `ref` and runs `serenity_tool sync`.
+
 ### workflows pin (base-run managed files)
 - `workflows_sha` moves to c8c65ea (workflows #7): the dual-SHA base run reports `managed-file` differences without failing; the head run still enforces them.
 

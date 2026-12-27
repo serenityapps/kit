@@ -16,6 +16,10 @@ banned_entry_points:
   pdfrx_engine: [openUri, PdfDocument.openUri, pdfDocumentFromUri, Pdfrx.createHttpClient]
   flutter_zxing: [readBarcodeImageUrl]
   flutter_soloud: [loadUrl]
+  # audio_session 0.2.4 compiles its iOS microphone code out by default (header default and SwiftPM's
+  # AUDIO_SESSION_MICROPHONE ?? "0"; kit ADR 0009), so these answer "not implemented"; mic permission goes through
+  # serenity_permissions.
+  audio_session: [requestRecordPermission, getRecordPermission]
 forbidden_native:
   android: [com.google.android.gms, com.google.firebase, com.google.mlkit, com.google.android.datatransport,
             "com.google.android.play:core", com.crashlytics, com.appsflyer, com.adjust, com.amplitude, com.mixpanel,

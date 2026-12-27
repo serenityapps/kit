@@ -1,0 +1,4 @@
+/// Fakes of serenity_audio's interfaces, for tests only (PLATFORM §2).
+library;
+
+export 'src/testing/fake_audio_engine.dart';
