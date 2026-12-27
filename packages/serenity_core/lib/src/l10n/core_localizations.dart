@@ -522,6 +522,30 @@ abstract class CoreLocalizations {
   /// In en, this message translates to:
   /// **'Increase {name}'**
   String stepperIncrease(String name);
+
+  /// Default label of a volume slider; screen readers say "Volume, 60 percent".
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get volume;
+
+  /// A volume slider's value as shown, a whole percent from 0 to 100.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String volumePercent(int percent);
+
+  /// A volume slider's value as screen readers say it.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} percent'**
+  String volumeSpoken(int percent);
+
+  /// Button beside a volume slider that plays one cue at that volume.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get volumeTest;
 }
 
 class _CoreLocalizationsDelegate

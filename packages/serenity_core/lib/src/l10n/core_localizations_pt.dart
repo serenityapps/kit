@@ -271,4 +271,20 @@ class CoreLocalizationsPt extends CoreLocalizations {
   String stepperIncrease(String name) {
     return 'Aumentar $name';
   }
+
+  @override
+  String get volume => 'Volume';
+
+  @override
+  String volumePercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String volumeSpoken(int percent) {
+    return '$percent por cento';
+  }
+
+  @override
+  String get volumeTest => 'Testar';
 }
