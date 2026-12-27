@@ -1,0 +1,20 @@
+name: serenity_billing
+description: Opt-in supporter purchase on the app stores (in_app_purchase, Play Billing Library, StoreKit). Only apps that sell the supporter purchase depend on it.
+publish_to: none
+version: 0.3.0
+
+environment:
+  sdk: ^3.14.0
+  flutter: 3.50.4
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  in_app_purchase: ^3.3.2
+  serenity_core:
+    path: ../serenity_core
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

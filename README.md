@@ -6,7 +6,8 @@ Shared Flutter packages for serenityapps: design system, app core and device cap
 | --- | --- |
 | `serenity_time`, `serenity_text` | Pure-Dart foundation: clocks, number parsing and formatting, search folding |
 | `serenity_ui` | Design system on the widgets layer (no Material) |
-| `serenity_core` | App plumbing: Result, commands, logging, settings, support notice |
+| `serenity_core` | App plumbing: Result, commands, logging, settings shell, supporter card and policy (no store) |
+| `serenity_billing` | Opt-in supporter purchase on in_app_purchase (Play Billing Library, StoreKit); only apps that sell it depend on it |
 | `serenity_versions` | No code: pins app-only third-party packages into the kit lock |
 | `serenity_tool` | Dev CLI, pure Dart: `check` (platform rules), `policy` (source rules), `each` (per-member commands), `sync` (managed app files), `kit-ancestry` |
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:serenity_billing/serenity_billing.dart';
 import 'package:serenity_core/serenity_core.dart';
 
 const _id = 'org.serenityapps.units.supporter';
