@@ -4,8 +4,8 @@ One changelog for every kit package; all packages share one version.
 
 ## 0.3.0 (unreleased)
 
-### serenity_audio (PLT-30; kit ADR 0009, proposed)
-- New opt-in capability package `serenity_audio`: `AudioEngineFactory` / `SoloudAudioEngineFactory` (flutter_soloud 5.6.1, audio_session 0.2.4), `AudioProfile` (`cues`, `playback`, `mixWithOthers`), `AudioEngine` (`loadAsset`, `loadBytes`, `unload`, `play` with `loopFrames` and `protect`, `playAt`, `tone` with `ToneWaveform`, `openPcmSink`, `engineTime`, `outputLatency`, `setVolume`, `stop`, `interruptions` with `shouldResume`, `dispose`), 64 voices, `AudioSessionApplier`. Fakes: `FakeAudioEngineFactory`, `FakeAudioEngine` (engine time from the `FakeClock` stopwatch) in `package:serenity_audio/testing.dart`. Registers the notices of SoLoud's bundled sources on the licence page. Licence audit in the package README; WTFPL and Ooura's FFT notice await the maintainer (ADR 0009).
+### serenity_audio (PLT-30; kit ADR 0010, proposed)
+- New opt-in capability package `serenity_audio`: `AudioEngineFactory` / `SoloudAudioEngineFactory` (flutter_soloud 5.6.1, audio_session 0.2.4), `AudioProfile` (`cues`, `playback`, `mixWithOthers`), `AudioEngine` (`loadAsset`, `loadBytes`, `unload`, `play` with `loopFrames` and `protect`, `playAt`, `tone` with `ToneWaveform`, `openPcmSink`, `engineTime`, `outputLatency`, `setVolume`, `stop`, `interruptions` with `shouldResume`, `dispose`), 64 voices, `AudioSessionApplier`. Fakes: `FakeAudioEngineFactory`, `FakeAudioEngine` (engine time from the `FakeClock` stopwatch) in `package:serenity_audio/testing.dart`. Registers the notices of SoLoud's bundled sources on the licence page. Licence audit in the package README; WTFPL and Ooura's FFT notice await the maintainer (ADR 0010).
 - `serenity_core`: `AudioSessionPolicy` (`playback`, `mixWithOthers`, `measure`, `record`), data only.
 - Root `pubspec.yaml`: `hooks.user_defines.flutter_soloud.no_xiph_libs: true` (SoLoud without Ogg, Vorbis, Opus and libFLAC; no prebuilt download at build time).
 - `serenity_tool`: `sync` appends that hooks block to an app whose lock has `flutter_soloud` (an existing `hooks:` section is left to the app); `check` fails with `soloud-hooks` while it is missing, in the kit and in apps.
@@ -100,7 +100,7 @@ One changelog for every kit package; all packages share one version.
 - `IdGenerator` (`uuidV4()`) and `SecureIdGenerator` (RFC 4122 v4 from `Random.secure()`, no `uuid` package).
 - `package:serenity_core/testing.dart`: `SeededIdGenerator` for deterministic ids in tests.
 - Depends on `serenity_time` by path and re-exports `Clock` and `SystemClock`.
-- `Result`, `Ok` and `Error` now come from `serenity_time` (kit ADR 0009); `package:serenity_core/serenity_core.dart` still exports them.
+- `Result`, `Ok` and `Error` now come from `serenity_time` (kit ADR 0010); `package:serenity_core/serenity_core.dart` still exports them.
 - `ShareService` / `SystemShareService` (PLT-9c, share_plus 13.3.1): `shareText`, `shareFile`, `shareFiles` with `ShareFile.bytes`/`.path`, an optional iPad `origin`, returning `Result<ShareOutcome>`.
 - `ClipboardService` / `SystemClipboardService`: write-only `copy(text, {sensitive})`. The `sensitive` flag goes to the `serenityapps/clipboard` channel; until core's native handler lands (PLT-20) it falls back to a plain copy and logs that.
 - `SafeLauncher` (url_launcher 6.3.3, external app only): `https`/`market`/`mailto` by default, `http`/`tel`/`sms`/`geo` only when a call allows them, every other scheme refused; `tel:`/`sms:` service codes refused; untrusted links need a confirm callback unless `confirmed: true`. Refusals are `LinkRefused(LinkRefusal)`; `SafeLauncher.check` and `isServiceCode` let a screen pick Open or Copy only.
@@ -135,7 +135,7 @@ One changelog for every kit package; all packages share one version.
 - `Clock` (`now`, `stopwatch`, `timer`, `periodic`) and `SystemClock`, the only place that calls `DateTime.now()`, `Stopwatch()`, `Timer()` and `Timer.periodic()`.
 - `package:serenity_time/testing.dart`: `FakeClock`; `elapse(Duration)` moves wall time, its stopwatches and its pending timers together. Pure Dart, no `fake_async` (foundation packages may only depend on `intl`, `timezone`, `meta`).
 - `SegmentClock` (PLT-32a, PLATFORM §2.3, interval-timer §8.3): the one timer engine. `Segment(duration, tag)` (zero-length segments are passed over and never current), `start`/`pause`/`resume`/`stop`, `skip`, `back` (start of the segment, or the previous one when under 2 s in), `extend`; `position` from the clock's monotonic stopwatch, `positionAt(wall)`, `boundariesFrom(position)` (`Boundary(offset, fromIndex, toIndex)`, `toIndex` null at the end); `ticks` (UI only, from `clock.periodic`), `segmentChanges`, `states` (`ClockIdle`, `ClockRunning(anchorWall, anchorElapsed)`, `ClockPaused(elapsed)`, `ClockFinished`); `snapshot()` and `SegmentClock.restore(snapshot, clock:, segments:)` returning `Result`, a running snapshot restored with the wall time since it was taken (finished if past the end). First user: breathe (BRE-4).
-- `Result`, `Ok`, `Error` moved here from `serenity_core` unchanged (kit ADR 0009), so foundation formats can return them; core re-exports them, so no caller changes. Importing `serenity_time` now shadows `dart:core`'s `Error`, as core did.
+- `Result`, `Ok`, `Error` moved here from `serenity_core` unchanged (kit ADR 0010), so foundation formats can return them; core re-exports them, so no caller changes. Importing `serenity_time` now shadows `dart:core`'s `Error`, as core did.
 - Depends on `meta` (foundation allowlist) for `@immutable`.
 
 #### Format changes

@@ -1,6 +1,6 @@
 # serenity_audio
 
-Opt-in sound for serenityapps (roadmap `specs/PLATFORM.md` §2.3, PLT-30; kit ADR 0009). Capability layer: imports
+Opt-in sound for serenityapps (roadmap `specs/PLATFORM.md` §2.3, PLT-30; kit ADR 0010). Capability layer: imports
 core (and foundation through it) only. Users: interval-timer, focus-timer, metronome, tuner, white-noise,
 voice-recorder, breathe.
 
@@ -101,5 +101,5 @@ package's `NOTICES`; regenerate it with each `flutter_soloud` bump).
 **Open for the maintainer:** three compiled-in parts are under licences §13.3 doesn't list: WTFPL (vizsn, FFTReal)
 and Takuya Ooura's permission notice. Both are permissive (WTFPL grants everything; Ooura allows any use, including
 commercial, without fee) and neither conflicts with Apache-2.0, but `check`'s licence scan can't see them (it reads
-`flutter_soloud`'s MIT `LICENSE`). Kit ADR 0009 asks whether to accept them by name in §13.3 or to drop them with an
+`flutter_soloud`'s MIT `LICENSE`). Kit ADR 0010 asks whether to accept them by name in §13.3 or to drop them with an
 org fork of flutter_soloud (already the exit plan in PLATFORM §2.2.1).

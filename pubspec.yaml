@@ -19,7 +19,7 @@ workspace:
 
 # Build-hook settings for the whole workspace (hooks read them from the root pubspec only). serenity_audio builds
 # SoLoud without the Xiph codecs (Ogg, Vorbis, Opus and libFLAC): no prebuilt binaries downloaded at build time, a
-# smaller library, and fewer licences to ship (kit ADR 0009). Apps that depend on serenity_audio carry the same
+# smaller library, and fewer licences to ship (kit ADR 0010). Apps that depend on serenity_audio carry the same
 # block; `serenity_tool sync` writes it and `check` fails without it.
 hooks:
   user_defines:

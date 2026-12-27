@@ -365,7 +365,7 @@ List<Finding> networkFlag(String projectDir, KitRules rules, String app) {
 
 /// A project whose lock has `flutter_soloud` (through serenity_audio) builds
 /// it without the Xiph codecs: its root pubspec sets
-/// `hooks.user_defines.flutter_soloud.no_xiph_libs: true` (kit ADR 0009).
+/// `hooks.user_defines.flutter_soloud.no_xiph_libs: true` (kit ADR 0010).
 /// Without it the build hook downloads prebuilt Xiph libraries at build time
 /// and links codecs whose notices the app doesn't carry.
 List<Finding> soloudHooks(Project project) {

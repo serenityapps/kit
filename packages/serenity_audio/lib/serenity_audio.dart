@@ -1,4 +1,4 @@
-/// Sound for serenityapps, opt in (PLATFORM §2.3, kit ADR 0009): one SoLoud
+/// Sound for serenityapps, opt in (PLATFORM §2.3, kit ADR 0010): one SoLoud
 /// engine for cues, loops, generated audio and tones, behind
 /// [AudioEngineFactory]. [SoloudAudioEngineFactory] applies the profile's
 /// core `AudioSessionPolicy` through `audio_session`

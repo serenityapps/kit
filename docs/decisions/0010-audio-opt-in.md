@@ -1,4 +1,4 @@
-# 0009. Sound is an opt-in package, `serenity_audio`, built without the Xiph codecs
+# 0010. Sound is an opt-in package, `serenity_audio`, built without the Xiph codecs
 
 Status: proposed, 2026-12-27 (PLT-30). The package follows roadmap `specs/PLATFORM.md` §2.2 and §2.3; the licence
 question at the end needs the maintainer.

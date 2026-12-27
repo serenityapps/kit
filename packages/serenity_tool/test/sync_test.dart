@@ -318,7 +318,7 @@ void main() {
     });
 
     test('flutter_soloud in the lock: sync adds the no_xiph_libs hooks block '
-        'once; check fails without it (kit ADR 0009)', () async {
+        'once; check fails without it (kit ADR 0010)', () async {
       final kit = syncKit();
       final dir = syncApp(
         kit,

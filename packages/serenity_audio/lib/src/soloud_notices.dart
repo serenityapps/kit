@@ -1,5 +1,5 @@
 // Notices of the third-party sources flutter_soloud 5.6.1 compiles into the
-// app with `no_xiph_libs` (kit ADR 0009), copied from its NOTICES file. The
+// app with `no_xiph_libs` (kit ADR 0010), copied from its NOTICES file. The
 // package's LICENSE (MIT) reaches the licence page on its own; these don't.
 // Generated from the pub cache copy of NOTICES; regenerate on a version bump.
 

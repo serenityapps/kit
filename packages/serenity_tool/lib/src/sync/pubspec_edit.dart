@@ -199,7 +199,7 @@ String addDevDependencies(String text, Map<String, String> add) {
 
 final _entry = RegExp(r'^  ([A-Za-z0-9_]+):');
 
-/// The package whose build hook reads `no_xiph_libs` (kit ADR 0009).
+/// The package whose build hook reads `no_xiph_libs` (kit ADR 0010).
 const soloudPackage = 'flutter_soloud';
 
 /// The pubspec block that builds SoLoud without the Xiph codecs. Hooks read
@@ -233,7 +233,7 @@ String addNoXiph(
     throw ToolException(
       'pubspec.yaml has a hooks section without '
       'user_defines.$soloudPackage.no_xiph_libs: true; add it there (kit ADR '
-      '0009)',
+      '0010)',
     );
   }
   final end = text.endsWith('\n') ? '' : '\n';

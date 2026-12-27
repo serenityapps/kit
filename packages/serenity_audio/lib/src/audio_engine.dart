@@ -63,7 +63,7 @@ abstract interface class AudioEngine {
 
   /// Loads and decodes a bundled asset: WAV, MP3 or FLAC. Ogg, Vorbis and
   /// Opus don't load, since the engine is built without the Xiph codecs
-  /// (`no_xiph_libs`, kit ADR 0009).
+  /// (`no_xiph_libs`, kit ADR 0010).
   Future<Result<Sound>> loadAsset(String path);
 
   /// Loads generated audio: [bytes] is a whole WAV (or MP3, FLAC) file in
