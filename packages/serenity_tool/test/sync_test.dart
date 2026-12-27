@@ -278,6 +278,45 @@ void main() {
       );
     });
 
+    test('serenity_billing in the lock derives the Play Billing permissions; '
+        'idempotent; check passes (kit ADR 0008)', () async {
+      final dir = await synced('capabilities: [text]', edit: addBilling);
+      final m = read(dir, manifest);
+      for (final p in [
+        'com.android.vending.BILLING',
+        'android.permission.INTERNET',
+        'android.permission.ACCESS_NETWORK_STATE',
+      ]) {
+        expect(m, contains('<uses-permission android:name="$p"/>'));
+      }
+      expect((await sync(dir)).out, contains('up to date'));
+      expect(
+        (await tool(['check', '--project', dir])).out,
+        contains('serenity_tool check: passed'),
+      );
+    });
+
+    test('without serenity_billing there is no billing or network permission; '
+        'check fails while the manifest still has them', () async {
+      final dir = await synced('capabilities: [text]', edit: addBilling);
+      final billing = read(dir, manifest);
+      replaceIn(
+        '$dir/pubspec.lock',
+        RegExp(r'  serenity_billing:\n(    .*\n)+'),
+        '',
+      );
+      expect(
+        (await tool(['check', '--project', dir])).out,
+        contains('FAIL managed-file: $manifest differs'),
+      );
+      expect((await sync(dir)).code, 0);
+      final plain = read(dir, manifest);
+      expect(plain, isNot(contains('BILLING')));
+      expect(plain, isNot(contains('INTERNET')));
+      expect(plain, isNot(contains('ACCESS_NETWORK_STATE')));
+      expect(plain, isNot(billing));
+    });
+
     test('app components: exported false, fgs type, boot receiver derives the '
         'permission', () async {
       final dir = await synced(
@@ -1326,6 +1365,28 @@ void main() {
             'lists POST_NOTIFICATIONS',
           ),
           contains('ios.background_modes lists audio'),
+        ),
+      );
+    });
+
+    test('a billing app listing a billing permission itself fails', () async {
+      final kit = syncKit();
+      final dir = syncApp(
+        kit,
+        edit: (d) {
+          yaml(
+            d,
+            'permissions: {android: [INTERNET, com.android.vending.BILLING]}',
+          );
+          addBilling(d);
+        },
+      );
+      final r = await tool(['check', '--project', dir]);
+      expect(
+        r.out,
+        allOf(
+          contains('permissions.android lists INTERNET, which another key'),
+          contains('lists com.android.vending.BILLING, which another key'),
         ),
       );
     });

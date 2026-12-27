@@ -6,6 +6,11 @@ One changelog for every kit package; all packages share one version.
 
 ### workflows pin
 - `workflows_sha` and `kit.yml` move to workflows 95c2446: build-android size, permission, exported-component and forbidden-native checks; emulator integration tests.
+- `workflows_sha` and `kit.yml` move to workflows c229720: `build-android` applies `forbidden_native.allowed_via` (modules allowed only under `com.android.billingclient:billing`, only in apps whose lock has `serenity_billing`, only when base and head kit both list them); Gradle on Java 21 in `build-android` and `integration-test`.
+
+### Play Billing kept (maintainer 2026-12-27, "Keep billing, reword text"; ADR 0008 accepted)
+- `policy.yaml forbidden_native.allowed_via`: one narrow exception naming the eleven modules Play Billing Library 9.1.0 pulls (datatransport transport-api/-backend-cct/-runtime, firebase-encoders/-json/-proto, gms play-services-base/-basement/-location/-places-placereport/-tasks), parent `com.android.billingclient:billing`, `requires: serenity_billing`. No forbidden group is dropped.
+- Migration: an app that sells the purchase adds `serenity_billing` in its own PR after the kit bump that brings this exception; the workflow honours it only when the base kit has it too.
 
 
 ### Migration
@@ -18,6 +23,9 @@ One changelog for every kit package; all packages share one version.
 
 ### serenity_tool
 - New pure-Dart dev CLI package (PLT-4a).
+- Billing apps (kit ADR 0008; the app's `pubspec.lock` has `serenity_billing`, the same signal `build-android` reads): `sync` derives `com.android.vending.BILLING`, `INTERNET` and `ACCESS_NETWORK_STATE` into the managed manifest block; `check` fails while the manifest differs and when `serenity.yaml permissions.android` lists one of them.
+- `check` reads `policy.yaml forbidden_native.allowed_via` and fails an entry that isn't the narrow Play Billing exception: another parent or `requires`, no `decision` file, a whole group instead of `group:artifact`, a module no `forbidden_native.android` entry covers, or no modules.
+- `store`: the org block depends on billing. Play listings of a `serenity_billing` app replace "No data tracking" with "We collect no data: no analytics, no account, works offline. The optional purchase goes through Google Play, whose billing library sends diagnostics to Google." (pt-BR and es too); App Store listings keep "No data tracking". "Purchases optional" is only in the block of apps that sell the purchase. `templates/store/store.yaml` has `org_block` (apps that sell nothing; same shape as before, so an older tool in the dual-SHA base run renders it the same), `org_block_billing_play` and `org_block_billing`. Length limits count the block each store gets.
 - Managed `analysis_options.yaml` follows ENGINEERING §2 again: includes `package:very_good_analysis/analysis_options.yaml`, `discarded_futures` and `unawaited_futures` are errors, `public_member_api_docs` off, `**/*.g.dart` excluded. New `sync.yaml dev_dependencies: [very_good_analysis]`: `sync` adds a missing one to the app's `dev_dependencies` (sorted, `^` + the kit lock version from `serenity_versions`), `check` fails with `managed-dev-dependency` while it is missing. The generated `lib/background_entrypoints.dart` keeps its relative import with a reasoned `ignore_for_file: always_use_package_imports` (app names vary).
 - `check`: platform part of PLATFORM §3.2. Flutter/SDK match, one kit SHA for every `serenity_*` dependency, app lock against the kit lock, direct and dev dependency allowlists, workflow SHAs, `dependency_overrides` against `override_exceptions`, `network: true` against `network_apps`, `network_dependency_exceptions`, forbidden packages and offline licence scan over the whole lock; kit mode at the kit root; `--base-kit` for the dual-SHA rule.
 - `assets [--write]` (PLT-12a): every file under `assets/` and `testing/fixtures/` (app, or each kit member) needs an `assets/ASSETS.yaml` entry with all fields, the right SHA-256 (pure-Dart SHA-256, no `crypto` dependency) and an allowed licence (ENGINEERING §13.3; OFL-1.1 only for fonts, CC-BY-4.0 only for art; `AND`/`OR` expressions); entries must name existing files; the NOTICE "third-party assets" block must equal the generated one (`--write` rewrites it). `check` runs it too.

@@ -113,7 +113,7 @@ void main() {
           listing(
             d,
             '    Escribe un número, lee la respuesta, cópiala.',
-            '    ${'e' * 3800}',
+            '    ${'e' * 3900}',
           );
         },
       );
@@ -245,6 +245,154 @@ void main() {
         contains('every locale entry must be a map'),
       );
       expect((await store(dir, ['x'])).err, contains('unexpected "x"'));
+    });
+
+    group('data line (kit ADR 0008: keep billing, reword text)', () {
+      const tracking = {
+        'en-US': '• No data tracking: no analytics, no account, works offline',
+        'pt-BR':
+            '• Sem rastreamento de dados: sem análises, sem conta, funciona '
+            'offline',
+        'es-419':
+            '• Sin rastreo de datos: sin analíticas, sin cuenta, funciona sin '
+            'conexión',
+      };
+      const playBilling = {
+        'en-US':
+            '• We collect no data: no analytics, no account, works offline. '
+            'The optional purchase goes through Google Play, whose billing '
+            'library sends diagnostics to Google.',
+        'pt-BR':
+            '• Não coletamos dados: sem análises, sem conta, funciona offline. '
+            'A compra opcional passa pelo Google Play, cuja biblioteca de '
+            'faturamento envia diagnósticos ao Google.',
+        'es-419':
+            '• No recopilamos datos: sin analíticas, sin cuenta, funciona sin '
+            'conexión. La compra opcional pasa por Google Play, cuya '
+            'biblioteca de facturación envía diagnósticos a Google.',
+      };
+      const purchases = {
+        'en-US':
+            '• Purchases optional: a one-time supporter tip that unlocks '
+            'nothing',
+        'pt-BR':
+            '• Compras opcionais: uma contribuição única de apoio que não '
+            'desbloqueia nada',
+        'es-419':
+            '• Compras opcionales: un aporte único de apoyo que no desbloquea '
+            'nada',
+      };
+      const appStore = {'en-US': 'en-US', 'pt-BR': 'pt-BR', 'es-419': 'es-MX'};
+
+      test(
+        'a billing app: the Play listing names Google Play billing, the App '
+        'Store one keeps "no data tracking"; both offer the purchase',
+        () async {
+          final (dir, _) = await listed(edit: addBilling);
+          final r = await store(dir);
+          expect(r.code, 0, reason: r.out + r.err);
+          for (final MapEntry(key: play, value: line) in playBilling.entries) {
+            final android = read(
+              dir,
+              'fastlane/metadata/android/$play/full_description.txt',
+            );
+            expect(android, contains('$line\n'));
+            expect(android, isNot(contains(tracking[play]!)));
+            expect(android, endsWith(purchases[play]!));
+            final ios = read(
+              dir,
+              'fastlane/metadata/ios/${appStore[play]}/description.txt',
+            );
+            expect(ios, contains('${tracking[play]!}\n'));
+            expect(ios, isNot(contains('Google')));
+            expect(ios, endsWith(purchases[play]!));
+          }
+          expect(
+            (await tool(['check', '--project', dir])).out,
+            contains('serenity_tool check: passed'),
+          );
+        },
+      );
+
+      test('an app without billing keeps "no data tracking" and offers no '
+          'purchase', () async {
+        final (dir, _) = await listed();
+        expect((await store(dir)).code, 0);
+        for (final MapEntry(key: play, value: line) in tracking.entries) {
+          for (final path in [
+            'fastlane/metadata/android/$play/full_description.txt',
+            'fastlane/metadata/ios/${appStore[play]}/description.txt',
+          ]) {
+            final text = read(dir, path);
+            expect(text, contains('$line\n'));
+            expect(text, isNot(contains('Google')));
+            expect(text, isNot(contains(purchases[play]!)));
+          }
+        }
+        expect(
+          read(dir, 'fastlane/metadata/android/en-US/full_description.txt'),
+          endsWith('\n• Ad free'),
+        );
+      });
+
+      test('a kit without the billing block for a locale fails', () async {
+        final (dir, kit) = await listed(edit: addBilling);
+        final table = File('$kit/templates/store/store.yaml');
+        final text = table.readAsStringSync();
+        final at = text.indexOf('org_block_billing:\n');
+        table.writeAsStringSync(
+          text.substring(0, at) +
+              text.substring(at).replaceFirst('\n  es: |-', '\n  xx: |-'),
+        );
+        expect(
+          (await store(dir)).err,
+          contains(
+            'kit templates/store/store.yaml has no org_block_billing.es',
+          ),
+        );
+      });
+
+      test('without a pubspec.lock an app counts as not billing', () async {
+        final (dir, kit) = await listed(edit: addBilling);
+        File('$dir/pubspec.lock').deleteSync();
+        expect((await store(dir, ['--kit-dir', kit])).code, 0);
+        expect(
+          read(dir, 'fastlane/metadata/android/en-US/full_description.txt'),
+          contains(tracking['en-US']),
+        );
+      });
+
+      test('length limits count the reworded line: only the billing Play '
+          'description goes over', () async {
+        Future<Run> at(int extra, {required bool billing}) async {
+          final (dir, _) = await listed(
+            edit: (d) {
+              if (billing) addBilling(d);
+              listing(
+                d,
+                '    Type a number, read the answer, copy it.',
+                '    ${'t' * extra}',
+              );
+            },
+          );
+          return store(dir);
+        }
+
+        // en: 3880 characters as an app without billing, 3948 on the App
+        // Store and 4050 on Play as a billing app (limit 4000).
+        const fill = 3650;
+        final plain = await at(fill, billing: false);
+        expect(plain.code, 0, reason: plain.out);
+        final billing = await at(fill, billing: true);
+        expect(billing.code, 1);
+        expect(
+          billing.out,
+          allOf(
+            contains('en full description (Play, with the org block) is'),
+            isNot(contains('en description (App Store')),
+          ),
+        );
+      });
     });
 
     test('check skips apps without a listing', () async {

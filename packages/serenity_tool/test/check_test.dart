@@ -333,6 +333,95 @@ void main() {
     });
   });
 
+  group('forbidden_native.allowed_via (kit ADR 0008)', () {
+    /// template_app judged by a copy of the fixture kit whose policy.yaml
+    /// gets [forbiddenNative] as its `forbidden_native` block.
+    Future<Run> judged(String forbiddenNative) async {
+      final kit = '${tempDir()}/kit';
+      copyDir('$fixtures/kit', kit);
+      File('$kit/docs/decisions/0008-billing.md')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('# 0008\n');
+      File('$kit/policy.yaml').writeAsStringSync(
+        '${File('$kit/policy.yaml').readAsStringSync()}'
+        'forbidden_native:\n$forbiddenNative\n',
+      );
+      final dir = app('template_app');
+      writePackageConfig(dir, kitDir: kit);
+      return check(dir);
+    }
+
+    const groups =
+        '  android: [com.google.android.gms, com.google.firebase, '
+        '"com.google.android.play:core"]\n';
+
+    test('the real kit names only modules under Play Billing', () async {
+      expect(await tool(['check'], cwd: realKit), passes);
+      final policy = File('$realKit/policy.yaml').readAsStringSync();
+      expect(policy, contains('parent: com.android.billingclient:billing'));
+      expect(policy, contains('requires: serenity_billing'));
+    });
+
+    test(
+      'a narrow entry passes; group and play:core prefixes cover modules',
+      () async {
+        expect(
+          await judged(
+            '$groups'
+            '  allowed_via:\n'
+            '    - parent: com.android.billingclient:billing\n'
+            '      requires: serenity_billing\n'
+            '      decision: docs/decisions/0008-billing.md\n'
+            '      android: [com.google.android.gms:play-services-base, '
+            'com.google.firebase:firebase-encoders, '
+            'com.google.android.play:core-common]',
+          ),
+          passes,
+        );
+      },
+    );
+
+    test('another parent or opt-in, no decision, a whole group, an uncovered '
+        'module or no modules fail', () async {
+      final r = await judged(
+        '$groups'
+        '  allowed_via:\n'
+        '    - parent: com.example:tracker\n'
+        '      requires: serenity_core\n'
+        '      decision: docs/decisions/9999-missing.md\n'
+        '      android: [com.google.android.gms, com.example:lib]\n'
+        '    - {parent: com.android.billingclient:billing, '
+        'requires: serenity_billing, android: []}',
+      );
+      expect(r, fails('allowed-via'));
+      for (final text in [
+        'allowed_via[0]: parent must be com.android.billingclient:billing, '
+            'not "com.example:tracker"',
+        'allowed_via[0]: requires must be serenity_billing, not '
+            '"serenity_core"',
+        'allowed_via[0]: decision must name a file in the kit (the ADR), not '
+            '"docs/decisions/9999-missing.md"',
+        'allowed_via[0]: "com.google.android.gms" is not one group:artifact',
+        'allowed_via[0]: com.example:lib is in no forbidden_native.android '
+            'group',
+        'allowed_via[1]: decision must name a file in the kit (the ADR), not '
+            '"null"',
+        'allowed_via[1]: android must list the excepted group:artifact modules',
+      ]) {
+        expect(r.out, contains(text));
+      }
+    });
+
+    test('a malformed block is an input error', () async {
+      final r = await judged('  allowed_via: [just-a-string]');
+      expect(r.code, isNot(0));
+      expect(
+        r.out + r.err,
+        contains('every `allowed_via` entry must be a map'),
+      );
+    });
+  });
+
   group('kit mode', () {
     test('the real kit passes its own check', () async {
       final r = await tool(['check'], cwd: realKit);

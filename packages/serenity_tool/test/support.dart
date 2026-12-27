@@ -134,3 +134,32 @@ String syncApp(String kit, {void Function(String dir)? edit}) {
 
 /// Contents of [path] under [dir].
 String read(String dir, String path) => File('$dir/$path').readAsStringSync();
+
+/// Makes the sync fixture app in [dir] sell the supporter purchase: a
+/// `serenity_billing` dependency at the app's kit ref, in pubspec and lock
+/// (kit ADR 0008).
+void addBilling(String dir) {
+  const ref = '1111111111111111111111111111111111111111';
+  replaceIn(
+    '$dir/pubspec.yaml',
+    '  serenity_core:\n',
+    '  serenity_billing:\n'
+        '    git: {url: https://github.com/serenityapps/kit, ref: $ref, '
+        'path: packages/serenity_billing}\n'
+        '  serenity_core:\n',
+  );
+  replaceIn(
+    '$dir/pubspec.lock',
+    '  serenity_core:\n',
+    '  serenity_billing:\n'
+        '    dependency: "direct main"\n'
+        '    description:\n'
+        '      path: "packages/serenity_billing"\n'
+        '      ref: $ref\n'
+        '      resolved-ref: $ref\n'
+        '      url: "https://github.com/serenityapps/kit"\n'
+        '    source: git\n'
+        '    version: "0.3.0"\n'
+        '  serenity_core:\n',
+  );
+}

@@ -1,5 +1,5 @@
 # What may ship. Code-owned by the maintainer once store setup starts (roadmap/specs/PLATFORM.md §3.1, §7.11).
-workflows_sha: 95c2446f9839243010748915a44f79755c0db3ca   # serenityapps/workflows (adds build-android size, permission, exported and native checks; emulator integration-test)
+workflows_sha: c2297209847acab9660fdf98558bdf25450f8379   # serenityapps/workflows (build-android: Play Billing allowed_via exception, Java 21)
 network_apps: []                # {app, feature, adr}; empty: ANTI-FEATURES 19
 app_direct_dependencies:        # third-party packages an app may list itself; version still from kit/pubspec.lock
   intl: all
@@ -22,3 +22,18 @@ forbidden_native:
             io.sentry, com.facebook]
   ios: [Firebase, GoogleMLKit, MLKit, GoogleUtilities, GoogleAppMeasurement, GoogleDataTransport, FBSDK, AppsFlyer,
         Adjust, Amplitude, Mixpanel, Sentry]
+  # The one exception (PLATFORM §3.3: never drop a group; name modules). Maintainer, 2026-12-27: "Keep billing, reword
+  # text" (docs/decisions/0008-billing-opt-in.md). Google Play Billing Library 9.1.0 (in_app_purchase_android 0.5.5)
+  # pulls these modules; build-android lets them through only where com.android.billingclient:billing is above them in
+  # releaseRuntimeClasspath, only in apps whose pubspec.lock has serenity_billing, and only when the base and the head
+  # kit both list them. Anywhere else, and every other module of these groups, still fails. `check` keeps this narrow.
+  allowed_via:
+    - parent: com.android.billingclient:billing
+      requires: serenity_billing
+      decision: docs/decisions/0008-billing-opt-in.md
+      android: [com.google.android.datatransport:transport-api, com.google.android.datatransport:transport-backend-cct,
+                com.google.android.datatransport:transport-runtime, com.google.firebase:firebase-encoders,
+                com.google.firebase:firebase-encoders-json, com.google.firebase:firebase-encoders-proto,
+                com.google.android.gms:play-services-base, com.google.android.gms:play-services-basement,
+                com.google.android.gms:play-services-location, com.google.android.gms:play-services-places-placereport,
+                com.google.android.gms:play-services-tasks]
