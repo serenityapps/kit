@@ -70,5 +70,9 @@
   "transportSkip": "Pular para o próximo",
   "transportBack": "Voltar ao início",
   "stepperDecrease": "Diminuir {name}",
-  "stepperIncrease": "Aumentar {name}"
+  "stepperIncrease": "Aumentar {name}",
+  "volume": "Volume",
+  "volumePercent": "{percent}%",
+  "volumeSpoken": "{percent} por cento",
+  "volumeTest": "Testar"
 }

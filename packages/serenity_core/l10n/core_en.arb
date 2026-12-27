@@ -365,5 +365,33 @@
         "example": "Rounds"
       }
     }
+  },
+  "volume": "Volume",
+  "@volume": {
+    "description": "Default label of a volume slider; screen readers say \"Volume, 60 percent\"."
+  },
+  "volumePercent": "{percent}%",
+  "@volumePercent": {
+    "description": "A volume slider's value as shown, a whole percent from 0 to 100.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "60"
+      }
+    }
+  },
+  "volumeSpoken": "{percent} percent",
+  "@volumeSpoken": {
+    "description": "A volume slider's value as screen readers say it.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "60"
+      }
+    }
+  },
+  "volumeTest": "Test",
+  "@volumeTest": {
+    "description": "Button beside a volume slider that plays one cue at that volume."
   }
 }
