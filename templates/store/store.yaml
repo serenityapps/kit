@@ -11,7 +11,48 @@ locales:
   es: {play: es-419, appstore: es-MX}
 
 # Appended to every full description, after a blank line. Never in a title or subtitle (§7.6 title lint).
+# Which block (kit ADR 0008; maintainer 2026-12-27, "Keep billing, reword text"):
+# - org_block: apps whose pubspec.lock has no serenity_billing. They sell nothing, so no purchases line.
+# - org_block_billing_play: the Play listing of a serenity_billing app. Play Billing Library sends diagnostics to
+#   Google, so "No data tracking" would not be honest there; the data line says what happens instead.
+# - org_block_billing: the App Store listing of a serenity_billing app (StoreKit; Apple rejects naming Google Play).
+# org_block keeps the shape older serenity_tool versions read, so the dual-SHA base run of a kit bump still agrees.
 org_block:
+  en: |-
+    Part of serenityapps:
+    • Open source: the code is public at https://github.com/serenityapps/%%app.repo%%
+    • No data tracking: no analytics, no account, works offline
+    • Ad free
+  pt: |-
+    Parte do serenityapps:
+    • Código aberto: o código é público em https://github.com/serenityapps/%%app.repo%%
+    • Sem rastreamento de dados: sem análises, sem conta, funciona offline
+    • Sem anúncios
+  es: |-
+    Parte de serenityapps:
+    • Código abierto: el código es público en https://github.com/serenityapps/%%app.repo%%
+    • Sin rastreo de datos: sin analíticas, sin cuenta, funciona sin conexión
+    • Sin anuncios
+org_block_billing_play:
+  en: |-
+    Part of serenityapps:
+    • Open source: the code is public at https://github.com/serenityapps/%%app.repo%%
+    • We collect no data: no analytics, no account, works offline. The optional purchase goes through Google Play, whose billing library sends diagnostics to Google.
+    • Ad free
+    • Purchases optional: a one-time supporter tip that unlocks nothing
+  pt: |-
+    Parte do serenityapps:
+    • Código aberto: o código é público em https://github.com/serenityapps/%%app.repo%%
+    • Não coletamos dados: sem análises, sem conta, funciona offline. A compra opcional passa pelo Google Play, cuja biblioteca de faturamento envia diagnósticos ao Google.
+    • Sem anúncios
+    • Compras opcionais: uma contribuição única de apoio que não desbloqueia nada
+  es: |-
+    Parte de serenityapps:
+    • Código abierto: el código es público en https://github.com/serenityapps/%%app.repo%%
+    • No recopilamos datos: sin analíticas, sin cuenta, funciona sin conexión. La compra opcional pasa por Google Play, cuya biblioteca de facturación envía diagnósticos a Google.
+    • Sin anuncios
+    • Compras opcionales: un aporte único de apoyo que no desbloquea nada
+org_block_billing:
   en: |-
     Part of serenityapps:
     • Open source: the code is public at https://github.com/serenityapps/%%app.repo%%

@@ -8,6 +8,7 @@ import '../licence.dart';
 import '../lockfile.dart';
 import '../store/store.dart';
 import '../sync/check_managed.dart';
+import '../sync/derive.dart' show billingPackage, billingParent;
 
 /// The repo `serenity_tool check` judges: an app, or the kit itself.
 class Project {
@@ -62,11 +63,12 @@ List<Finding> checkPlatform(
       ..addAll(directDependencies(project.pubspec, rules, id))
       ..addAll(networkFlag(project.dir, rules, id))
       ..addAll(networkDependencies(project.lock, rules, id))
-      ..addAll(derivedDuplicates(project.dir))
+      ..addAll(derivedDuplicates(project.dir, project.lock))
       ..addAll(managedFiles(project, rules, id))
       ..addAll(storeListing(project, rules, id));
   }
   findings
+    ..addAll(allowedVia(rules))
     ..addAll(workflowRefs(project.dir, rules.workflowsSha))
     ..addAll(overrides(project, rules, id, today))
     ..addAll(forbiddenPackages(project.lock))
@@ -438,4 +440,63 @@ List<Finding> licences(Project project) {
     }
   }
   return findings;
+}
+
+final _module = RegExp(r'^[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+$');
+
+/// `policy.yaml forbidden_native.allowed_via` stays the one narrow exception
+/// PLATFORM §3.3 allows (maintainer 2026-12-27, "Keep billing, reword text";
+/// kit ADR 0008): parent [billingParent], opt-in [billingPackage], a recorded
+/// decision, and named `group:artifact` modules that a `forbidden_native.android`
+/// entry covers. Never a whole group, so no forbidden group is dropped.
+List<Finding> allowedVia(KitRules rules) {
+  final findings = <Finding>[];
+  void add(int i, String message) => findings.add(
+    Finding(
+      'allowed-via',
+      'policy.yaml forbidden_native.allowed_via[$i]: $message',
+    ),
+  );
+  for (final (i, e) in rules.allowedVia.indexed) {
+    if (e['parent']?.toString() != billingParent) {
+      add(i, 'parent must be $billingParent, not "${e['parent']}"');
+    }
+    if (e['requires']?.toString() != billingPackage) {
+      add(i, 'requires must be $billingPackage, not "${e['requires']}"');
+    }
+    final decision = e['decision']?.toString();
+    if (decision == null ||
+        !File(join(rules.policyDir, decision)).existsSync()) {
+      add(i, 'decision must name a file in the kit (the ADR), not "$decision"');
+    }
+    final modules = e['android'];
+    if (modules is! List || modules.isEmpty) {
+      add(i, 'android must list the excepted group:artifact modules');
+      continue;
+    }
+    for (final m in modules.map((m) => '$m')) {
+      if (!_module.hasMatch(m)) {
+        add(
+          i,
+          '"$m" is not one group:artifact; exceptions name modules, never '
+          'a whole group',
+        );
+      } else if (!rules.forbiddenNativeAndroid.any((f) => _covers(f, m))) {
+        add(
+          i,
+          '$m is in no forbidden_native.android group, so it needs no '
+          'exception',
+        );
+      }
+    }
+  }
+  return findings;
+}
+
+/// Whether forbidden entry [f] (a group, or a `group:artifact` prefix) covers
+/// module [m], as `build-android` matches them.
+bool _covers(String f, String m) {
+  if (f.contains(':')) return m.startsWith(f);
+  final group = m.split(':').first;
+  return group == f || group.startsWith('$f.');
 }

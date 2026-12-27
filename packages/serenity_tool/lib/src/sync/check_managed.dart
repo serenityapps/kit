@@ -4,6 +4,7 @@ import '../check/check.dart';
 import '../files.dart';
 import '../finding.dart';
 import '../kit.dart';
+import '../lockfile.dart';
 import 'app_config.dart';
 import 'derive.dart';
 import 'plan.dart';
@@ -35,9 +36,13 @@ List<Finding> managedFiles(Project project, KitRules rules, String app) {
   }
 }
 
-/// `check`: a permission `serenity.yaml` lists that another key already
-/// derives, or `ios.background_modes` repeating `audio.background` (ARC-12).
-List<Finding> derivedDuplicates(String projectDir) {
+/// `check`: a permission `serenity.yaml` lists that another key (or, for a
+/// billing app, [billingPackage] in [lock]) already derives, or
+/// `ios.background_modes` repeating `audio.background` (ARC-12).
+List<Finding> derivedDuplicates(
+  String projectDir,
+  Map<String, LockedPackage> lock,
+) {
   if (!File(join(projectDir, 'serenity.yaml')).existsSync()) return const [];
   final AppConfig config;
   try {
@@ -45,7 +50,13 @@ List<Finding> derivedDuplicates(String projectDir) {
   } on ToolException catch (e) {
     return [Finding('serenity-yaml', e.message)];
   }
-  final derived = {for (final p in derivedPermissions(config)) p.fullName};
+  final derived = {
+    for (final p in derivedPermissions(
+      config,
+      billing: sellsThroughStores(lock),
+    ))
+      p.fullName,
+  };
   return [
     for (final p in config.androidPermissions)
       if (derived.contains(p.fullName))

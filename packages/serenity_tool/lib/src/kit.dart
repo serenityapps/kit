@@ -20,6 +20,8 @@ class KitRules {
     required this.networkDependencyExceptions,
     required this.bannedEntryPoints,
     required this.foundationAllowlist,
+    required this.forbiddenNativeAndroid,
+    required this.allowedVia,
     required this.lock,
   });
 
@@ -36,6 +38,7 @@ class KitRules {
     final versionsPolicyPath = join(versions, 'policy.yaml');
     final platform = readYamlMap(platformPath);
     final policy = readYamlMap(policyPath);
+    final forbiddenNative = mapAt(policy, 'forbidden_native', policyPath);
     return KitRules._(
       dir: versions,
       policyDir: dir,
@@ -79,6 +82,15 @@ class KitRules {
         for (final v in listAt(policy, 'foundation_allowlist', policyPath))
           v.toString(),
       },
+      forbiddenNativeAndroid: [
+        for (final v in listAt(forbiddenNative, 'android', policyPath))
+          v.toString(),
+      ],
+      allowedVia: _entries(
+        forbiddenNative,
+        'allowed_via',
+        '$policyPath forbidden_native',
+      ),
       lock: readLock(join(versions, 'pubspec.lock')),
     );
   }
@@ -103,6 +115,16 @@ class KitRules {
 
   /// The only packages `serenity_time`/`serenity_text` may depend on.
   final Set<String> foundationAllowlist;
+
+  /// `forbidden_native.android`: Maven groups (or `group:artifact` prefixes)
+  /// `build-android` fails on (PLATFORM §3.3).
+  final List<String> forbiddenNativeAndroid;
+
+  /// `forbidden_native.allowed_via`: narrow exceptions to
+  /// [forbiddenNativeAndroid] (`{parent, requires, android, decision}`), which
+  /// `build-android` honours only under `parent` in apps whose lock has
+  /// `requires`, and only when the base and head kit both list them.
+  final List<Map<String, Object?>> allowedVia;
   final Map<String, LockedPackage> lock;
 
   /// Whether [allowlist] (`all` or a list of app ids per package) lets [app]

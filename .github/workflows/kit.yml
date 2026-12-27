@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: serenityapps/workflows/.github/workflows/ci.yml@95c2446f9839243010748915a44f79755c0db3ca
+    uses: serenityapps/workflows/.github/workflows/ci.yml@c2297209847acab9660fdf98558bdf25450f8379
     permissions:
       contents: read
     with:
@@ -37,13 +37,13 @@ jobs:
   catalog-android:
     needs: [ci, detect]
     if: needs.detect.outputs.catalog == 'true'
-    uses: serenityapps/workflows/.github/workflows/build-android.yml@95c2446f9839243010748915a44f79755c0db3ca
+    uses: serenityapps/workflows/.github/workflows/build-android.yml@c2297209847acab9660fdf98558bdf25450f8379
     permissions:
       contents: read
     with:
       app-path: catalog
 
   lint:
-    uses: serenityapps/workflows/.github/workflows/lint-workflows.yml@95c2446f9839243010748915a44f79755c0db3ca
+    uses: serenityapps/workflows/.github/workflows/lint-workflows.yml@c2297209847acab9660fdf98558bdf25450f8379
     permissions:
       contents: read

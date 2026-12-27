@@ -6,6 +6,8 @@ import '../check/check.dart';
 import '../files.dart';
 import '../finding.dart';
 import '../kit.dart';
+import '../lockfile.dart';
+import '../sync/derive.dart' show sellsThroughStores;
 import '../sync/plan.dart';
 import '../sync/render.dart';
 import '../sync/sync_command.dart' show absolute;
@@ -48,7 +50,14 @@ const bannedTitleWords = [
 
 /// The kit's store table, `templates/store/store.yaml`.
 class StoreTable {
-  StoreTable._(this.dir, this.seller, this.locales, this.orgBlock);
+  StoreTable._(
+    this.dir,
+    this.seller,
+    this.locales,
+    this.orgBlock,
+    this.orgBlockBilling,
+    this.orgBlockBillingPlay,
+  );
 
   /// Reads the table of the kit at [kitDir].
   factory StoreTable.load(String kitDir) {
@@ -69,12 +78,17 @@ class StoreTable {
             ),
           ),
       },
-      {
-        for (final e in mapAt(y, 'org_block', path).entries)
-          e.key: e.value.toString(),
-      },
+      _blocks(y, 'org_block', path),
+      _blocks(y, 'org_block_billing', path),
+      _blocks(y, 'org_block_billing_play', path),
     );
   }
+
+  static Map<String, String> _blocks(
+    Map<String, Object?> y,
+    String key,
+    String path,
+  ) => {for (final e in mapAt(y, key, path).entries) e.key: e.value.toString()};
 
   /// Whether the kit at [kitDir] has a store table.
   static bool exists(String kitDir) =>
@@ -83,7 +97,16 @@ class StoreTable {
   final String dir;
   final String seller;
   final Map<String, ({String play, String appStore})> locales;
+
+  /// Locale → org block of an app that sells nothing (no `serenity_billing`).
   final Map<String, String> orgBlock;
+
+  /// Locale → org block of a `serenity_billing` app's App Store listing.
+  final Map<String, String> orgBlockBilling;
+
+  /// Locale → org block of a `serenity_billing` app's Play listing, whose
+  /// data line names Google Play's billing library (kit ADR 0008).
+  final Map<String, String> orgBlockBillingPlay;
 }
 
 Map<String, Object?> _map(Object? v, String where) {
@@ -168,6 +191,9 @@ StorePlan planStore(String projectDir, String kitDir, String app) {
   ];
   final listing = Listing.read(projectDir, appLocales);
   final values = {'app.repo': app, 'seller': table.seller};
+  final lockPath = join(projectDir, 'pubspec.lock');
+  final billing =
+      File(lockPath).existsSync() && sellsThroughStores(readLock(lockPath));
   final findings = <Finding>[];
   final files = <PlannedFile>[];
   void limit(String locale, String field, String text, int max) {
@@ -191,9 +217,25 @@ StorePlan planStore(String projectDir, String kitDir, String app) {
         '(locales and org_block)',
       );
     }
-    final full =
-        '${l.full}\n\n'
-        '${render(org, values, '${table.dir}/store.yaml org_block.$locale')}';
+    // The org block per store (kit ADR 0008): an app that sells nothing gets
+    // org_block; a billing app's Play listing names Google Play's billing
+    // library, its App Store listing doesn't.
+    String full({required bool play}) {
+      final (key, blocks) = !billing
+          ? ('org_block', table.orgBlock)
+          : play
+          ? ('org_block_billing_play', table.orgBlockBillingPlay)
+          : ('org_block_billing', table.orgBlockBilling);
+      final block = blocks[locale];
+      if (block == null) {
+        throw ToolException(
+          'kit templates/store/store.yaml has no $key.$locale',
+        );
+      }
+      return '${l.full}\n\n'
+          '${render(block, values, '${table.dir}/store.yaml $key.$locale')}';
+    }
+
     for (final (field, text) in [
       ('title', l.title),
       ('subtitle', l.subtitle),
@@ -212,17 +254,18 @@ StorePlan planStore(String projectDir, String kitDir, String app) {
     if (listing.play) {
       limit(locale, 'title (Play)', l.title, playTitleMax);
       limit(locale, 'short', l.short, playShortMax);
+      final playFull = full(play: true);
       limit(
         locale,
         'full description (Play, with the org block)',
-        full,
+        playFull,
         playFullMax,
       );
       final dir = 'fastlane/metadata/android/${folders.play}';
       files.addAll([
         PlannedFile('$dir/title.txt', l.title),
         PlannedFile('$dir/short_description.txt', l.short),
-        PlannedFile('$dir/full_description.txt', full),
+        PlannedFile('$dir/full_description.txt', playFull),
       ]);
     }
     if (listing.appStore) {
@@ -233,10 +276,11 @@ StorePlan planStore(String projectDir, String kitDir, String app) {
         );
       }
       limit(locale, 'subtitle', l.subtitle ?? '', appStoreSubtitleMax);
+      final appStoreFull = full(play: false);
       limit(
         locale,
         'description (App Store, with the org block)',
-        full,
+        appStoreFull,
         appStoreDescriptionMax,
       );
       final keywords = l.keywords;
@@ -267,7 +311,7 @@ StorePlan planStore(String projectDir, String kitDir, String app) {
         PlannedFile('$dir/name.txt', l.title),
         if (l.subtitle != null) PlannedFile('$dir/subtitle.txt', l.subtitle),
         if (keywords != null) PlannedFile('$dir/keywords.txt', keywords),
-        PlannedFile('$dir/description.txt', full),
+        PlannedFile('$dir/description.txt', appStoreFull),
       ]);
     }
   }

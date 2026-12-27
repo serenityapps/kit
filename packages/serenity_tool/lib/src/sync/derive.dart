@@ -159,7 +159,7 @@ class Derived {
       }
     }
 
-    derivedPermissions(config).forEach(add);
+    derivedPermissions(config, billing: sellsThroughStores(lock)).forEach(add);
     config.androidPermissions.forEach(add);
     final components = [
       if (config.audioBackground) ...?table.components['audio.background'],
@@ -231,9 +231,36 @@ class Derived {
   final Map<String, List<String>> switches;
 }
 
+/// The kit package an app depends on to sell the supporter purchase through
+/// the stores (kit ADR 0008). Its entry in the app's `pubspec.lock` is the one
+/// opt-in signal: sync derives the billing permissions from it, `store` picks
+/// the reworded data line, and `build-android` applies `policy.yaml
+/// forbidden_native.allowed_via` only then.
+const billingPackage = 'serenity_billing';
+
+/// The Maven module whose subtree `forbidden_native.allowed_via` may except.
+const billingParent = 'com.android.billingclient:billing';
+
+/// Whether the app lock [lock] opts in to store billing ([billingPackage]).
+bool sellsThroughStores(Map<String, LockedPackage> lock) =>
+    lock.containsKey(billingPackage);
+
+/// What Google Play Billing Library 9.1.0 (from `in_app_purchase_android`
+/// 0.5.5) adds to the merged manifest; the maintainer kept billing on
+/// 2026-12-27 ("Keep billing, reword text", kit ADR 0008).
+const billingPermissions = [
+  AndroidPermission('com.android.vending.BILLING'),
+  AndroidPermission('INTERNET'),
+  AndroidPermission('ACCESS_NETWORK_STATE'),
+];
+
 /// The Android permissions [config]'s keys derive, before the app's own list
-/// (PLATFORM §6 table).
-List<AndroidPermission> derivedPermissions(AppConfig config) => [
+/// (PLATFORM §6 table); [billing] adds [billingPermissions].
+List<AndroidPermission> derivedPermissions(
+  AppConfig config, {
+  bool billing = false,
+}) => [
+  if (billing) ...billingPermissions,
   if (config.audioBackground) ...const [
     AndroidPermission('FOREGROUND_SERVICE'),
     AndroidPermission('FOREGROUND_SERVICE_MEDIA_PLAYBACK'),
