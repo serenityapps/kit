@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:serenity_time/serenity_time.dart';
 
-import '../architecture/result.dart';
 import '../shell/support_actions.dart';
 import '../storage/pref_codec.dart';
 import '../storage/prefs.dart';
