@@ -151,6 +151,43 @@ void main() {
     expect(find.text(r'Support · R$ 9,90 once'), findsOneWidget);
   });
 
+  testWidgets('cold start: asks for the price once it becomes eligible', (
+    tester,
+  ) async {
+    final s = _Setup(
+      support: FakeSupportActions(
+        availability: SupportAvailability.loading,
+        price: null,
+      ),
+    );
+    // Day 2 of use with 10 minutes, but the launch's session (the 3rd) is
+    // counted only after the first build, as UsageTracker.start does.
+    await s.policy.startSession();
+    s.clock.elapse(const Duration(days: 1));
+    await s.policy.startSession();
+    await s.policy.addUsage(const Duration(minutes: 10));
+    await _pump(tester, s);
+    expect(s.policy.eligible, isFalse);
+    expect(s.support.calls, isEmpty);
+
+    await s.policy.startSession();
+    expect(s.policy.eligible, isTrue);
+    s.idle.value = false; // the screen's next idle change runs the check
+    await tester.pump();
+    expect(s.support.calls, ['refresh']);
+    s.idle.value = true;
+    await tester.pump();
+    expect(s.support.calls, ['refresh'], reason: 'asked once per visit');
+    expect(_card, findsNothing);
+
+    s.support.update(
+      availability: SupportAvailability.available,
+      price: r'R$ 9,90',
+    );
+    await tester.pump();
+    expect(find.text(r'Support · R$ 9,90 once'), findsOneWidget);
+  });
+
   testWidgets('never to a supporter, and gone after a purchase', (
     tester,
   ) async {

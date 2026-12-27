@@ -50,16 +50,14 @@ class _SupportPromptSlotState extends State<SupportPromptSlot> {
   bool _showing = false;
   bool _done = false;
 
+  /// The price was asked for once already in this visit.
+  bool _askedForPrice = false;
+
   @override
   void initState() {
     super.initState();
     widget.isIdle.addListener(_check);
     widget.supporter.addListener(_check);
-    if (widget.policy.eligible &&
-        !widget.supporter.isSupporter &&
-        widget.supporter.availability != SupportAvailability.available) {
-      unawaited(widget.supporter.refresh()); // the card waits for the price
-    }
     _check();
   }
 
@@ -95,6 +93,7 @@ class _SupportPromptSlotState extends State<SupportPromptSlot> {
       if (widget.supporter.isSupporter) _close();
       return;
     }
+    _askForPriceOnceEligible();
     final show = widget.policy.shouldShow(
       isSupporter: widget.supporter.isSupporter,
       storeHasPrice: _storeHasPrice,
@@ -103,6 +102,24 @@ class _SupportPromptSlotState extends State<SupportPromptSlot> {
     if (!show) return;
     _record(widget.policy.markShown());
     setState(() => _showing = true);
+  }
+
+  /// The card waits for the store's price. It is asked for the first time
+  /// the policy allows the card, which on a cold start is usually after the
+  /// first build: the launch's session is counted asynchronously. Asked in a
+  /// microtask, because this can run during a build and the answer notifies
+  /// every listener of [SupportPromptSlot.supporter].
+  void _askForPriceOnceEligible() {
+    if (_askedForPrice ||
+        !widget.policy.eligible ||
+        widget.supporter.isSupporter ||
+        widget.supporter.availability == SupportAvailability.available) {
+      return;
+    }
+    _askedForPrice = true;
+    scheduleMicrotask(() {
+      if (mounted && !_done) unawaited(widget.supporter.refresh());
+    });
   }
 
   void _close() {
