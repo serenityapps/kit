@@ -1,5 +1,5 @@
 # What may ship. Code-owned by the maintainer once store setup starts (roadmap/specs/PLATFORM.md §3.1, §7.11).
-workflows_sha: c2297209847acab9660fdf98558bdf25450f8379   # serenityapps/workflows (build-android: Play Billing allowed_via exception, Java 21)
+workflows_sha: c8c65eaca84c80d17a218332977126571cc833e9   # serenityapps/workflows (build-android: Play Billing allowed_via exception, Java 21)
 network_apps: []                # {app, feature, adr}; empty: ANTI-FEATURES 19
 app_direct_dependencies:        # third-party packages an app may list itself; version still from kit/pubspec.lock
   intl: all

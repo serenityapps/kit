@@ -4,6 +4,10 @@ One changelog for every kit package; all packages share one version.
 
 ## 0.3.0 (unreleased)
 
+### workflows pin (base-run managed files)
+- `workflows_sha` moves to c8c65ea (workflows #7): the dual-SHA base run reports `managed-file` differences without failing; the head run still enforces them.
+
+
 ### workflows pin
 - `workflows_sha` and `kit.yml` move to workflows 95c2446: build-android size, permission, exported-component and forbidden-native checks; emulator integration tests.
 - `workflows_sha` and `kit.yml` move to workflows c229720: `build-android` applies `forbidden_native.allowed_via` (modules allowed only under `com.android.billingclient:billing`, only in apps whose lock has `serenity_billing`, only when base and head kit both list them); Gradle on Java 21 in `build-android` and `integration-test`.
