@@ -39,10 +39,15 @@ class UsageTracker with WidgetsBindingObserver {
   }
 
   /// Records time so far without stopping, for example before the policy
-  /// is asked.
-  Future<void> checkpoint() async {
-    await _flush();
-    _resumedAt = _clock.now();
+  /// is asked. Timing restarts at the same instant the recorded stretch
+  /// ends, so the time the write takes still counts; in the background it
+  /// only waits for earlier writes.
+  Future<void> checkpoint() {
+    final since = _resumedAt;
+    if (since == null) return _pending;
+    final now = _clock.now();
+    _resumedAt = now;
+    return _queue(() => _policy.addUsage(now.difference(since)));
   }
 
   @override
