@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:serenity_core/serenity_core.dart';
@@ -90,6 +92,51 @@ void main() {
     expect(policy.usage, const Duration(minutes: 5));
   });
 
+  test('checkpoint keeps the time its write takes', () async {
+    final clock = FakeClock();
+    final store = _GatedStore();
+    final policy = _policy(clock, stores: _stores(store));
+    final tracker = UsageTracker(policy, clock: clock);
+    await tracker.start();
+
+    clock.elapse(const Duration(minutes: 5));
+    store.hold();
+    final written = tracker.checkpoint();
+    clock.elapse(const Duration(minutes: 2)); // the write is still pending
+    store.release();
+    await written;
+    expect(policy.usage, const Duration(minutes: 5));
+
+    clock.elapse(const Duration(minutes: 1));
+    await tracker.stop();
+    expect(policy.usage, const Duration(minutes: 8));
+  });
+
+  test('checkpoint pending across a pause counts no background time', () async {
+    final clock = FakeClock(start: DateTime(2026, 3, 1, 9));
+    final store = _GatedStore();
+    final policy = _policy(clock, stores: _stores(store));
+    final tracker = UsageTracker(policy, clock: clock);
+    await tracker.start();
+
+    clock.elapse(const Duration(minutes: 4));
+    store.hold();
+    final written = tracker.checkpoint();
+    clock.elapse(const Duration(minutes: 1));
+    tracker.didChangeAppLifecycleState(AppLifecycleState.paused);
+    store.release();
+    await written;
+
+    clock.elapse(const Duration(hours: 1)); // in background
+    await tracker.checkpoint(); // in the background: adds nothing
+    expect(policy.usage, const Duration(minutes: 5));
+    tracker.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    clock.elapse(const Duration(minutes: 2));
+    await tracker.stop();
+    expect(policy.usage, const Duration(minutes: 7));
+    expect(policy.sessions, 2); // back after an hour: a new session
+  });
+
   test('a failed write does not block the next ones', () async {
     final clock = FakeClock();
     final stores = memoryKeyValueStores();
@@ -102,6 +149,27 @@ void main() {
     await tracker.stop();
     expect(policy.usage, const Duration(minutes: 4));
   });
+}
+
+KeyValueStores _stores(KeyValueStore backedUp) => KeyValueStores(
+  backedUp: backedUp,
+  deviceLocal: MemoryKeyValueStore(),
+  session: MemoryKeyValueStore(),
+);
+
+/// A store whose int writes wait while [hold] is on, until [release].
+class _GatedStore extends MemoryKeyValueStore {
+  Completer<void>? _gate;
+
+  void hold() => _gate = Completer<void>();
+
+  void release() => _gate?.complete();
+
+  @override
+  Future<Result<void>> setInt(String key, int value) async {
+    await _gate?.future;
+    return super.setInt(key, value);
+  }
 }
 
 /// A store whose int writes land only after a delay, like a disk-backed one.
