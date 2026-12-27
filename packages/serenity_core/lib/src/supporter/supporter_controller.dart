@@ -7,14 +7,20 @@ import '../architecture/result.dart';
 import '../shell/support_actions.dart';
 import '../storage/pref_codec.dart';
 import '../storage/prefs.dart';
+import 'no_store_supporter_store.dart';
 import 'supporter_store.dart';
 
 /// [SupportActions] on a [SupporterStore]: Settings → Support and rate and
 /// the supporter card read it. Remembers a supporter in backed-up prefs, so
 /// the card never shows to one, also after a restore of the phone.
+///
+/// [store] defaults to [NoStoreSupporterStore]: it [sellsNothing], so no
+/// price, no card and no store call. An app
+/// that sells the supporter purchase passes serenity_billing's
+/// `InAppPurchaseSupporterStore`.
 class SupporterController extends ChangeNotifier implements SupportActions {
   SupporterController({
-    required SupporterStore store,
+    SupporterStore store = const NoStoreSupporterStore(),
     required Prefs prefs,
     required Clock clock,
     this.restoreWait = const Duration(seconds: 5),
@@ -46,9 +52,12 @@ class SupporterController extends ChangeNotifier implements SupportActions {
   bool _loadFailed = false;
 
   @override
+  bool get sellsNothing => _store.sellsNothing;
+
+  @override
   SupportAvailability get availability => _product != null
       ? SupportAvailability.available
-      : (_loadFailed && !_loading
+      : ((_loadFailed && !_loading) || sellsNothing
             ? SupportAvailability.unavailable
             : SupportAvailability.loading);
 
@@ -66,7 +75,7 @@ class SupporterController extends ChangeNotifier implements SupportActions {
 
   @override
   Future<void> refresh() async {
-    if (_loading) return;
+    if (_loading || sellsNothing) return; // nothing to ask the store for
     _loading = true;
     notifyListeners();
     final loaded = await _store.loadProduct();

@@ -56,6 +56,10 @@
   "@supportExplainer": {
     "description": "Text at the top of Support and rate. No guilt, no pressure."
   },
+  "supportFreeApp": "This app is free, with no ads and no tracking.",
+  "@supportFreeApp": {
+    "description": "The one line on Support and rate when the app sells nothing (no supporter purchase): it is simply free. Calm, no guilt, no request."
+  },
   "supportOnce": "Support · {price} once",
   "@supportOnce": {
     "description": "Button and row that buys the one-time supporter purchase. {price} is the store's local price, for example \"US$ 2.99\".",

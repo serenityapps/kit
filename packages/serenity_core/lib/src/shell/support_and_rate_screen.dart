@@ -11,7 +11,9 @@ import 'support_actions.dart';
 /// Settings → Support and rate (PLATFORM §7.5): "Support · <price> once",
 /// "Rate on Google Play" / "Rate on the App Store" (a page the user asked
 /// for; never the in-app review prompt), "Restore purchase". Always
-/// reachable, whatever the supporter card did.
+/// reachable, whatever the supporter card did. An app that sells nothing
+/// ([SupportActions.sellsNothing]) gets one calm line that it is free and
+/// Rate: no purchase row, no Restore, no store call.
 class SupportAndRateScreen extends StatefulWidget {
   const SupportAndRateScreen({super.key, required this.services});
 
@@ -32,7 +34,8 @@ class _SupportAndRateScreenState extends State<SupportAndRateScreen> {
   @override
   void initState() {
     super.initState();
-    if (_support.availability != SupportAvailability.available &&
+    if (!_support.sellsNothing &&
+        _support.availability != SupportAvailability.available &&
         !_support.isSupporter) {
       _support.refresh();
     }
@@ -83,6 +86,27 @@ class _SupportAndRateScreenState extends State<SupportAndRateScreen> {
         builder: (context, _) {
           final s = _support;
           final status = _status(l);
+          final rate = canRate
+              ? SettingsRow.link(
+                  title: ratesOnAppStore
+                      ? l.rateOnAppStore
+                      : l.rateOnGooglePlay,
+                  external: true,
+                  onTap: _rate,
+                )
+              : null;
+          final statusLine = status == null
+              ? null
+              : Semantics(liveRegion: true, child: ShellParagraph(status));
+          if (s.sellsNothing) {
+            return ListView(
+              children: [
+                ShellParagraph(l.supportFreeApp, muted: true),
+                ?rate,
+                ?statusLine,
+              ],
+            );
+          }
           return ListView(
             children: [
               ShellParagraph(l.supportExplainer, muted: true),
@@ -103,20 +127,12 @@ class _SupportAndRateScreenState extends State<SupportAndRateScreen> {
                     muted: true,
                   ),
                 },
-              if (canRate)
-                SettingsRow.link(
-                  title: ratesOnAppStore
-                      ? l.rateOnAppStore
-                      : l.rateOnGooglePlay,
-                  external: true,
-                  onTap: _rate,
-                ),
+              ?rate,
               SettingsRow.link(
                 title: l.restorePurchase,
                 onTap: s.pending ? null : () => _ask(s.restore),
               ),
-              if (status != null)
-                Semantics(liveRegion: true, child: ShellParagraph(status)),
+              ?statusLine,
             ],
           );
         },

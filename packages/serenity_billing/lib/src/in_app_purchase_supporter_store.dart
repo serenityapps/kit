@@ -2,11 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:serenity_core/serenity_core.dart';
 
-import '../architecture/log.dart';
-import '../architecture/result.dart';
-import '../native/in_app_purchase_port.dart';
-import 'supporter_store.dart';
+import 'native/in_app_purchase_port.dart';
 
 /// The calls [InAppPurchaseSupporterStore] makes on `in_app_purchase`.
 abstract interface class BillingPort {
@@ -43,6 +41,10 @@ class InAppPurchaseSupporterStore implements SupporterStore {
   final _updates = StreamController<PurchaseUpdate>.broadcast();
   late final StreamSubscription<List<PurchaseDetails>> _subscription;
   ProductDetails? _details;
+
+  /// It sells the supporter product, even while the store is unreachable.
+  @override
+  bool get sellsNothing => false;
 
   @override
   Stream<PurchaseUpdate> get updates => _updates.stream;

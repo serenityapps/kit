@@ -46,6 +46,12 @@ final class StoreUnavailable implements Exception {
 /// The one-time, non-consumable supporter purchase. No receipt server: the
 /// purchase unlocks nothing, so the device's word is enough.
 abstract interface class SupporterStore {
+  /// True only for a store that offers no supporter product at all (core's
+  /// `NoStoreSupporterStore`): Support and rate then shows a calm "this app
+  /// is free" line instead of a purchase row and Restore. A real store
+  /// answers false, also while it is offline or the product isn't set up.
+  bool get sellsNothing;
+
   /// Asks the store for the product and its local price.
   Future<Result<SupporterProduct>> loadProduct();
 

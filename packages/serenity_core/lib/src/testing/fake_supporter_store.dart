@@ -12,9 +12,13 @@ class FakeSupporterStore implements SupporterStore {
       id: 'org.serenityapps.test.supporter',
       price: 'US\$ 2.99',
     ),
+    this.sellsNothing = false,
   });
 
   SupporterProduct? product;
+
+  @override
+  bool sellsNothing;
 
   /// When set, [buy] and [restore] fail with it.
   Exception? error;

@@ -1,6 +1,6 @@
 import 'package:in_app_purchase/in_app_purchase.dart';
 
-import '../supporter/in_app_purchase_supporter_store.dart';
+import '../in_app_purchase_supporter_store.dart';
 
 /// Adapter: [BillingPort] on the `in_app_purchase` plugin.
 class InAppPurchasePort implements BillingPort {

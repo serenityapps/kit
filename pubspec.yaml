@@ -11,6 +11,7 @@ workspace:
   - packages/serenity_text
   - packages/serenity_ui
   - packages/serenity_core
+  - packages/serenity_billing
   - packages/serenity_versions
   - packages/serenity_tool
   - packages/serenity_test

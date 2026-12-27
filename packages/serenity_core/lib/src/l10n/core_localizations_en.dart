@@ -53,6 +53,9 @@ class CoreLocalizationsEn extends CoreLocalizations {
       'This app is free, with no ads and no tracking. A one-time purchase supports its development. It unlocks nothing extra.';
 
   @override
+  String get supportFreeApp => 'This app is free, with no ads and no tracking.';
+
+  @override
   String supportOnce(String price) {
     return 'Support · $price once';
   }
