@@ -35,6 +35,13 @@ void main() => runApp(
 - Tokens: `SerenityColors` (light, dark, high contrast light and dark), `SerenityTypography`, `SerenitySpacing`, `SerenityRadius`.
 - `SerenityApp`, `SerenityTheme`, `SerenityScaffold`, `SerenityButton`, `SerenityListTile`.
 
+## Timer components (W5)
+- `TimerReadout`: giant `m:ss` / `h:mm:ss` in tabular figures, rounded up to whole seconds, scaled to fit; one screen-reader node ("12 seconds left"), never a live region.
+- `TransportControls`: Start / Pause / Resume as the main button, with optional Stop, Back and Skip.
+- `Stepper`: − / + on a whole number (milliseconds for 0.5 s steps); hold to repeat; adjustable with a screen reader.
+
+Their texts are parameters; `serenity_core`'s `TimerStrings` (`spokenTimeLeft`, `transportLabels`, `stepperDecrease`/`stepperIncrease`) gives them in en, pt and es. Goldens live in `test/goldens/` (light, dark, 2× text, high-contrast dark, right-to-left).
+
 ## Accessibility guarantees (tested in CI)
 - Text roles reach 4.5:1 contrast (7:1 in high contrast); focus ring and outlines 3:1.
 - Touch targets at least 48 x 48; every control has a screen-reader label.

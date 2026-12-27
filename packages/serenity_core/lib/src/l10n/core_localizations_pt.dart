@@ -194,4 +194,81 @@ class CoreLocalizationsPt extends CoreLocalizations {
 
   @override
   String get noThanks => 'Não, obrigado';
+
+  @override
+  String durationHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas',
+      one: '1 hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count segundos',
+      one: '1 segundo',
+      zero: '0 segundos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationJoin2(String first, String second) {
+    return '$first e $second';
+  }
+
+  @override
+  String durationJoin3(String first, String second, String third) {
+    return '$first, $second e $third';
+  }
+
+  @override
+  String timeLeft(String time) {
+    return 'Tempo restante: $time';
+  }
+
+  @override
+  String get transportStart => 'Iniciar';
+
+  @override
+  String get transportPause => 'Pausar';
+
+  @override
+  String get transportResume => 'Retomar';
+
+  @override
+  String get transportStop => 'Parar';
+
+  @override
+  String get transportSkip => 'Pular para o próximo';
+
+  @override
+  String get transportBack => 'Voltar ao início';
+
+  @override
+  String stepperDecrease(String name) {
+    return 'Diminuir $name';
+  }
+
+  @override
+  String stepperIncrease(String name) {
+    return 'Aumentar $name';
+  }
 }

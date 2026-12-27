@@ -438,6 +438,90 @@ abstract class CoreLocalizations {
   /// In en, this message translates to:
   /// **'No thanks'**
   String get noThanks;
+
+  /// Spoken part of a duration: whole hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String durationHours(int count);
+
+  /// Spoken part of a duration: whole minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String durationMinutes(int count);
+
+  /// Spoken part of a duration: whole seconds. Keep the =0 form: in Portuguese, plural rules would read 0 as singular.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 seconds} =1{1 second} other{{count} seconds}}'**
+  String durationSeconds(int count);
+
+  /// Joins two parts of a spoken duration: "1 minute 5 seconds".
+  ///
+  /// In en, this message translates to:
+  /// **'{first} {second}'**
+  String durationJoin2(String first, String second);
+
+  /// Joins three parts of a spoken duration: "1 hour 2 minutes 5 seconds".
+  ///
+  /// In en, this message translates to:
+  /// **'{first} {second} {third}'**
+  String durationJoin3(String first, String second, String third);
+
+  /// What screen readers say for a timer's readout: the time left.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String timeLeft(String time);
+
+  /// Timer control: start the timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get transportStart;
+
+  /// Timer control: pause the running timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get transportPause;
+
+  /// Timer control: continue the paused timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get transportResume;
+
+  /// Timer control: stop the timer (an Undo toast follows).
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get transportStop;
+
+  /// Timer control: jump to the next phase.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip to next'**
+  String get transportSkip;
+
+  /// Timer control: go back to the start of the current phase.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to start'**
+  String get transportBack;
+
+  /// Label of a stepper's minus button; name is the stepper's label.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease {name}'**
+  String stepperDecrease(String name);
+
+  /// Label of a stepper's plus button; name is the stepper's label.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase {name}'**
+  String stepperIncrease(String name);
 }
 
 class _CoreLocalizationsDelegate

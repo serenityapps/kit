@@ -4,6 +4,7 @@
 /// and card (SupporterStore, SupportPromptPolicy, SupportPromptSlot; the
 /// store itself is opt in, in serenity_billing),
 /// foreground usage tracking, store links, typed preferences, id generation,
+/// texts for serenity_ui's timer components ([TimerStrings]),
 /// the [Clock] from serenity_time, and the architecture basics (Result,
 /// commands, view model host, app scope, logging). Fakes for tests are in
 /// `package:serenity_core/testing.dart`.
@@ -48,4 +49,5 @@ export 'src/supporter/support_prompt_policy.dart';
 export 'src/supporter/support_prompt_slot.dart';
 export 'src/supporter/supporter_controller.dart';
 export 'src/supporter/supporter_store.dart';
+export 'src/timer_strings.dart';
 export 'src/usage_tracker.dart';
