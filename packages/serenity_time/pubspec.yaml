@@ -1,11 +1,14 @@
 name: serenity_time
-description: "Foundation layer, pure Dart: clocks, day keys, recurrence. No package:flutter."
+description: "Foundation layer, pure Dart: clocks, segment timer, day keys, recurrence, Result. No package:flutter."
 publish_to: none
 version: 0.3.0
 
 environment:
   sdk: ^3.14.0
 resolution: workspace
+
+dependencies:
+  meta: ^1.16.0
 
 dev_dependencies:
   coverage: ^1.16.2

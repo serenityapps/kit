@@ -4,8 +4,8 @@ Copyright 2026 The serenityapps contributors
 This product is licensed under the Apache License, Version 2.0.
 
 This product includes code adapted from flutter/samples
-(https://github.com/flutter/samples), lib/src/architecture/result.dart and
-lib/src/architecture/command.dart:
+(https://github.com/flutter/samples), lib/src/architecture/command.dart (and
+result.dart, which now lives in serenity_time and is re-exported here):
 
 Copyright 2024 The Flutter team. All rights reserved.
 Redistribution and use in source and binary forms, with or without modification,

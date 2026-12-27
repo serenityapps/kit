@@ -100,6 +100,7 @@ One changelog for every kit package; all packages share one version.
 - `IdGenerator` (`uuidV4()`) and `SecureIdGenerator` (RFC 4122 v4 from `Random.secure()`, no `uuid` package).
 - `package:serenity_core/testing.dart`: `SeededIdGenerator` for deterministic ids in tests.
 - Depends on `serenity_time` by path and re-exports `Clock` and `SystemClock`.
+- `Result`, `Ok` and `Error` now come from `serenity_time` (kit ADR 0009); `package:serenity_core/serenity_core.dart` still exports them.
 - `ShareService` / `SystemShareService` (PLT-9c, share_plus 13.3.1): `shareText`, `shareFile`, `shareFiles` with `ShareFile.bytes`/`.path`, an optional iPad `origin`, returning `Result<ShareOutcome>`.
 - `ClipboardService` / `SystemClipboardService`: write-only `copy(text, {sensitive})`. The `sensitive` flag goes to the `serenityapps/clipboard` channel; until core's native handler lands (PLT-20) it falls back to a plain copy and logs that.
 - `SafeLauncher` (url_launcher 6.3.3, external app only): `https`/`market`/`mailto` by default, `http`/`tel`/`sms`/`geo` only when a call allows them, every other scheme refused; `tel:`/`sms:` service codes refused; untrusted links need a confirm callback unless `confirmed: true`. Refusals are `LinkRefused(LinkRefusal)`; `SafeLauncher.check` and `isServiceCode` let a screen pick Open or Copy only.
@@ -133,6 +134,12 @@ One changelog for every kit package; all packages share one version.
 ### serenity_time
 - `Clock` (`now`, `stopwatch`, `timer`, `periodic`) and `SystemClock`, the only place that calls `DateTime.now()`, `Stopwatch()`, `Timer()` and `Timer.periodic()`.
 - `package:serenity_time/testing.dart`: `FakeClock`; `elapse(Duration)` moves wall time, its stopwatches and its pending timers together. Pure Dart, no `fake_async` (foundation packages may only depend on `intl`, `timezone`, `meta`).
+- `SegmentClock` (PLT-32a, PLATFORM §2.3, interval-timer §8.3): the one timer engine. `Segment(duration, tag)` (zero-length segments are passed over and never current), `start`/`pause`/`resume`/`stop`, `skip`, `back` (start of the segment, or the previous one when under 2 s in), `extend`; `position` from the clock's monotonic stopwatch, `positionAt(wall)`, `boundariesFrom(position)` (`Boundary(offset, fromIndex, toIndex)`, `toIndex` null at the end); `ticks` (UI only, from `clock.periodic`), `segmentChanges`, `states` (`ClockIdle`, `ClockRunning(anchorWall, anchorElapsed)`, `ClockPaused(elapsed)`, `ClockFinished`); `snapshot()` and `SegmentClock.restore(snapshot, clock:, segments:)` returning `Result`, a running snapshot restored with the wall time since it was taken (finished if past the end). First user: breathe (BRE-4).
+- `Result`, `Ok`, `Error` moved here from `serenity_core` unchanged (kit ADR 0009), so foundation formats can return them; core re-exports them, so no caller changes. Importing `serenity_time` now shadows `dart:core`'s `Error`, as core did.
+- Depends on `meta` (foundation allowlist) for `@immutable`.
+
+#### Format changes
+- New `ClockSnapshot` v1: `{"v": 1, "state", "elapsedUs", "wallAnchor" (running only, UTC ISO-8601), "durationsUs", "extensionsUs"}`; `fromJson` returns `Result`, checks every field (1 to 100000 segments, each 0 to 7 days with extensions, elapsed fitting the state) and refuses unknown versions. Frozen fixture `packages/serenity_time/test/fixtures/formats/ClockSnapshot/v1.json`, decoded by a test forever.
 - `policy` (PLT-4b): layer rules incl. layer 3.5, Material/Cupertino imports, network APIs and `banned_entry_points`, time sources outside `SystemClock`, literal pref keys and `PrefKey` names, `lib/src/native/` ports (20 lines, no branches) and no coverage-ignore comments, public type name clashes with `package:flutter/widgets.dart` and across kit libraries, and the import-everything test.
 - `each [--changed [--base <ref>]] [--list] <cmd>` (PLT-4c): runs a command in every workspace member; `--changed` picks members whose files changed since the merge base, or that depend on one through `path:` dependencies.
 

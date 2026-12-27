@@ -4,7 +4,7 @@ Shared Flutter packages for serenityapps: design system, app core and device cap
 
 | Package | What it is |
 | --- | --- |
-| `serenity_time`, `serenity_text` | Pure-Dart foundation: clocks, number parsing and formatting, search folding |
+| `serenity_time`, `serenity_text` | Pure-Dart foundation: clocks, the `SegmentClock` timer engine, `Result`, number parsing and formatting, search folding |
 | `serenity_ui` | Design system on the widgets layer (no Material) |
 | `serenity_core` | App plumbing: Result, commands, logging, settings shell, supporter card and policy (no store) |
 | `serenity_audio` | Opt-in sound: one SoLoud engine (cues, loops, generated audio, tones, PCM) behind `AudioEngineFactory`, built without the Xiph codecs; applies core's `AudioSessionPolicy` through `audio_session`. Only apps that play sound depend on it |
