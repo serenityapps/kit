@@ -43,6 +43,9 @@ void main() => runApp(
 
 Their texts are parameters; `serenity_core`'s `TimerStrings` (`spokenTimeLeft`, `transportLabels`, `stepperDecrease`/`stepperIncrease`) and `VolumeStrings` (`volumeLabels`) give them in en, pt and es. Goldens live in `test/goldens/` (light, dark, 2× text, high-contrast dark, right-to-left).
 
+## Text field
+- `SerenityTextField`: a labelled one-line field with optional helper or error (announced when it appears), `maxLength` with a "12/40" counter (screen readers hear "28 characters left"), an optional clear button, and no autocorrect by default. `serenity_core`'s `TextFieldStrings` (`textFieldCounter`, `textFieldClear`) gives its texts in en, pt and es.
+
 ## Accessibility guarantees (tested in CI)
 - Text roles reach 4.5:1 contrast (7:1 in high contrast); focus ring and outlines 3:1.
 - Touch targets at least 48 x 48; every control has a screen-reader label.

@@ -25,6 +25,7 @@ export 'src/components/sheet.dart';
 export 'src/components/states.dart';
 export 'src/components/stepper.dart';
 export 'src/components/support_card.dart';
+export 'src/components/text_field.dart';
 export 'src/components/timer_readout.dart';
 export 'src/components/toast.dart';
 export 'src/components/transport_controls.dart';
