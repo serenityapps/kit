@@ -36,7 +36,9 @@ TextEditingController _controller(String text) {
 
 void main() {
   test('counter labels hold their texts', () {
-    const labels = TextFieldCounterLabels(shown: _shown, spoken: _spoken);
+    // Built at run time (not const), so coverage sees the constructor.
+    final shown = [_shown].single;
+    final labels = TextFieldCounterLabels(shown: shown, spoken: _spoken);
     expect(labels.shown(3, 40), '3/40');
     expect(labels.spoken(37), '37 characters left');
   });
