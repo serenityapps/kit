@@ -1,6 +1,6 @@
 # serenity_audio
 
-Opt-in sound for serenityapps (roadmap `specs/PLATFORM.md` §2.3, PLT-30, PLT-31a; kit ADR 0010). Capability layer: imports
+Opt-in sound for serenityapps (roadmap `specs/PLATFORM.md` §2.3, PLT-30, PLT-31a, PLT-31b; kit ADR 0010). Capability layer: imports
 core (and foundation through it) only. Users: interval-timer, focus-timer, metronome, tuner, white-noise,
 voice-recorder, breathe.
 
@@ -41,10 +41,71 @@ voice-recorder, breathe.
 - `SerenitySounds` (PLT-31a): `click`, `accent`, `sub`, `woodblock`, `beepShort`, `beepLong`, `workStart`,
   `restStart`, `finish`, `chime` as `SoundAsset`s (asset key `path`, `length`); `SerenitySounds.load(engine)` loads
   them (and frees what it loaded if one fails). 22.05 kHz mono 16-bit WAV, 144 KB in all.
-- The fake engine records `keepAlive` (`keptAlive`, `keepAliveCalls`) and `duckOthersDuring` (`ducks`).
+- The fake engine records `keepAlive` (`keptAlive`, `keepAliveCalls`), `duckOthersDuring` (`ducks`) and `stopAll`
+  (`stopAllCalls`), and sends `becomeNoisy()`.
 
-Later items add `AudibleSession` and `BackgroundPlayback` (PLT-31b), `SpeechRenderer` (PLT-34) and `FilePlayer`
-(PLT-38).
+- `AudibleSession` / `EngineAudibleSession(engine, background:, screen:, clock:)` (PLT-31b, ARC-08): the audible
+  background session. `start(info, controls:, keepAlive:, keepScreenOnWhile:)` shows `MediaInfo(title, subtitle,
+  playing)` on the lock screen and the media notification with the `MediaControl`s the app allows (`play`, `pause`,
+  `next`, `previous`, `stop`), starts the Android `mediaPlayback` foreground service (call it while the app is
+  visible), keeps the engine rendering while playing (`keepAlive`) and the screen on while the listenable is true
+  (core `ScreenAwake`). `update(info)` follows the display; pausing (`playing: false`) lets the engine idle, playing
+  again keeps it rendering. `events`: `play`, `pause`, `next`, `previous`, `stop` (presses), `interrupted`,
+  `resumable` (from the engine's interruptions, so none on Android under a mixing profile, which takes no focus),
+  `becomingNoisy` (headphones gone; each app decides to ignore, pause or stop). `stop()` releases everything and
+  leaves voices to the app (a last cue rings out); `stop(fade: d)` fades every voice to silence over `d`
+  (`AudioEngine.stopAll`) while the foreground service and the engine hold, so the fade is heard with the screen off.
+  A second `start` while running fails with `AudibleSessionAlreadyStarted`; a media session that won't start fails
+  with `BackgroundPlaybackUnavailable` and holds nothing (the app keeps the screen on itself).
+- It is the only caller of `keepAlive` and of `BackgroundPlayback` (PLATFORM §7.2 in one place): both are
+  `@internal`, so an app that calls them gets `invalid_use_of_internal_member` and fails `flutter analyze`.
+- `AudioServiceBackgroundPlayback(channelName:, notificationIcon:, labels:)`: `BackgroundPlayback` on
+  `audio_service` 0.18.19 (PLATFORM §2.2's pin). One per process, in the app's dependencies. The foreground service
+  stays up while paused (`androidStopForegroundOnPause: false`), so Play from the notification or after an
+  interruption never has to start a foreground service from the background (Android 12+ may refuse that); a media
+  button after the session doesn't revive it (`androidResumeOnClick: false`). Buttons: Previous, Play or Pause,
+  Next, Stop in that order, the first three in Android's compact view; every allowed action also answers headset and
+  Bluetooth buttons. Labels (content descriptions) are the app's localized strings, English otherwise. No
+  `POST_NOTIFICATIONS`: the media notification is exempt (Android 13+).
+- `AudioEngine.becomingNoisy`: `audio_session`'s becoming-noisy stream merged with removals of a headphone output
+  (wired, Bluetooth A2DP and LE, USB, hearing aid), one event per unplug (1 s window). The device fallback is needed
+  because Android sends its `ACTION_AUDIO_BECOMING_NOISY` broadcast to `audio_session` only while the app holds audio
+  focus, and the `cues` and `mixWithOthers` profiles never take it (breathe F13). It reads `AudioDeviceType`, which
+  audio_session 0.2.4 marks experimental (`lib/src/noisy.dart`).
+- `AudioEngine.stopAll(fade:)`: every voice, scheduled ones included, fades and stops (SoLoud `stopAll`).
+- `testing.dart`: `FakeAudibleSession` (records `starts`, `updates`, `stops`; `emit` scripts every `SessionEvent`,
+  `becomingNoisy` included; `keptAlive`, `screenHeld`; `startError`) and `FakeBackgroundPlayback` (`calls`, `press`).
+
+Later items add `SpeechRenderer` (PLT-34) and `FilePlayer` (PLT-38).
+
+### Background session
+
+```dart
+// AppDependencies (once per process):
+final background = AudioServiceBackgroundPlayback(channelName: l10n.playbackChannel, labels: {
+  MediaControl.play: l10n.play, MediaControl.pause: l10n.pause, MediaControl.stop: l10n.stop,
+});
+final session = EngineAudibleSession(engine, background: background, screen: screenAwake, clock: clock);
+
+// breathe, on Start with sound on:
+final started = await session.start(
+  const MediaInfo(title: 'Box breathing · Breathe in', subtitle: '4:00 left'),
+  controls: {MediaControl.pause, MediaControl.play, MediaControl.stop},
+  keepAlive: true,
+  keepScreenOnWhile: keepScreenOn,               // ValueListenable<bool>: setting && running-or-paused
+);
+if (started case Error()) { /* sounds-off path: hold ScreenAwake directly (F10) */ }
+session.events.listen((e) => switch (e) {
+  SessionEvent.pause || SessionEvent.interrupted || SessionEvent.becomingNoisy => pause(),
+  SessionEvent.play => resume(),
+  SessionEvent.stop => finish(),
+  _ => null,
+});
+// Pause: cues.cancelPending(); await session.update(info.copyWith(playing: false));
+// Finish: cues.cancelPending(); await session.stop();   white-noise Stop: await session.stop(fade: const Duration(seconds: 1));
+```
+
+The app sets `audio: {background: true}` in `serenity.yaml`; `serenity_tool sync` writes the rest (below).
 
 ```dart
 final audio = SoloudAudioEngineFactory();          // in AppDependencies
@@ -86,6 +147,28 @@ cd ../.. && dart run packages/serenity_tool/bin/serenity_tool.dart assets --writ
 ```
 
 After changing a recipe, keep the lengths in `lib/src/serenity_sounds.dart` equal to the generator's.
+
+## App setup: `audio.background`
+
+`serenity_tool sync` derives everything from `serenity.yaml audio: {background: true}` (PLATFORM §6):
+
+- Android manifest block: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK`; the
+  `com.ryanheise.audioservice.AudioService` service (`foregroundServiceType="mediaPlayback"`) and the
+  `com.ryanheise.audioservice.MediaButtonReceiver` (`MEDIA_BUTTON`), both `android:exported="false"` (SEC-08; the
+  plugin's README says `true`, which only other apps binding to the browser service, such as Android Auto or playback
+  resumption, would need). `audio_service`'s own manifest declares nothing.
+- `MainActivity : AudioServiceActivity()` (`AudioServiceFragmentActivity` exists in 0.18.19 for when an app also
+  needs a fragment activity; sync picks it once `app_lock` lands, PLT-14d).
+- iOS `UIBackgroundModes: audio`.
+
+`serenity_tool check` reports `audio-background` when `audio.background` is true and the lock has no `audio_service`,
+when one of those pieces is missing, or when `lib/` constructs `AudioServiceBackgroundPlayback` while
+`audio.background` is false. Play Console needs the `mediaPlayback` foreground-service declaration (maintainer, at
+store setup).
+
+`audio_service` depends on `flutter_cache_manager` (and so on `http`, `sqflite`) to download art from an http(s)
+`MediaItem.artUri`. We never set art and never pass a cache manager: `artUri` and `cacheManager` are
+`policy.yaml banned_entry_points`, and audio apps never declare `INTERNET`.
 
 ## Build: no Xiph codecs
 
@@ -141,6 +224,7 @@ What an Android or iOS build compiles in with `no_xiph_libs: true` (from the hoo
 | pffft | FFT | FFTPACK (BSD-style) | allowed (BSD) | registered (required in binaries) |
 | Sonic | `soloud_timestretch.cpp` | Apache-2.0 | allowed | registered with the full licence text |
 | audio_session | package | MIT | allowed | its LICENSE, by Flutter |
+| audio_service (PLT-31b) and its audio_service_platform_interface, audio_service_web, flutter_cache_manager, sqflite, synchronized, js | packages | MIT, BSD | allowed (`check`'s licence scan) | their LICENSE files, by Flutter |
 
 Not compiled with `no_xiph_libs`: libogg, libvorbis, opus and libFLAC (BSD-3, Xiph), and the VST3 SDK (MIT,
 desktop only, opt in). The `openmpt` source is excluded by the hook.

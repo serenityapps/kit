@@ -140,9 +140,23 @@ abstract interface class AudioEngine {
   /// sounds.
   void stop(Voice voice, {Duration fade = Duration.zero});
 
+  /// Stops every voice, scheduled ones included, over [fade] (each fades to
+  /// silence, then stops). A voice started during the fade is not stopped.
+  /// `AudibleSession.stop(fade:)` uses it for the stop fade; a
+  /// `CueScheduler` still counts its voices until it is cancelled.
+  void stopAll({Duration fade = Duration.zero});
+
   /// Calls, alarms and other apps taking the audio. Not emitted for
   /// [AudioSessionPolicy.mixWithOthers] on Android, which takes no focus.
   Stream<AudioInterruption> get interruptions;
+
+  /// Audio is about to come out of the speaker because headphones (wired,
+  /// Bluetooth, USB, a hearing aid) went away (PLATFORM §2.3, round 3b,
+  /// audio request 1). From `audio_session`'s becoming-noisy stream, and on
+  /// Android also from a headphone output being removed, since Android sends
+  /// its becoming-noisy broadcast only while the app holds audio focus and
+  /// mixing profiles never take it. One event per unplug.
+  Stream<void> get becomingNoisy;
 
   /// Stops every voice, closes the output device and releases the session.
   Future<void> dispose();

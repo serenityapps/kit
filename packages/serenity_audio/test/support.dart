@@ -160,6 +160,9 @@ class FakeSoloud implements SoloudCalls {
     final e = stopFutureError;
     return e == null ? Future.value() : Future.error(e);
   }
+
+  @override
+  void stopAll(Duration fade) => _call('stopAll(${fade.inMilliseconds})');
 }
 
 /// An `audio_session` stand-in.
@@ -213,5 +216,20 @@ class FakeSessionPort implements SessionPort {
   @override
   Stream<AudioInterruptionEvent> get interruptions => interruptionEvents.stream;
 
-  Future<void> close() => interruptionEvents.close();
+  final noisyEvents = StreamController<void>.broadcast(sync: true);
+  final removedEvents = StreamController<Set<AudioDevice>>.broadcast(
+    sync: true,
+  );
+
+  @override
+  Stream<void> get becomingNoisy => noisyEvents.stream;
+
+  @override
+  Stream<Set<AudioDevice>> get devicesRemoved => removedEvents.stream;
+
+  Future<void> close() async {
+    await interruptionEvents.close();
+    await noisyEvents.close();
+    await removedEvents.close();
+  }
 }

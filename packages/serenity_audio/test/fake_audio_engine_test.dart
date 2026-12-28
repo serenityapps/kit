@@ -138,6 +138,25 @@ void main() {
     expect(() => e.duckOthersDuring(Duration.zero), throwsStateError);
   });
 
+  test('stopAll stops every voice and is recorded; becomeNoisy reaches '
+      'listeners', () async {
+    final e = await open();
+    final s = ((await e.loadAsset('a.wav')) as Ok<Sound>).value;
+    final a = e.play(s, loop: true);
+    final b = e.playAt(s, const Duration(seconds: 5));
+    var noisy = 0;
+    e.becomingNoisy.listen((_) => noisy++);
+    e
+      ..becomeNoisy()
+      ..stopAll(fade: const Duration(seconds: 1));
+    expect(noisy, 1);
+    expect(e.stopAllCalls, [const Duration(seconds: 1)]);
+    expect(e.startOf(a)!.stopped, isTrue);
+    expect(e.startOf(b)!.stopped, isTrue);
+    await e.dispose();
+    expect(e.stopAll, throwsStateError);
+  });
+
   test('interrupt reaches listeners; dispose closes the engine', () async {
     final e = await open();
     final seen = <AudioInterruption>[];

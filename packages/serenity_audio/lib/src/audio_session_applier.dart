@@ -6,6 +6,7 @@ import 'package:serenity_core/serenity_core.dart';
 
 import 'audio_engine.dart';
 import 'native/audio_session_port.dart';
+import 'noisy.dart';
 
 /// The calls [AudioSessionApplier] makes on `audio_session`.
 abstract interface class SessionPort {
@@ -15,7 +16,18 @@ abstract interface class SessionPort {
   /// configured focus request.
   Future<bool> setActive(bool active, {AndroidAudioFocusGainType? gain});
   Stream<AudioInterruptionEvent> get interruptions;
+
+  /// `audio_session`'s becoming-noisy stream.
+  Stream<void> get becomingNoisy;
+
+  /// The devices each change removed (`audio_session`'s device changes).
+  Stream<Set<AudioDevice>> get devicesRemoved;
 }
+
+/// One unplug reaches [AudioSessionApplier.becomingNoisy] through both the
+/// broadcast (or the iOS route change) and the device change; a second event
+/// within this window is the same unplug.
+const noisyWindow = Duration(seconds: 1);
 
 /// What `audio_session` is told for each [AudioSessionPolicy] (PLATFORM
 /// §2.3, SE-10). iOS: category, options and mode; Android: the attributes
@@ -199,6 +211,33 @@ class AudioSessionApplier {
     final port = _port;
     if (port == null) return const Stream.empty();
     return port.interruptions.map(interruptionFrom);
+  }
+
+  /// Headphones went away (see `AudioEngine.becomingNoisy`): the port's
+  /// becoming-noisy events and removals of a headphone output, merged, at
+  /// most one per [noisyWindow]. Empty until [apply] has opened the session.
+  Stream<void> get becomingNoisy {
+    final port = _port;
+    if (port == null) return const Stream.empty();
+    return Stream<void>.multi((out) {
+      Stopwatch? since;
+      void emit() {
+        final last = since;
+        if (last != null && last.elapsed < noisyWindow) return;
+        since = _clock.stopwatch()..start();
+        out.addSync(null);
+      }
+
+      final subscriptions = [
+        port.becomingNoisy.listen((_) => emit()),
+        port.devicesRemoved.where(headphonesRemoved).listen((_) => emit()),
+      ];
+      out.onCancel = () async {
+        for (final s in subscriptions) {
+          await s.cancel();
+        }
+      };
+    });
   }
 }
 
