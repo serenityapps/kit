@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "name": "upright",
+ "description": "Synthetic: held upright in portrait (pitch 88°), back camera facing 200°; the screen-top heading is meaningless there. Noise at 60 Hz.",
+ "gravity": [
+  {"t_us": 0, "g": [0.043761, 9.802105, 0.295302]},
+  {"t_us": 16667, "g": [0.120384, 9.801608, 0.290478]},
+  {"t_us": 33334, "g": [0.075687, 9.801227, 0.317182]},
+  {"t_us": 50001, "g": [0.042976, 9.799056, 0.38346]},
+  {"t_us": 66668, "g": [0.059053, 9.801155, 0.322881]},
+  {"t_us": 83335, "g": [0.061469, 9.800791, 0.333313]},
+  {"t_us": 100002, "g": [0.064551, 9.799409, 0.37122]},
+  {"t_us": 116669, "g": [0.084224, 9.801455, 0.307854]}
+ ],
+ "heading": [
+  {"t_us": 0, "screenTop": 16.936, "backCamera": 199.992, "pitch": 88.032, "roll": 0.509, "accuracy": "high", "fieldMicroTesla": 48.0},
+  {"t_us": 16667, "screenTop": 16.967, "backCamera": 200.28, "pitch": 88.151, "roll": 0.337, "accuracy": "high", "fieldMicroTesla": 48.0},
+  {"t_us": 33334, "screenTop": 16.891, "backCamera": 199.813, "pitch": 87.918, "roll": 0.217, "accuracy": "high", "fieldMicroTesla": 48.0},
+  {"t_us": 50001, "screenTop": 17.147, "backCamera": 200.041, "pitch": 87.954, "roll": 0.736, "accuracy": "high", "fieldMicroTesla": 48.0},
+  {"t_us": 66668, "screenTop": 16.897, "backCamera": 200.047, "pitch": 88.258, "roll": 0.534, "accuracy": "high", "fieldMicroTesla": 48.0},
+  {"t_us": 83335, "screenTop": 17.068, "backCamera": 199.921, "pitch": 88.299, "roll": 0.653, "accuracy": "high", "fieldMicroTesla": 48.0},
+  {"t_us": 100002, "screenTop": 16.882, "backCamera": 199.913, "pitch": 88.055, "roll": 0.511, "accuracy": "high", "fieldMicroTesla": 48.0},
+  {"t_us": 116669, "screenTop": 17.014, "backCamera": 199.815, "pitch": 88.045, "roll": 0.622, "accuracy": "high", "fieldMicroTesla": 48.0}
+ ],
+ "expect": {"pitch": 88, "roll": 0.5, "faceUp": true, "axis": "backCamera", "heading": 200, "tolerance": 0.5}
+}

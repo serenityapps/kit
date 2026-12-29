@@ -13,6 +13,7 @@ workspace:
   - packages/serenity_core
   - packages/serenity_billing
   - packages/serenity_audio
+  - packages/serenity_sensors
   - packages/serenity_versions
   - packages/serenity_tool
   - packages/serenity_test

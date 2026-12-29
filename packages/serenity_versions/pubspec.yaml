@@ -24,6 +24,8 @@ dev_dependencies:
     path: ../serenity_billing
   serenity_core:
     path: ../serenity_core
+  serenity_sensors:
+    path: ../serenity_sensors
   serenity_test:
     path: ../serenity_test
   serenity_text:

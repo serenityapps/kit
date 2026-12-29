@@ -11,6 +11,8 @@ import 'package:serenity_audio/testing.dart';
 import 'package:serenity_billing/serenity_billing.dart';
 import 'package:serenity_core/serenity_core.dart';
 import 'package:serenity_core/testing.dart';
+import 'package:serenity_sensors/serenity_sensors.dart';
+import 'package:serenity_sensors/testing.dart';
 import 'package:serenity_test/serenity_test.dart';
 import 'package:serenity_text/serenity_text.dart';
 import 'package:serenity_time/serenity_time.dart';

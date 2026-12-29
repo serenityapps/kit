@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "name": "landscape",
+ "description": "Synthetic: lying on its left long edge with the UI kept in portrait (level edge mode): right edge up, roll 90°, top pointing 45°. With a rotated UI the native side remaps the frame, so a held-up landscape phone reads like upright.",
+ "gravity": [
+  {"t_us": 0, "g": [9.806623, 0.027213, 0.0]},
+  {"t_us": 16667, "g": [9.806616, -0.005591, 0.025281]},
+  {"t_us": 33334, "g": [9.80662, 0.003723, 0.0241]},
+  {"t_us": 50001, "g": [9.806641, -0.050105, 0.0]},
+  {"t_us": 66668, "g": [9.806558, 0.050095, 0.0]},
+  {"t_us": 83335, "g": [9.806574, -0.003351, 0.038466]},
+  {"t_us": 100002, "g": [9.80664, -0.029653, 0.0]},
+  {"t_us": 116669, "g": [9.806584, 0.00181, 0.035861]}
+ ],
+ "heading": [
+  {"t_us": 0, "screenTop": 44.717, "backCamera": 134.983, "pitch": 0.244, "roll": 89.816, "accuracy": "high", "fieldMicroTesla": 48.0},
+  {"t_us": 16667, "screenTop": 45.296, "backCamera": 134.759, "pitch": 0.245, "roll": 89.749, "accuracy": "high", "fieldMicroTesla": 48.0},
+  {"t_us": 33334, "screenTop": 44.716, "backCamera": 135.022, "pitch": 0.156, "roll": 89.933, "accuracy": "high", "fieldMicroTesla": 48.0},
+  {"t_us": 50001, "screenTop": 45.09, "backCamera": 135.21, "pitch": 0.176, "roll": 89.872, "accuracy": "high", "fieldMicroTesla": 48.0},
+  {"t_us": 66668, "screenTop": 44.735, "backCamera": 135.024, "pitch": -0.187, "roll": 89.838, "accuracy": "high", "fieldMicroTesla": 48.0},
+  {"t_us": 83335, "screenTop": 44.862, "backCamera": 134.908, "pitch": 0.026, "roll": 89.754, "accuracy": "high", "fieldMicroTesla": 48.0},
+  {"t_us": 100002, "screenTop": 45.285, "backCamera": 134.943, "pitch": -0.296, "roll": 89.775, "accuracy": "high", "fieldMicroTesla": 48.0},
+  {"t_us": 116669, "screenTop": 44.904, "backCamera": 135.155, "pitch": 0.198, "roll": 89.99, "accuracy": "high", "fieldMicroTesla": 48.0}
+ ],
+ "expect": {"pitch": 0, "roll": 90, "faceUp": true, "axis": "screenTop", "heading": 45, "tolerance": 0.5}
+}
