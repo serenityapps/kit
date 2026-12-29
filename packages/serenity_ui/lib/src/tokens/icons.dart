@@ -139,6 +139,20 @@ abstract final class SerenityIcons {
     fontPackage: _package,
   );
 
+  /// Lucide `pause`.
+  static const IconData pause = IconData(
+    0xE12E,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  /// Lucide `play`.
+  static const IconData play = IconData(
+    0xE13C,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
   /// Lucide `plus`.
   static const IconData plus = IconData(
     0xE13D,
@@ -163,6 +177,27 @@ abstract final class SerenityIcons {
   /// Lucide `settings`.
   static const IconData settings = IconData(
     0xE154,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  /// Lucide `skip-back`.
+  static const IconData skipBack = IconData(
+    0xE15F,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  /// Lucide `skip-forward`.
+  static const IconData skipForward = IconData(
+    0xE160,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+
+  /// Lucide `square`.
+  static const IconData square = IconData(
+    0xE167,
     fontFamily: _family,
     fontPackage: _package,
   );
@@ -223,10 +258,15 @@ abstract final class SerenityIcons {
     'info': info,
     'lightbulb': lightbulb,
     'minus': minus,
+    'pause': pause,
+    'play': play,
     'plus': plus,
     'search': search,
     'search-x': searchX,
     'settings': settings,
+    'skip-back': skipBack,
+    'skip-forward': skipForward,
+    'square': square,
     'star': star,
     'trash-2': trash,
     'triangle-alert': triangleAlert,

@@ -150,8 +150,7 @@ notices of the bundled sources that ask for one in binaries (MIT, FFTPACK, Apach
 `SoloudAudioEngineFactory` registers them with `LicenseRegistry` (`lib/src/soloud_notices.dart`, copied from the
 package's `NOTICES`; regenerate it with each `flutter_soloud` bump).
 
-**Open for the maintainer:** three compiled-in parts are under licences §13.3 doesn't list: WTFPL (vizsn, FFTReal)
-and Takuya Ooura's permission notice. Both are permissive (WTFPL grants everything; Ooura allows any use, including
-commercial, without fee) and neither conflicts with Apache-2.0, but `check`'s licence scan can't see them (it reads
-`flutter_soloud`'s MIT `LICENSE`). Kit ADR 0010 asks whether to accept them by name in §13.3 or to drop them with an
-org fork of flutter_soloud (already the exit plan in PLATFORM §2.2.1).
+**Accepted by name:** three compiled-in parts are under licences §13.3 didn't list: WTFPL (vizsn, FFTReal) and
+Takuya Ooura's permission notice. The maintainer accepted both on 2026-12-29 (kit ADR 0010); roadmap ENGINEERING
+§13.3 names them for SoLoud inside `serenity_audio` only. `check`'s licence scan can't see them (it reads
+`flutter_soloud`'s MIT `LICENSE`), so a `flutter_soloud` bump re-checks them by hand.

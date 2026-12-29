@@ -1,7 +1,7 @@
 # 0010. Sound is an opt-in package, `serenity_audio`, built without the Xiph codecs
 
-Status: proposed, 2026-12-27 (PLT-30). The package follows roadmap `specs/PLATFORM.md` §2.2 and §2.3; the licence
-question at the end needs the maintainer.
+Status: accepted, 2026-12-29 (PLT-30). The package follows roadmap `specs/PLATFORM.md` §2.2 and §2.3. The maintainer
+settled the licence question below with option 1.
 
 ## Context
 Six apps play sound (interval-timer, focus-timer, metronome, tuner, white-noise, voice-recorder) and breathe is next.
@@ -54,7 +54,7 @@ minimp3 (CC0), signalsmith-stretch and -linear (MIT), pffft (FFTPACK, BSD-style)
 `flutter_soloud` and `audio_session` themselves (MIT). Left out: libogg, libvorbis, opus, libFLAC (BSD-3) and the
 VST3 SDK.
 
-## Open: licences §13.3 doesn't list (maintainer)
+## Licences §13.3 didn't list (settled: option 1)
 SoLoud's FFT is based on FFTReal (WTFPL) and on Takuya Ooura's FFT ("You may use, copy, modify and distribute this
 code for any purpose (include commercial use) and without fee"), and its vizsn speech synthesizer is WTFPL. All three
 are compiled in (the hook builds every SoLoud audio source but openmpt). Both licences are permissive and compatible
@@ -62,7 +62,8 @@ with Apache-2.0, but §13.3 allows Apache-2.0, MIT, BSD-2/3, ISC, Zlib, Unlicens
 unknown. `check` can't see them (it reads `flutter_soloud`'s MIT `LICENSE`). Options:
 1. Accept WTFPL and the Ooura notice by name in ENGINEERING §13.3 for these files (no code change).
 2. Fork `flutter_soloud` into the org and drop vizsn and replace the FFT (PLATFORM §2.2.1's exit plan, early).
-Until then nothing ships with this package: no app depends on it yet.
+Settled 2026-12-29: option 1. The maintainer accepted WTFPL ("Accept them", Dec 27) and the Ooura notice
+("Include it", Dec 29); roadmap ENGINEERING §13.3 now names both, for SoLoud inside `serenity_audio` only.
 
 ## Consequences
 - Apps that don't list `serenity_audio` are unchanged: no new package in their lock, no native library, no Gradle

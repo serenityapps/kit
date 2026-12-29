@@ -249,5 +249,149 @@
   "noThanks": "No thanks",
   "@noThanks": {
     "description": "Button that closes the supporter card for good. Never confirmshaming."
+  },
+  "durationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@durationHours": {
+    "description": "Spoken part of a duration: whole hours.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "durationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@durationMinutes": {
+    "description": "Spoken part of a duration: whole minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "durationSeconds": "{count, plural, =0{0 seconds} =1{1 second} other{{count} seconds}}",
+  "@durationSeconds": {
+    "description": "Spoken part of a duration: whole seconds. Keep the =0 form: in Portuguese, plural rules would read 0 as singular.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "durationJoin2": "{first} {second}",
+  "@durationJoin2": {
+    "description": "Joins two parts of a spoken duration: \"1 minute 5 seconds\".",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "1 minute"
+      },
+      "second": {
+        "type": "String",
+        "example": "5 seconds"
+      }
+    }
+  },
+  "durationJoin3": "{first} {second} {third}",
+  "@durationJoin3": {
+    "description": "Joins three parts of a spoken duration: \"1 hour 2 minutes 5 seconds\".",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "1 hour"
+      },
+      "second": {
+        "type": "String",
+        "example": "2 minutes"
+      },
+      "third": {
+        "type": "String",
+        "example": "5 seconds"
+      }
+    }
+  },
+  "timeLeft": "{time} left",
+  "@timeLeft": {
+    "description": "What screen readers say for a timer's readout: the time left.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "12 seconds"
+      }
+    }
+  },
+  "transportStart": "Start",
+  "@transportStart": {
+    "description": "Timer control: start the timer."
+  },
+  "transportPause": "Pause",
+  "@transportPause": {
+    "description": "Timer control: pause the running timer."
+  },
+  "transportResume": "Resume",
+  "@transportResume": {
+    "description": "Timer control: continue the paused timer."
+  },
+  "transportStop": "Stop",
+  "@transportStop": {
+    "description": "Timer control: stop the timer (an Undo toast follows)."
+  },
+  "transportSkip": "Skip to next",
+  "@transportSkip": {
+    "description": "Timer control: jump to the next phase."
+  },
+  "transportBack": "Back to start",
+  "@transportBack": {
+    "description": "Timer control: go back to the start of the current phase."
+  },
+  "stepperDecrease": "Decrease {name}",
+  "@stepperDecrease": {
+    "description": "Label of a stepper's minus button; name is the stepper's label.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rounds"
+      }
+    }
+  },
+  "stepperIncrease": "Increase {name}",
+  "@stepperIncrease": {
+    "description": "Label of a stepper's plus button; name is the stepper's label.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rounds"
+      }
+    }
+  },
+  "volume": "Volume",
+  "@volume": {
+    "description": "Default label of a volume slider; screen readers say \"Volume, 60 percent\"."
+  },
+  "volumePercent": "{percent}%",
+  "@volumePercent": {
+    "description": "A volume slider's value as shown, a whole percent from 0 to 100.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "60"
+      }
+    }
+  },
+  "volumeSpoken": "{percent} percent",
+  "@volumeSpoken": {
+    "description": "A volume slider's value as screen readers say it.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "60"
+      }
+    }
+  },
+  "volumeTest": "Test",
+  "@volumeTest": {
+    "description": "Button beside a volume slider that plays one cue at that volume."
   }
 }
