@@ -288,4 +288,26 @@ class CoreLocalizationsEs extends CoreLocalizations {
 
   @override
   String get volumeTest => 'Probar';
+
+  @override
+  String textFieldClear(String name) {
+    return 'Borrar $name';
+  }
+
+  @override
+  String textFieldCount(int length, int max) {
+    return '$length/$max';
+  }
+
+  @override
+  String textFieldCharactersLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count caracteres',
+      one: 'Queda 1 carácter',
+      zero: 'Quedan 0 caracteres',
+    );
+    return '$_temp0';
+  }
 }

@@ -74,5 +74,8 @@
   "volume": "Volumen",
   "volumePercent": "{percent} %",
   "volumeSpoken": "{percent} por ciento",
-  "volumeTest": "Probar"
+  "volumeTest": "Probar",
+  "textFieldClear": "Borrar {name}",
+  "textFieldCount": "{length}/{max}",
+  "textFieldCharactersLeft": "{count, plural, =0{Quedan 0 caracteres} =1{Queda 1 carácter} other{Quedan {count} caracteres}}"
 }

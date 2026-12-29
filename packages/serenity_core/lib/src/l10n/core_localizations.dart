@@ -546,6 +546,24 @@ abstract class CoreLocalizations {
   /// In en, this message translates to:
   /// **'Test'**
   String get volumeTest;
+
+  /// Label of the × button that empties a text field; name is the field's label ("Clear Name").
+  ///
+  /// In en, this message translates to:
+  /// **'Clear {name}'**
+  String textFieldClear(String name);
+
+  /// A text field's character counter as shown under it: characters typed, then the most it takes.
+  ///
+  /// In en, this message translates to:
+  /// **'{length}/{max}'**
+  String textFieldCount(int length, int max);
+
+  /// A text field's counter as screen readers say it: how many more characters fit. Keep the =0 form: in Portuguese, plural rules would read 0 as singular.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 characters left} =1{1 character left} other{{count} characters left}}'**
+  String textFieldCharactersLeft(int count);
 }
 
 class _CoreLocalizationsDelegate
