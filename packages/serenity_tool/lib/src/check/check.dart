@@ -9,6 +9,7 @@ import '../lockfile.dart';
 import '../store/store.dart';
 import '../sync/check_managed.dart';
 import '../sync/derive.dart' show billingPackage, billingParent;
+import '../sync/pubspec_edit.dart' show hasNoXiph, soloudPackage;
 
 /// The repo `serenity_tool check` judges: an app, or the kit itself.
 class Project {
@@ -68,6 +69,7 @@ List<Finding> checkPlatform(
       ..addAll(storeListing(project, rules, id));
   }
   findings
+    ..addAll(soloudHooks(project))
     ..addAll(allowedVia(rules))
     ..addAll(workflowRefs(project.dir, rules.workflowsSha))
     ..addAll(overrides(project, rules, id, today))
@@ -357,6 +359,28 @@ List<Finding> networkFlag(String projectDir, KitRules rules, String app) {
       'network-app',
       'serenity.yaml has network: true but policy.yaml network_apps has no '
           'entry for $app (SEC-33)',
+    ),
+  ];
+}
+
+/// A project whose lock has `flutter_soloud` (through serenity_audio) builds
+/// it without the Xiph codecs: its root pubspec sets
+/// `hooks.user_defines.flutter_soloud.no_xiph_libs: true` (kit ADR 0010).
+/// Without it the build hook downloads prebuilt Xiph libraries at build time
+/// and links codecs whose notices the app doesn't carry.
+List<Finding> soloudHooks(Project project) {
+  if (!project.lock.containsKey(soloudPackage)) return const [];
+  try {
+    if (hasNoXiph(project.pubspec)) return const [];
+  } on ToolException catch (e) {
+    return [Finding('soloud-hooks', e.message)];
+  }
+  return [
+    Finding(
+      'soloud-hooks',
+      'pubspec.yaml: the lock has $soloudPackage but hooks.user_defines.'
+          '$soloudPackage.no_xiph_libs is not true'
+          '${project.isKit ? '' : ' (run `serenity_tool sync`, which adds it)'}',
     ),
   ];
 }

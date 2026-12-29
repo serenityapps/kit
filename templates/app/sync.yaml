@@ -46,7 +46,11 @@ privacy:
     - {type: NSPrivacyAccessedAPICategoryDiskSpace, reasons: [E174.1]}
 
 # iOS compile switches (ARC-13): when `package` is in the app lock and the app doesn't declare `unless_usage`,
-# `define` goes to the `pod` target through the managed Podfile. Verify under SwiftPM in PLT-30.
+# `define` goes to the `pod` target through the managed Podfile. Checked in PLT-30 (kit ADR 0010): audio_session
+# 0.2.4 already defaults AUDIO_SESSION_MICROPHONE to 0, in its header (CocoaPods) and in its Package.swift
+# (SwiftPM reads only the AUDIO_SESSION_MICROPHONE environment variable, never the Podfile), so the switch only
+# makes the default explicit, and mic apps keep it off too: their permission prompt is serenity_permissions', and
+# `policy.yaml banned_entry_points` bans audio_session's record-permission calls.
 ios_switches:
   - {package: audio_session, pod: audio_session, unless_usage: NSMicrophoneUsageDescription,
      define: AUDIO_SESSION_MICROPHONE=0}

@@ -64,9 +64,13 @@ int _sync(
   final pubspecPath = join(dir, 'pubspec.yaml');
   final pubspecText = File(pubspecPath).readAsStringSync();
   final pubspec = rewritePubspec(
-    addDevDependencies(
-      pubspecText,
-      missingDevDependencies(project.pubspec, rules),
+    addNoXiph(
+      addDevDependencies(
+        pubspecText,
+        missingDevDependencies(project.pubspec, rules),
+      ),
+      project.pubspec,
+      project.lock,
     ),
     sdk: rules.dartSdk,
     flutter: rules.flutter,
