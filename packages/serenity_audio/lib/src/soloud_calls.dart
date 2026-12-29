@@ -46,4 +46,5 @@ abstract interface class SoloudCalls {
   void setVolume(SoundHandle handle, double volume);
   void fadeVolume(SoundHandle handle, double volume, Duration fade);
   Future<void> stop(SoundHandle handle, Duration fade);
+  void stopAll(Duration fade);
 }

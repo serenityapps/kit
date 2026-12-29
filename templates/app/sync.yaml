@@ -21,7 +21,12 @@ dev_dependencies: [very_good_analysis]
 # background_entrypoints.dart.tmpl (flags notify, homewidget).
 
 # Kit components a key adds to the manifest; sync writes each with android:exported="false" (SEC-08).
-# Class names of packages not built yet are planned names: verify in PLT-27 (audio), PLT-36 (notify), PLT-44.
+# Class names of packages not built yet are planned names: verify in PLT-36 (notify), PLT-44.
+# audio.background (verified in PLT-31b against audio_service 0.18.19, whose own manifest declares nothing): the
+# README asks for exported="true"; we keep "false" (SEC-08). The app's own MediaBrowser binds to the service, and the
+# notification buttons and the media session reach the receiver through the app's PendingIntents, so both still work;
+# what "false" turns off is other apps binding to the browser service (Android Auto, playback resumption), which no
+# serenityapps app offers. Device check AUD-8. `check` also reports `audio-background` when one of these is missing.
 components:
   audio.background:
     - {kind: service, class: com.ryanheise.audioservice.AudioService, fgs_type: mediaPlayback,

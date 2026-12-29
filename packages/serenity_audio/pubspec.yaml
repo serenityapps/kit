@@ -1,5 +1,5 @@
 name: serenity_audio
-description: Opt-in audio engine for serenityapps (SoLoud via flutter_soloud, session through audio_session). Only apps that play sound depend on it.
+description: Opt-in audio engine for serenityapps (SoLoud via flutter_soloud, session through audio_session, background media session through audio_service). Only apps that play sound depend on it.
 publish_to: none
 version: 0.3.0
 
@@ -9,6 +9,7 @@ environment:
 resolution: workspace
 
 dependencies:
+  audio_service: ^0.18.19
   audio_session: ^0.2.4
   flutter:
     sdk: flutter

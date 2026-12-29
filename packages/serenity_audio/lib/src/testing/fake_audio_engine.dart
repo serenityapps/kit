@@ -135,6 +135,14 @@ class FakeAudioEngine implements AudioEngine {
   void interrupt(AudioInterruption interruption) =>
       _interruptions.add(interruption);
 
+  final _noisy = StreamController<void>.broadcast(sync: true);
+
+  /// Sends an event to [becomingNoisy] listeners (headphones unplugged).
+  void becomeNoisy() => _noisy.add(null);
+
+  /// Every [stopAll] call's fade, in order.
+  final List<Duration> stopAllCalls = [];
+
   /// The start of [voice], or null.
   FakeVoiceStart? startOf(Voice voice) {
     for (final s in starts) {
@@ -299,13 +307,26 @@ class FakeAudioEngine implements AudioEngine {
   }
 
   @override
+  void stopAll({Duration fade = Duration.zero}) {
+    _checkOpen();
+    stopAllCalls.add(fade);
+    for (final s in starts) {
+      stop(s.voice, fade: fade);
+    }
+  }
+
+  @override
   Stream<AudioInterruption> get interruptions => _interruptions.stream;
+
+  @override
+  Stream<void> get becomingNoisy => _noisy.stream;
 
   @override
   Future<void> dispose() async {
     disposed = true;
     _stopwatch.stop();
     await _interruptions.close();
+    await _noisy.close();
   }
 }
 

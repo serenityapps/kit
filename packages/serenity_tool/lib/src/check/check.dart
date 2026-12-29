@@ -7,6 +7,7 @@ import '../kit.dart';
 import '../licence.dart';
 import '../lockfile.dart';
 import '../store/store.dart';
+import '../sync/audio_background.dart';
 import '../sync/check_managed.dart';
 import '../sync/derive.dart' show billingPackage, billingParent;
 import '../sync/pubspec_edit.dart' show hasNoXiph, soloudPackage;
@@ -65,6 +66,7 @@ List<Finding> checkPlatform(
       ..addAll(networkFlag(project.dir, rules, id))
       ..addAll(networkDependencies(project.lock, rules, id))
       ..addAll(derivedDuplicates(project.dir, project.lock))
+      ..addAll(audioBackground(project))
       ..addAll(managedFiles(project, rules, id))
       ..addAll(storeListing(project, rules, id));
   }

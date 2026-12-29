@@ -278,6 +278,12 @@ class SoloudAudioEngine implements AudioEngine {
     });
   }
 
+  @override
+  void stopAll({Duration fade = Duration.zero}) {
+    _toneVoices.clear();
+    _guard('stopAll', () => _calls.stopAll(fade));
+  }
+
   void _guard(String what, void Function() call) {
     try {
       call();
@@ -288,6 +294,9 @@ class SoloudAudioEngine implements AudioEngine {
 
   @override
   Stream<AudioInterruption> get interruptions => _session.interruptions;
+
+  @override
+  Stream<void> get becomingNoisy => _session.becomingNoisy;
 
   @override
   Future<void> dispose() async {

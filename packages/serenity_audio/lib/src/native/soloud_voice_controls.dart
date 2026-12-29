@@ -14,4 +14,5 @@ mixin SoloudVoiceControls {
       soloud.fadeVolume(h, v, t);
   Future<void> stop(SoundHandle h, Duration fade) =>
       soloud.stop(h, fadeOut: fade);
+  void stopAll(Duration fade) => soloud.stopAll(fadeOut: fade);
 }

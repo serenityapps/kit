@@ -317,6 +317,28 @@ void main() {
       expect(seen.single.shouldResume, isTrue);
     });
 
+    test('stopAll stops every voice with a fade; failures are only '
+        'logged', () async {
+      final tone = engine.tone(440);
+      soloud.log.clear();
+      engine.stopAll(fade: const Duration(seconds: 1));
+      expect(soloud.log, ['stopAll(1000)']);
+      // The tone was stopped: a new one doesn't stop it again.
+      engine.tone(220);
+      expect(soloud.log, isNot(contains('stop(${tone.id}, 0)')));
+      soloud.failures['stopAll'] = Exception('not initialised');
+      engine.stopAll();
+      expect(soloud.log.last, 'stopAll(0)');
+    });
+
+    test('becomingNoisy comes from the session', () async {
+      var seen = 0;
+      final sub = engine.becomingNoisy.listen((_) => seen++);
+      port.noisyEvents.add(null);
+      await sub.cancel();
+      expect(seen, 1);
+    });
+
     test('keepAlive keeps the device running, off restores the idle stop', () {
       engine
         ..keepAlive(true)
