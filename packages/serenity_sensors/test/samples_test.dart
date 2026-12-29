@@ -93,6 +93,12 @@ void main() {
   });
 
   group('SensorAvailability', () {
+    test('built at run time', () {
+      final gravity = bool.parse('true');
+      final a = SensorAvailability(gravity: gravity, heading: !gravity);
+      expect((a.gravity, a.heading), (true, false));
+    });
+
     test('constants, equality and text', () {
       expect(
         SensorAvailability.all.gravity && SensorAvailability.all.heading,
@@ -117,6 +123,18 @@ void main() {
   });
 
   group('SensorUnavailable', () {
+    test('built at run time', () {
+      // Const instances may be built by the compiler, so the constructor's
+      // coverage would depend on how the test was compiled.
+      final detail = int.parse('2026').toString();
+      final e = SensorUnavailable(
+        SensorKind.gravity,
+        SensorFailure.missing,
+        detail: detail,
+      );
+      expect(e.detail, '2026');
+    });
+
     test('equality and text', () {
       const a = SensorUnavailable(SensorKind.heading, SensorFailure.missing);
       const b = SensorUnavailable(
