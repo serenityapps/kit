@@ -317,6 +317,69 @@ void main() {
       expect(plain, isNot(billing));
     });
 
+    test('flutter_soloud in the lock: sync adds the no_xiph_libs hooks block '
+        'once; check fails without it (kit ADR 0010)', () async {
+      final kit = syncKit();
+      final dir = syncApp(
+        kit,
+        edit: (d) {
+          yaml(d, 'capabilities: [audio]');
+          addLockEntry(d, 'flutter_soloud', '5.6.1');
+          final pubspec = File('$d/pubspec.yaml');
+          final text = pubspec.readAsStringSync();
+          pubspec.writeAsStringSync(text.trimRight());
+        },
+      );
+      final before = await tool(['check', '--project', dir]);
+      expect(
+        before.out,
+        contains(
+          'FAIL soloud-hooks: pubspec.yaml: the lock has flutter_soloud but '
+          'hooks.user_defines.flutter_soloud.no_xiph_libs is not true (run '
+          '`serenity_tool sync`, which adds it)',
+        ),
+      );
+      expect((await sync(dir)).code, 0);
+      final pubspec = read(dir, 'pubspec.yaml');
+      expect(pubspec, endsWith('\n\n$noXiphBlock'));
+      expect((await sync(dir)).out, contains('up to date'));
+      expect(read(dir, 'pubspec.yaml'), pubspec);
+      final after = await tool(['check', '--project', dir]);
+      expect(after.out, isNot(contains('soloud-hooks')));
+    });
+
+    test('without flutter_soloud no hooks block is added', () async {
+      final dir = await synced('');
+      expect(read(dir, 'pubspec.yaml'), isNot(contains('hooks:')));
+    });
+
+    test('a hooks section without no_xiph_libs is not merged into; a '
+        'malformed one is a check finding', () async {
+      final kit = syncKit();
+      final dir = syncApp(
+        kit,
+        edit: (d) {
+          addLockEntry(d, 'flutter_soloud', '5.6.1');
+          File('$d/pubspec.yaml').writeAsStringSync(
+            '${read(d, 'pubspec.yaml')}\nhooks:\n  user_defines: {}\n',
+          );
+        },
+      );
+      final r = await sync(dir);
+      expect(r.code, 1);
+      expect(r.err, contains('has a hooks section without'));
+      File('$dir/pubspec.yaml').writeAsStringSync(
+        read(
+          dir,
+          'pubspec.yaml',
+        ).replaceFirst('hooks:\n  user_defines: {}', 'hooks: 1'),
+      );
+      expect(
+        (await tool(['check', '--project', dir])).out,
+        contains('FAIL soloud-hooks: pubspec.yaml: `hooks` is not a map'),
+      );
+    });
+
     test('app components: exported false, fgs type, boot receiver derives the '
         'permission', () async {
       final dir = await synced(

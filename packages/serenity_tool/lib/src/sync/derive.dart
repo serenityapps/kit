@@ -192,6 +192,8 @@ class Derived {
         ...config.iosBackgroundModes,
       }.toList(),
       usage,
+      // AudioServiceFragmentActivity (audio_service 0.18.19 has it, verified
+      // in PLT-31b) joins when app_lock lands in sync (PLT-14d).
       config.audioBackground
           ? (
               'AudioServiceActivity',
