@@ -18,6 +18,8 @@ dev_dependencies:
   # Every kit package, for test/import_everything_test.dart (PLATFORM §1).
   flutter_test:
     sdk: flutter
+  serenity_audio:
+    path: ../serenity_audio
   serenity_billing:
     path: ../serenity_billing
   serenity_core:
