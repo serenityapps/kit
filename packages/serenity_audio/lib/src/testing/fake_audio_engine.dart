@@ -260,6 +260,28 @@ class FakeAudioEngine implements AudioEngine {
   @override
   Duration get outputLatency => latency;
 
+  /// Whether [keepAlive] is on now.
+  bool keptAlive = false;
+
+  /// Every [keepAlive] call, in order.
+  final List<bool> keepAliveCalls = [];
+
+  /// Every [duckOthersDuring] call: when (engine time) and for how long.
+  final List<({Duration at, Duration duration})> ducks = [];
+
+  @override
+  void keepAlive(bool on) {
+    _checkOpen();
+    keptAlive = on;
+    keepAliveCalls.add(on);
+  }
+
+  @override
+  Future<void> duckOthersDuring(Duration d) async {
+    _checkOpen();
+    ducks.add((at: engineTime, duration: d));
+  }
+
   @override
   void setVolume(Voice voice, double volume, {Duration fade = Duration.zero}) {
     final s = startOf(voice);

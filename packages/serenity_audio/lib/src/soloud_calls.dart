@@ -12,6 +12,9 @@ abstract interface class SoloudCalls {
   Duration get engineTime;
   Duration get outputLatency;
 
+  /// How long the device keeps rendering once idle; null keeps it running.
+  void setAudioDeviceIdleTimeout(Duration? timeout);
+
   Future<AudioSource> loadAsset(String key);
   Future<AudioSource> loadMem(String path, Uint8List bytes);
   Future<AudioSource> loadWaveform(WaveForm waveform);

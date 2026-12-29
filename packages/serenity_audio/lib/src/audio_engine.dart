@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:serenity_core/serenity_core.dart';
 
 /// What an engine is for; it decides the [AudioSessionPolicy] the engine
@@ -52,7 +53,8 @@ abstract interface class AudioEngineFactory {
 }
 
 /// The most voices that sound at once (PLATFORM §2.3). SoLoud's default is
-/// 16; scheduled voices count against it, so `CueScheduler` keeps headroom.
+/// 16; scheduled voices count against it, so `CueScheduler` keeps headroom
+/// (`maxPending`).
 const maxVoices = 64;
 
 /// A started audio engine (SoLoud). Every [Voice] it returns stays valid
@@ -109,6 +111,27 @@ abstract interface class AudioEngine {
   /// The delay from the mix to the speaker (engine cushion plus the
   /// platform's reported output latency); [Duration.zero] if unknown.
   Duration get outputLatency;
+
+  /// Keeps the output device rendering (silence between sounds) while [on],
+  /// so the engine clock keeps running through the gaps of a cue plan and
+  /// the platform keeps the app's audio alive in the background. Off, the
+  /// device stops about 500 ms after the last voice ends.
+  ///
+  /// PLATFORM §7.2: only while a session with audible output runs, and
+  /// never to keep an app alive otherwise. `AudibleSession` (PLT-31b) is its
+  /// only caller, so the rule lives in one place: it is internal to this
+  /// package, and a call from an app or another package is an analyzer
+  /// warning (`invalid_use_of_internal_member`), which fails CI.
+  @internal
+  void keepAlive(bool on);
+
+  /// Lowers other apps' audio for [d] (a cue's length plus a margin), then
+  /// lets it back up. Android: transient may-duck audio focus, requested
+  /// only when the profile mixes with other audio (a [AudioProfile.playback]
+  /// engine already holds focus). iOS: does nothing until the INT-0 spike
+  /// shows per-cue ducking keeps the session alive (interval-timer risk R3).
+  /// A call while others are lowered extends the time; it never shortens it.
+  Future<void> duckOthersDuring(Duration d);
 
   /// Sets [voice]'s volume, over [fade].
   void setVolume(Voice voice, double volume, {Duration fade = Duration.zero});

@@ -11,7 +11,8 @@ class AudioSessionPort implements SessionPort {
   @override
   Future<void> configure(AudioSessionConfiguration c) => _session.configure(c);
   @override
-  Future<bool> setActive(bool active) => _session.setActive(active);
+  Future<bool> setActive(bool active, {AndroidAudioFocusGainType? gain}) =>
+      _session.setActive(active, androidAudioFocusGainType: gain);
   @override
   Stream<AudioInterruptionEvent> get interruptions =>
       _session.interruptionEventStream;

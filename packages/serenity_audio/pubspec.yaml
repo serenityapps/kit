@@ -21,3 +21,7 @@ dev_dependencies:
     sdk: flutter
   serenity_time:
     path: ../serenity_time
+
+flutter:
+  assets:
+    - assets/sounds/

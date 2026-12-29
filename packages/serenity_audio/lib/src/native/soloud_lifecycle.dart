@@ -10,4 +10,6 @@ mixin SoloudLifecycle {
   Duration get engineTime => soloud.getEngineTime();
   Duration get outputLatency =>
       soloud.getOutputLatency() + soloud.getHardwareOutputLatency();
+  void setAudioDeviceIdleTimeout(Duration? t) =>
+      soloud.setAudioDeviceIdleTimeout(t);
 }

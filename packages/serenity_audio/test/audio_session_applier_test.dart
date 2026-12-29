@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:serenity_audio/serenity_audio.dart';
 import 'package:serenity_audio/src/audio_session_applier.dart';
 import 'package:serenity_core/serenity_core.dart';
+import 'package:serenity_time/testing.dart';
 
 import 'support.dart';
 
@@ -164,6 +165,103 @@ void main() {
       await applier.release();
       await applier.release();
       expect(port.log.where((l) => l == 'setActive(false)'), hasLength(1));
+    });
+  });
+
+  group('duckOthersDuring', () {
+    late FakeClock clock;
+    late AudioSessionApplier ducking;
+    const ms = Duration(milliseconds: 1);
+
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      clock = FakeClock();
+      ducking = AudioSessionApplier(open: () async => port, clock: clock);
+    });
+
+    Future<void> elapse(Duration d) async {
+      clock.elapse(d);
+      await pumpEventQueue();
+    }
+
+    test(
+      'Android, mixing: may-duck focus for the time, then released',
+      () async {
+        await ducking.apply(AudioSessionPolicy.mixWithOthers);
+        port.log.clear();
+        await ducking.duckOthersDuring(ms * 450);
+        expect(port.log, ['setActive(true, mayDuck)']);
+        await elapse(ms * 449);
+        expect(port.log, hasLength(1));
+        await elapse(ms);
+        expect(port.log.last, 'setActive(false)');
+        expect(clock.pendingTimers, 0);
+      },
+    );
+
+    test('a call while ducked extends, never shortens', () async {
+      await ducking.apply(AudioSessionPolicy.mixWithOthers);
+      port.log.clear();
+      await ducking.duckOthersDuring(ms * 400);
+      await elapse(ms * 300);
+      await ducking.duckOthersDuring(ms * 50); // ends before the first: kept
+      await ducking.duckOthersDuring(ms * 400); // until 700
+      expect(port.log, ['setActive(true, mayDuck)']);
+      await elapse(ms * 399);
+      expect(port.log, hasLength(1));
+      await elapse(ms);
+      expect(port.log, ['setActive(true, mayDuck)', 'setActive(false)']);
+      await ducking.duckOthersDuring(ms * 100); // a new duck asks again
+      expect(port.log.last, 'setActive(true, mayDuck)');
+    });
+
+    test(
+      'does nothing before apply, under playback, on iOS or for <= 0',
+      () async {
+        await ducking.duckOthersDuring(ms * 100);
+        expect(port.log, isEmpty);
+        await ducking.apply(AudioSessionPolicy.playback);
+        port.log.clear();
+        await ducking.duckOthersDuring(ms * 100);
+        await ducking.apply(AudioSessionPolicy.mixWithOthers);
+        port.log.clear();
+        await ducking.duckOthersDuring(Duration.zero);
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        await ducking.duckOthersDuring(ms * 100);
+        expect(port.log, isEmpty);
+        expect(clock.pendingTimers, 0);
+      },
+    );
+
+    test('a refused or failing request and release are only logged', () async {
+      await ducking.apply(AudioSessionPolicy.mixWithOthers);
+      port
+        ..ducks = false
+        ..log.clear();
+      await ducking.duckOthersDuring(ms * 100);
+      await elapse(ms * 100);
+      port
+        ..duckError = Exception('no focus')
+        ..deactivateError = Exception('busy');
+      await ducking.duckOthersDuring(ms * 100);
+      await elapse(ms * 100);
+      expect(port.log, [
+        'setActive(true, mayDuck)',
+        'setActive(false)',
+        'setActive(true, mayDuck)',
+        'setActive(false)',
+      ]);
+    });
+
+    test('release ends a duck early', () async {
+      await ducking.apply(AudioSessionPolicy.mixWithOthers);
+      port.log.clear();
+      await ducking.duckOthersDuring(ms * 500);
+      await ducking.release();
+      expect(port.log.last, 'setActive(false)');
+      expect(clock.pendingTimers, 0);
+      await ducking.duckOthersDuring(ms * 10); // time starts over
+      expect(port.log.last, 'setActive(true, mayDuck)');
     });
   });
 
