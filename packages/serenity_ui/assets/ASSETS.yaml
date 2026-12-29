@@ -2,13 +2,13 @@
 # Checked by `serenity_tool assets`; NOTICE's third-party block is generated from it.
 assets:
   - path: assets/fonts/lucide.ttf
-    title: Lucide icons, 27-glyph subset
+    title: Lucide icons, 32-glyph subset
     version: 1.96.0
     author: Lucide Icons and Contributors; icons derived from Feather by Cole Bemis
     licence: ISC AND MIT
     source_url: https://registry.npmjs.org/lucide-static/-/lucide-static-1.96.0.tgz
-    sha256: a1bcaf0bf98f3fe51dac7a79fcf5d622e263e0e8a090fc0c1c398a6c4c2b6de7
-    checked_on: 2026-12-26
+    sha256: df99aec44c2132a387510a636e71232e1da59695fc31f8095b017c98e29767a9
+    checked_on: 2026-12-27
     processing: >-
       tarball integrity checked against the npm registry (sha512-xjj8LLed8VFbH0iG45D7SCUkA/kZbGWP0vCwsufIeZE2TaGMJ4b8yKMY6dguauvTaNpliK1ofjAfiIuHY0USzQ==);
       font/lucide.ttf (sha256 1ea165e79a2bec2a581d4a4f5c1c42081939eb8d75d258b074f3bc9cefe2f9cb) subset to the icons
