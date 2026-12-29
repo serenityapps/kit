@@ -4,6 +4,13 @@ One changelog for every kit package; all packages share one version.
 
 ## 0.3.0 (unreleased)
 
+### serenity_sensors (PLT-17a)
+- New capability package `serenity_sensors`, Dart side only (kit ADR 0005; native sources come in PLT-17b and PLT-18). `OrientationSource` (`tilt`, `rawGravity`, `heading`, `availability()`, `setRate`), `TiltReading` (pitch, roll, smoothed gravity, timestamp; `fromGravity`), `GravitySample` (`Vector3 g`, sensor timestamp), `Heading` (both pointing axes, pitch, roll, `HeadingAccuracy`, `fieldMicroTesla`, timestamp; `along`), `SensorAvailability`, `SensorRate`, typed `SensorUnavailable(SensorKind, SensorFailure)`. Frame: relative to the screen's top, gravity pointing away from the ground; pitch and roll are the angles of the top and right axes above the horizon.
+- Pure-Dart helpers: `Hysteresis` (on above `enter`, off below `exit`), `PointingAxisSelector` on it (back camera above 65° `abs(pitch)`, screen top below 55°), `CircularSmoother` (wraparound-safe angle low-pass weighted by sample timestamps, no clock) and `TiltFilter` (the same low-pass on gravity, then pitch and roll).
+- `package:serenity_sensors/testing.dart`: `FakeOrientationSource` (emit, `play`, `replay` on a `Clock`, records rates, starts and stops), `SensorFixture` (JSON, `"v": 1`), `gravityForTilt`. Fixtures for flat, tilted, upright, landscape, face down, 359° to 0° and the 55–65° band.
+- `serenity_versions` imports it in the import-everything test.
+- Migration: none; no app depends on it yet.
+
 ### workflows pin (base-run managed files)
 - `workflows_sha` moves to c8c65ea (workflows #7): the dual-SHA base run reports `managed-file` differences without failing; the head run still enforces them.
 

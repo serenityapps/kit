@@ -1,0 +1,20 @@
+name: serenity_sensors
+description: Orientation, gravity and heading for serenityapps (PLATFORM §2.3, kit ADR 0005). Opt-in capability package; only apps that read motion sensors depend on it.
+publish_to: none
+version: 0.3.0
+
+environment:
+  sdk: ^3.14.0
+  flutter: 3.50.4
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  meta: ^1.16.0
+  serenity_time:
+    path: ../serenity_time
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
