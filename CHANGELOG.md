@@ -4,6 +4,9 @@ One changelog for every kit package; all packages share one version.
 
 ## 0.3.0 (unreleased)
 
+### CI (workflows 7d0898a)
+- `workflows_sha` and `kit.yml` move to workflows 7d0898a: an app's first PR, whose base branch holds only a README, is now judged with kit main as the base (ci.yml base run, build-android base `forbidden_native` policy) instead of failing.
+
 ### serenity_sensors (PLT-17a)
 - New capability package `serenity_sensors`, Dart side only (kit ADR 0005; native sources come in PLT-17b and PLT-18). `OrientationSource` (`tilt`, `rawGravity`, `heading`, `availability()`, `setRate`), `TiltReading` (pitch, roll, smoothed gravity, timestamp; `fromGravity`), `GravitySample` (`Vector3 g`, sensor timestamp), `Heading` (both pointing axes, pitch, roll, `HeadingAccuracy`, `fieldMicroTesla`, timestamp; `along`), `SensorAvailability`, `SensorRate`, typed `SensorUnavailable(SensorKind, SensorFailure)`. Frame: relative to the screen's top, gravity pointing away from the ground; pitch and roll are the angles of the top and right axes above the horizon.
 - Pure-Dart helpers: `Hysteresis` (on above `enter`, off below `exit`), `PointingAxisSelector` on it (back camera above 65° `abs(pitch)`, screen top below 55°), `CircularSmoother` (wraparound-safe angle low-pass weighted by sample timestamps, no clock) and `TiltFilter` (the same low-pass on gravity, then pitch and roll).
