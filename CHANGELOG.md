@@ -4,6 +4,9 @@ One changelog for every kit package; all packages share one version.
 
 ## 0.3.0 (unreleased)
 
+### CI (workflows 58a8879)
+- `workflows_sha` and `kit.yml` move to workflows 58a8879: `publish-play.yml` now builds the app bundle, signs it with the upload key from the app's `release` environment and uploads it to a Google Play testing track (PLT-16e). Apps pick it up with `serenity_tool sync`.
+
 ### Color picker (breathe's Color guide)
 - `serenity_ui`: new `SerenityColorPicker(label:, value:, presets:, labels:, onChanged:, onChangeEnd:)`. A preview (swatch, the label and the colour's name), a `Wrap` of preset swatches (48 × 48 buttons, selected state and a check mark in black or white, whichever contrasts more), then a "Custom color" heading and hue (0 to 359°), saturation and brightness (0 to 100 %) sliders with gradient tracks. Each slider is one semantics node ("Hue, 200 degrees, blue") with increase and decrease (10° and 5 %), arrow keys that follow the text direction, Home and End, and tap or drag for any whole value; tracks flip right to left. A colour that is no preset is named by its family ("Custom (blue)"). Colours are opaque; grays keep their hue while the value comes back unchanged. `onChangeEnd` fires once per tap, step or drag. Text capped at 2×, labels word safe.
 - `serenity_ui`: `NamedColor(name, color)`, `ColorPickerLabels`, `ColorFamily` (`of`, `ofHsv`, `ofHue`: red, orange, yellow, green, teal, blue, purple, pink, gray, black, white) and `SerenityPresetColors` (ocean, lagoon, sage, sand, sunset, rose, lavender, slate; `all`; `contentOn(color)`), fixed colours that don't change with the scheme. Contrast test: the check mark reaches 4.5:1 on every preset.
