@@ -1,5 +1,5 @@
 # What may ship. Code-owned by the maintainer once store setup starts (roadmap/specs/PLATFORM.md §3.1, §7.11).
-workflows_sha: 58a8879f6218adfea4d6efd8f38465f163eec2f1   # serenityapps/workflows (publish-play: signed bundle to a Play testing track)
+workflows_sha: e246f9a514162799b2a9aabc7c35bd9958f54078   # serenityapps/workflows (publish-play: internal on a version bump, production on approval)
 network_apps: []                # {app, feature, adr}; empty: ANTI-FEATURES 19
 app_direct_dependencies:        # third-party packages an app may list itself; version still from kit/pubspec.lock
   intl: all

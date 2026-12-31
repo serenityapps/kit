@@ -13,9 +13,11 @@ on:
 
 permissions: {}
 
+# Pull requests cancel their older runs. Runs on main are grouped by commit and never cancelled, so a release waiting
+# for the maintainer's production approval survives later merges.
 concurrency:
-  group: app-${{ github.ref }}
-  cancel-in-progress: true
+  group: app-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ci:
@@ -53,12 +55,16 @@ jobs:
     uses: serenityapps/workflows/.github/workflows/release.yml@%%workflows_sha%%
     permissions:
       contents: write
+  # Every push to main: a version bump goes to Play's internal track, then waits for the maintainer to approve
+  # production (publish-play.yml). A manual run with publish=play-internal uploads without a version bump.
   publish-play:
     needs: [ci, android, ios, integration]
-    if: inputs.publish == 'play-internal'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish == 'play-internal')
     uses: serenityapps/workflows/.github/workflows/publish-play.yml@%%workflows_sha%%
     permissions:
       contents: read
+    with:
+      force: ${{ inputs.publish == 'play-internal' }}
   publish-ios:
     needs: [ci, android, ios, integration]
     if: inputs.publish == 'testflight'
