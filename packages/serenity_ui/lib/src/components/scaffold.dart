@@ -4,9 +4,12 @@ import '../theme.dart';
 import '../tokens/icons.dart';
 import '../tokens/spacing.dart';
 import 'icon_button.dart';
+import 'word_safe_text.dart';
 
 /// Screen frame: a title header and a body, inside the safe area. [actions]
-/// go after the title (the Settings gear).
+/// go after the title (the Settings gear). The title wraps only between
+/// words and is drawn smaller when one word is wider than its line
+/// ([WordSafeText]: "Configurações" at 2× text on a 320 dp phone).
 ///
 /// On a pushed screen (the route can be popped) the scaffold puts a Back
 /// button before the title: a [SerenityIconButton] with an arrow that
@@ -83,7 +86,7 @@ class SerenityScaffold extends StatelessWidget {
                     child: Semantics(
                       container: true,
                       header: true,
-                      child: Text(
+                      child: WordSafeText(
                         title,
                         style: theme.typography.title.copyWith(
                           color: theme.colors.onBackground,

@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../tokens/icons.dart';
 import '../tokens/spacing.dart';
 import 'icon_button.dart';
+import 'word_safe_text.dart';
 
 /// A whole-number value with − and + buttons (PLATFORM §5, W5): rounds,
 /// cycles, or a duration in milliseconds in 500 ms steps (breathe's pattern
@@ -21,6 +22,13 @@ import 'icon_button.dart';
 /// and decrease actions (swipe up or down with a screen reader); the
 /// buttons are separate labelled 48 × 48 targets ([decreaseLabel],
 /// [increaseLabel]), each disabled at its bound.
+///
+/// The label sits beside the buttons while every word of it fits there next
+/// to the widest value. When one doesn't (a long word at 2× text on a
+/// 320 dp phone: "Inspirar", "Sostener"), the label goes on its own line
+/// above the − value + row, which keeps to the end; the label never breaks
+/// inside a word. Steppers shown together pass each other's labels as
+/// [siblingLabels], so they all switch together and their rows line up.
 class Stepper extends StatefulWidget {
   const Stepper({
     super.key,
@@ -34,6 +42,7 @@ class Stepper extends StatefulWidget {
     required this.max,
     this.step = 1,
     this.spokenValue,
+    this.siblingLabels = const [],
     this.clock = const SystemClock(),
   }) : assert(min <= max),
        assert(step > 0);
@@ -60,7 +69,16 @@ class Stepper extends StatefulWidget {
   final int min;
   final int max;
   final int step;
+
+  /// The labels of the steppers shown with this one (a pattern editor's
+  /// rows): when one of their words doesn't fit beside the buttons, this
+  /// label goes above its buttons too.
+  final List<String> siblingLabels;
   final Clock clock;
+
+  /// The most values measured to find the widest; a longer range measures
+  /// only [min] and [max], so the layout never flips as the value changes.
+  static const measuredValues = 400;
 
   static const repeatInterval = Duration(milliseconds: 150);
   static const fastRepeatInterval = Duration(milliseconds: 60);
@@ -149,6 +167,30 @@ class _StepperState extends State<Stepper> {
     );
   }
 
+  /// Whether every word of every label fits beside the buttons and the
+  /// widest value in [width].
+  bool _labelsFit(
+    BuildContext context,
+    double width,
+    TextStyle labelStyle,
+    TextStyle valueStyle,
+  ) {
+    final w = widget;
+    final count = (w.max - w.min) ~/ w.step + 1;
+    final values = count <= Stepper.measuredValues
+        ? [for (var i = 0; i < count; i++) w.min + i * w.step]
+        : [w.min, w.max];
+    var widestValue = 0.0;
+    for (final v in values) {
+      final drawn = lineWidth(context, w.valueText(v), valueStyle);
+      if (drawn > widestValue) widestValue = drawn;
+    }
+    final room =
+        width - SerenitySpacing.s - 2 * serenityMinTouchTarget - widestValue;
+    return widestWord(context, [w.label, ...w.siblingLabels], labelStyle) <=
+        room;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = SerenityTheme.of(context);
@@ -157,6 +199,9 @@ class _StepperState extends State<Stepper> {
     final spoken = widget.spokenValue ?? widget.valueText;
     final up = _next(1);
     final down = _next(-1);
+    final labelStyle = theme.typography.label.copyWith(
+      color: enabled ? c.onSurface : c.onSurfaceMuted,
+    );
     final valueStyle = theme.typography.title.copyWith(
       color: enabled ? c.onSurface : c.onSurfaceMuted,
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -168,44 +213,70 @@ class _StepperState extends State<Stepper> {
       maintainState: true,
       child: Text(widget.valueText(v), style: valueStyle),
     );
+    Widget label(Widget text) => Semantics(
+      container: true,
+      label: widget.label,
+      value: spoken(widget.value),
+      increasedValue: up == null ? null : spoken(up),
+      decreasedValue: down == null ? null : spoken(down),
+      onIncrease: up == null ? null : () => _stepBy(1),
+      onDecrease: down == null ? null : () => _stepBy(-1),
+      excludeSemantics: true,
+      child: text,
+    );
+    // Read by the label's node. Wide enough for the widest of min, max and
+    // the value, so the buttons don't move as the value changes.
+    final value = ExcludeSemantics(
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          hidden(widget.min),
+          hidden(widget.max),
+          Text(widget.valueText(widget.value), style: valueStyle),
+        ],
+      ),
+    );
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 2,
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              container: true,
-              label: widget.label,
-              value: spoken(widget.value),
-              increasedValue: up == null ? null : spoken(up),
-              decreasedValue: down == null ? null : spoken(down),
-              onIncrease: up == null ? null : () => _stepBy(1),
-              onDecrease: down == null ? null : () => _stepBy(-1),
-              excludeSemantics: true,
-              child: Text(
-                widget.label,
-                style: theme.typography.label.copyWith(
-                  color: enabled ? c.onSurface : c.onSurfaceMuted,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: SerenitySpacing.s),
-          _button(-1, SerenityIcons.minus, widget.decreaseLabel),
-          // Read by the label's node. Wide enough for the widest of min, max
-          // and the value, so the buttons don't move as the value changes.
-          ExcludeSemantics(
-            child: Stack(
-              alignment: Alignment.center,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final minus = _button(-1, SerenityIcons.minus, widget.decreaseLabel);
+          final plus = _button(1, SerenityIcons.plus, widget.increaseLabel);
+          if (_labelsFit(
+            context,
+            constraints.maxWidth,
+            labelStyle,
+            valueStyle,
+          )) {
+            return Row(
               children: [
-                hidden(widget.min),
-                hidden(widget.max),
-                Text(widget.valueText(widget.value), style: valueStyle),
+                Expanded(child: label(Text(widget.label, style: labelStyle))),
+                const SizedBox(width: SerenitySpacing.s),
+                minus,
+                value,
+                plus,
               ],
-            ),
-          ),
-          _button(1, SerenityIcons.plus, widget.increaseLabel),
-        ],
+            );
+          }
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              label(WordSafeText(widget.label, style: labelStyle)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  minus,
+                  // Scaled down only when even the row alone is too narrow.
+                  Flexible(
+                    child: FittedBox(fit: BoxFit.scaleDown, child: value),
+                  ),
+                  plus,
+                ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }

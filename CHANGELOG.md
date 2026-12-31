@@ -4,6 +4,14 @@ One changelog for every kit package; all packages share one version.
 
 ## 0.3.0 (unreleased)
 
+### Word-safe text at 2× (breathe at 2× text on a 320 dp phone, en, pt and es)
+- `serenity_ui`: `Stepper` puts its label on its own line above the − value + row (kept to the end) when a word of the label has no room beside the buttons and the widest value ("Breathe in", "Inspirar", "Sostener"), with the same single semantics node (value, increase and decrease) and hold-to-repeat. New `siblingLabels`: steppers shown together switch together, so their rows line up (breathe's pattern editor). `Stepper.measuredValues` (400): ranges up to that many values are measured value by value, longer ones by `min` and `max`.
+- `serenity_ui`: `SerenityToast` moves its action and close buttons to a row below the message when a word of the message has no room beside them ("Parado" beside "Desfazer").
+- `serenity_ui`: new `WordSafeText`, text that wraps only between words and is drawn smaller when one word is wider than its line. `SerenityScaffold`'s title uses it, so core's Settings title ("Configurações", "Configuración") no longer breaks inside the word.
+- `serenity_test`: `expectWordSafe(tester, widget, textScale:, width:, locale:, act:)` and `expectNoBrokenWords(tester, within:)`: fail on a line break inside a word, cut or overflowing text, and layout overflow. Used for the three components in en, pt and es.
+- New goldens: `stepper_stacked`, `toast_stacked`, `scaffold_long_title` (all five variants). No existing golden changed.
+- Migration: none. breathe can drop its `WordSafeStepper` and pass `siblingLabels` to `Stepper` once it pins a kit with this change.
+
 ### CI (workflows 7d0898a)
 - `workflows_sha` and `kit.yml` move to workflows 7d0898a: an app's first PR, whose base branch holds only a README, is now judged with kit main as the base (ci.yml base run, build-android base `forbidden_native` policy) instead of failing.
 
