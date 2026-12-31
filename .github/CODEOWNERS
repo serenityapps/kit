@@ -1,0 +1,5 @@
+# Repository gates (PLATFORM §7.11, SEC-35). Enforced only after the maintainer runs
+# `./scripts/create-repos.sh --gates` at store setup, before the first `release` secret is added.
+# policy.yaml holds the allowlists, forbidden lists, banned entry points, exceptions, network_apps and workflows_sha.
+/policy.yaml          @magusd
+/.github/CODEOWNERS   @magusd
