@@ -309,4 +309,77 @@ class CoreLocalizationsPt extends CoreLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get color => 'Cor';
+
+  @override
+  String get colorCustom => 'Cor personalizada';
+
+  @override
+  String colorCustomName(String color) {
+    return 'Personalizada ($color)';
+  }
+
+  @override
+  String colorFamily(String family) {
+    String _temp0 = intl.Intl.selectLogic(family, {
+      'red': 'vermelho',
+      'orange': 'laranja',
+      'yellow': 'amarelo',
+      'green': 'verde',
+      'teal': 'verde-azulado',
+      'blue': 'azul',
+      'purple': 'roxo',
+      'pink': 'rosa',
+      'gray': 'cinza',
+      'black': 'preto',
+      'white': 'branco',
+      'other': 'cor',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get colorHue => 'Matiz';
+
+  @override
+  String get colorSaturation => 'Saturação';
+
+  @override
+  String get colorBrightness => 'Brilho';
+
+  @override
+  String colorDegrees(int degrees) {
+    return '$degrees°';
+  }
+
+  @override
+  String colorHueSpoken(int degrees, String color) {
+    return '$degrees graus, $color';
+  }
+
+  @override
+  String get colorOcean => 'Oceano';
+
+  @override
+  String get colorLagoon => 'Laguna';
+
+  @override
+  String get colorSage => 'Sálvia';
+
+  @override
+  String get colorSand => 'Areia';
+
+  @override
+  String get colorSunset => 'Pôr do sol';
+
+  @override
+  String get colorRose => 'Rosa';
+
+  @override
+  String get colorLavender => 'Lavanda';
+
+  @override
+  String get colorSlate => 'Ardósia';
 }

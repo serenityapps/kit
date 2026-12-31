@@ -6,6 +6,7 @@ export 'src/app.dart';
 export 'src/components/big_readout.dart';
 export 'src/components/button.dart';
 export 'src/components/chip.dart';
+export 'src/components/color_picker.dart';
 export 'src/components/copyable_value.dart';
 export 'src/components/dialog.dart';
 export 'src/components/focus_ring.dart';
