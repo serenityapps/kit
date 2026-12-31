@@ -12,3 +12,4 @@ export 'src/golden.dart';
 export 'src/pref_key_contract.dart';
 export 'src/pump.dart';
 export 'src/relaunch.dart';
+export 'src/word_safe.dart';

@@ -30,6 +30,7 @@ export 'src/components/timer_readout.dart';
 export 'src/components/toast.dart';
 export 'src/components/transport_controls.dart';
 export 'src/components/volume_slider.dart';
+export 'src/components/word_safe_text.dart' show WordSafeText;
 export 'src/theme.dart';
 export 'src/tokens/colors.dart';
 export 'src/tokens/elevation.dart';

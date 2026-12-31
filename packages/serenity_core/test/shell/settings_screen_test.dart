@@ -179,6 +179,30 @@ void main() {
     });
   }
 
+  group('at 2× text on a 320 dp phone', () {
+    setUpAll(loadSerenityFonts);
+    for (final (locale, title) in [
+      ('en', 'Settings'),
+      ('pt', 'Configurações'),
+      ('es', 'Configuración'),
+    ]) {
+      testWidgets('$locale: "$title" and every row break only between words', (
+        tester,
+      ) async {
+        final f = ShellFixture();
+        await expectWordSafe(
+          tester,
+          SettingsScreen(services: f.services, appSections: _conversion()),
+          locale: Locale(locale),
+          localizationsDelegates: coreDelegates,
+          screen: true,
+        );
+        expect(find.text(title), findsOneWidget);
+        await expectAccessible(tester);
+      });
+    }
+  });
+
   testScreenGoldens(
     'settings screen',
     () => SettingsScreen(
