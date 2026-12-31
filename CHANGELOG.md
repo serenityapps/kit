@@ -4,6 +4,9 @@ One changelog for every kit package; all packages share one version.
 
 ## 0.3.0 (unreleased)
 
+### CI (app.yml, maintainer 2026-12-31)
+- The managed `app.yml` passes `secrets: inherit` to `publish-play` only: GitHub gave the called jobs none of the `release-test` environment's secrets without it (units' first run). Apps keep no secrets besides the release ones.
+
 ### CI (workflows e246f9a, maintainer 2026-12-31)
 - `workflows_sha` and `kit.yml` move to workflows e246f9a, and the managed `app.yml` runs `publish-play` on every push to main: a `pubspec.yaml` version bump goes to Google Play's internal track with no approval (environment `release-test`), then a production job waits for the maintainer's approval (environment `release`). A manual `publish=play-internal` run forces the upload. Runs on main are grouped by commit and never cancelled, so a release waiting for approval survives later merges; pull requests still cancel their older runs.
 
