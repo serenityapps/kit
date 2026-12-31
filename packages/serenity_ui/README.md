@@ -46,6 +46,9 @@ Their texts are parameters; `serenity_core`'s `TimerStrings` (`spokenTimeLeft`, 
 ## Text field
 - `SerenityTextField`: a labelled one-line field with optional helper or error (announced when it appears), `maxLength` with a "12/40" counter (screen readers hear "28 characters left"), an optional clear button, and no autocorrect by default. `serenity_core`'s `TextFieldStrings` (`textFieldCounter`, `textFieldClear`) gives its texts in en, pt and es.
 
+## Color picker
+- `SerenityColorPicker`: a preview (swatch, label and the colour's name), a row of named preset swatches (48 dp, the chosen one checked) and hue, saturation and brightness sliders with gradient tracks. Each slider is one screen-reader node ("Hue, 200 degrees, blue"; "Saturation, 40 percent") with increase / decrease, arrow keys, Home and End; a custom colour is named by its family ("Custom (blue)"), never by numbers alone. `SerenityPresetColors` holds eight calm mid-tones; `serenity_core`'s `ColorPickerStrings` (`colorPickerLabels`, `calmColors`, `color`) gives the texts and preset names in en, pt and es.
+
 ## Words never break
 - `WordSafeText`: text that wraps only between words and is drawn smaller when one word is wider than its line. `SerenityScaffold` titles use it; `Stepper` and `SerenityToast` move their buttons below the text before a word would break.
 

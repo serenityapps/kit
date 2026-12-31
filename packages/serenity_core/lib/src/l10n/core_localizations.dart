@@ -564,6 +564,108 @@ abstract class CoreLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{0 characters left} =1{1 character left} other{{count} characters left}}'**
   String textFieldCharactersLeft(int count);
+
+  /// Default label of a color picker; screen readers say "Color, Ocean".
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get color;
+
+  /// Heading above a color picker's hue, saturation and brightness sliders.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom color'**
+  String get colorCustom;
+
+  /// Name of a picked color that is not one of the presets; color is the name of its family, from colorFamily ("Custom (blue)").
+  ///
+  /// In en, this message translates to:
+  /// **'Custom ({color})'**
+  String colorCustomName(String color);
+
+  /// The coarse name of a color, lower case, used inside colorCustomName and colorHueSpoken. family is one of red, orange, yellow, green, teal, blue, purple, pink, gray, black, white.
+  ///
+  /// In en, this message translates to:
+  /// **'{family, select, red{red} orange{orange} yellow{yellow} green{green} teal{teal} blue{blue} purple{purple} pink{pink} gray{gray} black{black} white{white} other{color}}'**
+  String colorFamily(String family);
+
+  /// Label of a color picker's hue slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get colorHue;
+
+  /// Label of a color picker's saturation slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation'**
+  String get colorSaturation;
+
+  /// Label of a color picker's brightness slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get colorBrightness;
+
+  /// A hue as shown beside its slider, whole degrees from 0 to 359.
+  ///
+  /// In en, this message translates to:
+  /// **'{degrees}°'**
+  String colorDegrees(int degrees);
+
+  /// A hue as screen readers say it; color is its family's name from colorFamily ("200 degrees, blue").
+  ///
+  /// In en, this message translates to:
+  /// **'{degrees} degrees, {color}'**
+  String colorHueSpoken(int degrees, String color);
+
+  /// Name of a preset color in a color picker (a calm ocean tone); screen readers say it instead of the color.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean'**
+  String get colorOcean;
+
+  /// Name of a preset color in a color picker (a calm lagoon tone); screen readers say it instead of the color.
+  ///
+  /// In en, this message translates to:
+  /// **'Lagoon'**
+  String get colorLagoon;
+
+  /// Name of a preset color in a color picker (a calm sage tone); screen readers say it instead of the color.
+  ///
+  /// In en, this message translates to:
+  /// **'Sage'**
+  String get colorSage;
+
+  /// Name of a preset color in a color picker (a calm sand tone); screen readers say it instead of the color.
+  ///
+  /// In en, this message translates to:
+  /// **'Sand'**
+  String get colorSand;
+
+  /// Name of a preset color in a color picker (a calm sunset tone); screen readers say it instead of the color.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get colorSunset;
+
+  /// Name of a preset color in a color picker (a calm rose tone); screen readers say it instead of the color.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get colorRose;
+
+  /// Name of a preset color in a color picker (a calm lavender tone); screen readers say it instead of the color.
+  ///
+  /// In en, this message translates to:
+  /// **'Lavender'**
+  String get colorLavender;
+
+  /// Name of a preset color in a color picker (a calm slate tone); screen readers say it instead of the color.
+  ///
+  /// In en, this message translates to:
+  /// **'Slate'**
+  String get colorSlate;
 }
 
 class _CoreLocalizationsDelegate

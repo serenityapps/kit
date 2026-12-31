@@ -191,3 +191,30 @@ class SerenityColors {
     chartSeries4: Color(0xFFE0C8FF),
   );
 }
+
+/// Calm fixed colors for a `SerenityColorPicker`'s presets (breathe's colour
+/// guide fills the screen with one). Unlike [SerenityColors] they are the
+/// same in every scheme: the user picks the colour itself. Mid-tones, so a
+/// guide can brighten and darken them. Each is shown with a name (core's
+/// `ColorPickerStrings.calmColors`), never as a colour alone (D30).
+abstract final class SerenityPresetColors {
+  static const ocean = Color(0xFF2F6F9F);
+  static const lagoon = Color(0xFF2A8C82);
+  static const sage = Color(0xFF7A9E7E);
+  static const sand = Color(0xFFD9B26F);
+  static const sunset = Color(0xFFE08A6A);
+  static const rose = Color(0xFFC97B94);
+  static const lavender = Color(0xFF9A86C2);
+  static const slate = Color(0xFF5E6B78);
+
+  /// Every preset, in the order a picker shows them.
+  static const all = [ocean, lagoon, sage, sand, sunset, rose, lavender, slate];
+
+  static const _black = Color(0xFF000000);
+  static const _white = Color(0xFFFFFFFF);
+
+  /// Black or white, whichever contrasts more with [color] (at least 4.5:1
+  /// for any opaque colour): a check mark drawn on a swatch.
+  static Color contentOn(Color color) =>
+      color.computeLuminance() > 0.179 ? _black : _white;
+}

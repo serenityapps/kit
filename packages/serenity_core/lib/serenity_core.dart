@@ -5,7 +5,8 @@
 /// store itself is opt in, in serenity_billing),
 /// foreground usage tracking, store links, typed preferences, id generation,
 /// texts for serenity_ui's timer components ([TimerStrings]), volume
-/// slider ([VolumeStrings]) and text field ([TextFieldStrings]),
+/// slider ([VolumeStrings]), text field ([TextFieldStrings]) and colour
+/// picker ([ColorPickerStrings]),
 /// the [Clock] from serenity_time, and the architecture basics (Result,
 /// commands, view model host, app scope, logging). Fakes for tests are in
 /// `package:serenity_core/testing.dart`.
@@ -19,6 +20,7 @@ export 'src/architecture/error_handlers.dart';
 export 'src/architecture/log.dart';
 export 'src/architecture/result.dart';
 export 'src/architecture/view_model_host.dart';
+export 'src/color_picker_strings.dart';
 export 'src/device/audio_session_policy.dart';
 export 'src/device/clipboard_service.dart';
 export 'src/device/haptics.dart';

@@ -95,4 +95,25 @@ void main() {
       expect(c.scrim.a, greaterThanOrEqualTo(0.33));
     });
   }
+
+  test('preset colours: the check mark meets 4.5:1 on every swatch', () {
+    for (final color in SerenityPresetColors.all) {
+      final on = SerenityPresetColors.contentOn(color);
+      final ratio = contrast(on, color);
+      expect(
+        ratio,
+        greaterThanOrEqualTo(4.5),
+        reason: '$on on $color is ${ratio.toStringAsFixed(2)}:1',
+      );
+    }
+    expect(SerenityPresetColors.all.toSet(), hasLength(8));
+    // Near the threshold either answer must still reach 4.5:1.
+    for (final grey in [0x75, 0x76, 0x77, 0x78, 0x79]) {
+      final color = Color.fromARGB(255, grey, grey, grey);
+      expect(
+        contrast(SerenityPresetColors.contentOn(color), color),
+        greaterThanOrEqualTo(4.5),
+      );
+    }
+  });
 }

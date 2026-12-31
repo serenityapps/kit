@@ -77,5 +77,22 @@
   "volumeTest": "Testar",
   "textFieldClear": "Limpar {name}",
   "textFieldCount": "{length}/{max}",
-  "textFieldCharactersLeft": "{count, plural, =0{Restam 0 caracteres} =1{Resta 1 caractere} other{Restam {count} caracteres}}"
+  "textFieldCharactersLeft": "{count, plural, =0{Restam 0 caracteres} =1{Resta 1 caractere} other{Restam {count} caracteres}}",
+  "color": "Cor",
+  "colorCustom": "Cor personalizada",
+  "colorCustomName": "Personalizada ({color})",
+  "colorFamily": "{family, select, red{vermelho} orange{laranja} yellow{amarelo} green{verde} teal{verde-azulado} blue{azul} purple{roxo} pink{rosa} gray{cinza} black{preto} white{branco} other{cor}}",
+  "colorHue": "Matiz",
+  "colorSaturation": "Saturação",
+  "colorBrightness": "Brilho",
+  "colorDegrees": "{degrees}°",
+  "colorHueSpoken": "{degrees} graus, {color}",
+  "colorOcean": "Oceano",
+  "colorLagoon": "Laguna",
+  "colorSage": "Sálvia",
+  "colorSand": "Areia",
+  "colorSunset": "Pôr do sol",
+  "colorRose": "Rosa",
+  "colorLavender": "Lavanda",
+  "colorSlate": "Ardósia"
 }

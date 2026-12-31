@@ -427,5 +427,101 @@
         "example": "28"
       }
     }
+  },
+  "color": "Color",
+  "@color": {
+    "description": "Default label of a color picker; screen readers say \"Color, Ocean\"."
+  },
+  "colorCustom": "Custom color",
+  "@colorCustom": {
+    "description": "Heading above a color picker's hue, saturation and brightness sliders."
+  },
+  "colorCustomName": "Custom ({color})",
+  "@colorCustomName": {
+    "description": "Name of a picked color that is not one of the presets; color is the name of its family, from colorFamily (\"Custom (blue)\").",
+    "placeholders": {
+      "color": {
+        "type": "String",
+        "example": "blue"
+      }
+    }
+  },
+  "colorFamily": "{family, select, red{red} orange{orange} yellow{yellow} green{green} teal{teal} blue{blue} purple{purple} pink{pink} gray{gray} black{black} white{white} other{color}}",
+  "@colorFamily": {
+    "description": "The coarse name of a color, lower case, used inside colorCustomName and colorHueSpoken. family is one of red, orange, yellow, green, teal, blue, purple, pink, gray, black, white.",
+    "placeholders": {
+      "family": {
+        "type": "String",
+        "example": "blue"
+      }
+    }
+  },
+  "colorHue": "Hue",
+  "@colorHue": {
+    "description": "Label of a color picker's hue slider."
+  },
+  "colorSaturation": "Saturation",
+  "@colorSaturation": {
+    "description": "Label of a color picker's saturation slider."
+  },
+  "colorBrightness": "Brightness",
+  "@colorBrightness": {
+    "description": "Label of a color picker's brightness slider."
+  },
+  "colorDegrees": "{degrees}°",
+  "@colorDegrees": {
+    "description": "A hue as shown beside its slider, whole degrees from 0 to 359.",
+    "placeholders": {
+      "degrees": {
+        "type": "int",
+        "example": "200"
+      }
+    }
+  },
+  "colorHueSpoken": "{degrees} degrees, {color}",
+  "@colorHueSpoken": {
+    "description": "A hue as screen readers say it; color is its family's name from colorFamily (\"200 degrees, blue\").",
+    "placeholders": {
+      "degrees": {
+        "type": "int",
+        "example": "200"
+      },
+      "color": {
+        "type": "String",
+        "example": "blue"
+      }
+    }
+  },
+  "colorOcean": "Ocean",
+  "@colorOcean": {
+    "description": "Name of a preset color in a color picker (a calm ocean tone); screen readers say it instead of the color."
+  },
+  "colorLagoon": "Lagoon",
+  "@colorLagoon": {
+    "description": "Name of a preset color in a color picker (a calm lagoon tone); screen readers say it instead of the color."
+  },
+  "colorSage": "Sage",
+  "@colorSage": {
+    "description": "Name of a preset color in a color picker (a calm sage tone); screen readers say it instead of the color."
+  },
+  "colorSand": "Sand",
+  "@colorSand": {
+    "description": "Name of a preset color in a color picker (a calm sand tone); screen readers say it instead of the color."
+  },
+  "colorSunset": "Sunset",
+  "@colorSunset": {
+    "description": "Name of a preset color in a color picker (a calm sunset tone); screen readers say it instead of the color."
+  },
+  "colorRose": "Rose",
+  "@colorRose": {
+    "description": "Name of a preset color in a color picker (a calm rose tone); screen readers say it instead of the color."
+  },
+  "colorLavender": "Lavender",
+  "@colorLavender": {
+    "description": "Name of a preset color in a color picker (a calm lavender tone); screen readers say it instead of the color."
+  },
+  "colorSlate": "Slate",
+  "@colorSlate": {
+    "description": "Name of a preset color in a color picker (a calm slate tone); screen readers say it instead of the color."
   }
 }
