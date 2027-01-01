@@ -18,3 +18,11 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+# Native, no third-party plugin (kit ADR 0005): the Android module is in android/ (PLT-17b); iOS follows in PLT-18.
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: org.serenityapps.sensors
+        pluginClass: SerenitySensorsPlugin

@@ -4,6 +4,15 @@ One changelog for every kit package; all packages share one version.
 
 ## 0.3.0 (unreleased)
 
+### serenity_sensors: Android native (PLT-17b)
+- `serenity_sensors` is now a Flutter plugin with its own Android module (`org.serenityapps.sensors.SerenitySensorsPlugin`, no third-party plugin, kit ADR 0005). `rawGravity`: `TYPE_GRAVITY`, else a low-passed accelerometer (150 ms, weighted by event time). `heading`: `TYPE_ROTATION_VECTOR` with the magnetometer for `fieldMicroTesla` and calibration (accuracy is the lower of the two), else `getRotationMatrix`'s method on accelerometer and magnetometer. Both headings (screen top, back camera), pitch and roll come from one rotation matrix; every vector is remapped to the screen's current top by the default display's rotation. Event timestamps in microseconds. `ui` about 60 Hz, `economy` 5 Hz. A missing sensor is `SensorUnavailable(…, missing)`, a running one silent for 2 s `SensorUnavailable(…, stopped)` once per stall. No permission and no manifest entry.
+- New `NativeOrientationSource({tiltFilter})` (`tilt` is `rawGravity` through `TiltFilter`, 100 ms by default) and `SensorsPort` (the channel contract; a thin `ChannelSensorsPort` in `lib/src/native/`). Where there is no native side yet (iOS until PLT-18) every stream reports `SensorUnavailable(…, missing)` and `availability()` answers `SensorAvailability.none`, never a silent stream.
+- Kotlin JVM unit tests of the pure math (`SensorMath.kt`: display remap at all four rotations, rotation matrix from the rotation vector and from gravity plus field, both headings incl. the 35° pitch case through all three paths, low-pass, accuracy).
+- `kit.yml`: new `native-jvm` job (not a required check) that runs those tests in a scratch `flutter create` host app depending on every package with an `android/` module, so the module also compiles against the SDK and the Flutter embedding. It runs on PRs that touch `packages/*/android/` or `kit.yml`, and on main. Interim until the PLT-55 integration job.
+- Not in this change: the catalog emulator test with `adb emu sensor set` (needs `catalog/`, PLT-55). `docs/device-checks.md`: SNS-1 (heading against a landmark, flat, 35° and upright, every display rotation) and SNS-2 (interference and calibration accuracy).
+- Root `.gitignore`: `.gradle/`, `local.properties` and the `android/app/` that `flutter pub get` writes into a plugin package.
+- Migration: none; no app depends on serenity_sensors yet. Compass and level construct `NativeOrientationSource()` where they used `FakeOrientationSource` in the app (tests keep the fake).
+
 ### CI (app.yml, maintainer 2026-12-31)
 - The managed `app.yml` passes `secrets: inherit` to `publish-play` only: GitHub gave the called jobs none of the `release-test` environment's secrets without it (units' first run). Apps keep no secrets besides the release ones.
 

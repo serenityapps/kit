@@ -7,3 +7,7 @@ build/
 .idea/
 coverage/
 failures/
+.gradle/
+local.properties
+# Written by `flutter pub get` into a plugin package's android/ (no app there)
+packages/*/android/app/

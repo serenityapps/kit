@@ -26,12 +26,31 @@ jobs:
       contents: read
     outputs:
       catalog: ${{ steps.c.outputs.catalog }}
+      native: ${{ steps.n.outputs.native }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # base branch for the native path filter
       - id: c
         run: if [ -f catalog/pubspec.yaml ]; then echo catalog=true; else echo catalog=false; fi >> "$GITHUB_OUTPUT"
+      # Native JVM tests: on a PR only when it touches a package's android/ or this file; on main whenever one exists.
+      - id: n
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          native=false
+          if compgen -G 'packages/*/android/build.gradle.kts' > /dev/null; then
+            if [ "$EVENT" != pull_request ]; then
+              native=true
+            else
+              changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
+              if grep -qE '^(packages/[^/]+/android/|\.github/workflows/kit\.yml$)' <<< "$changed"; then native=true; fi
+            fi
+          fi
+          echo "native=$native" >> "$GITHUB_OUTPUT"
 
   # Forbidden-native grep target (PLATFORM §4). Skipped until catalog/ exists; a skipped job reports success.
   catalog-android:
@@ -42,6 +61,47 @@ jobs:
       contents: read
     with:
       app-path: catalog
+
+  # JVM unit tests of the kit's Android modules (PLT-17b: serenity_sensors' remap and heading math). Interim until
+  # the PLT-55 integration job, which runs them in catalog/. A scratch app from `flutter create` (Flutter 3.50.4's
+  # template: AGP 9.3.1, Kotlin 2.4.20, Gradle 9.5.0, as platform.yaml) depends on every package with an android/
+  # module, so each compiles against the SDK, AGP and Flutter embedding an app uses before its tests run.
+  # Not a required check (roadmap scripts/required-checks.env); a skipped run reports success.
+  native-jvm:
+    needs: [detect]
+    if: needs.detect.outputs.native == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version-file: pubspec.yaml
+          cache: true
+      - name: Kotlin JVM unit tests in a host app
+        run: |
+          set -euo pipefail
+          host="$RUNNER_TEMP/native_host"
+          flutter create --no-pub --platforms android --org org.serenityapps --project-name native_host "$host"
+          tasks=()
+          for gradle in packages/*/android/build.gradle.kts; do
+            dir="$(dirname "$(dirname "$gradle")")"
+            name="$(basename "$dir")"
+            yq -i ".dependencies.\"$name\".path = \"$GITHUB_WORKSPACE/$dir\"" "$host/pubspec.yaml"
+            tasks+=(":$name:testDebugUnitTest")
+          done
+          cd "$host"
+          flutter pub get
+          cd android
+          ./gradlew --no-daemon --console=plain "${tasks[@]}"
 
   lint:
     uses: serenityapps/workflows/.github/workflows/lint-workflows.yml@e246f9a514162799b2a9aabc7c35bd9958f54078
